@@ -12,7 +12,11 @@ export default function LoginPage() {
       footer={
         <>
           Don&apos;t have an account?{' '}
-          <Link href="/register" data-testid="go-to-register" className="font-medium text-accent-ink underline-offset-4 hover:underline">
+          <Link
+            href="/register"
+            data-testid="go-to-register"
+            className="font-medium text-accent-ink underline-offset-4 hover:underline"
+          >
             Sign up
           </Link>
         </>

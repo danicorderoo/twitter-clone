@@ -12,7 +12,7 @@
   - `GET /api/timeline` con keyset pagination y `likedByMe`; `GET /api/users/:username/tweets` (requisito 1.4 de `04`); tests de orden, inclusión y paginación sin duplicados.
   - _Requisitos: 3.1–3.6_
 
-- [ ] 4. Compositor y tarjeta de tweet
+- [x] 4. Compositor y tarjeta de tweet
   - `TweetComposer` (optimista) y `TweetCard`; test de integración del front (crear tweet).
   - _Requisitos: 4.2, 4.3, 4.4_
 

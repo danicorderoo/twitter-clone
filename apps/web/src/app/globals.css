@@ -208,3 +208,8 @@ a {
     animation: none;
   }
 }
+
+/* Avatar placeholder: color derivado del id (--avatar-hue), en la misma luminosidad para todos. */
+.avatar-tint {
+  background: oklch(0.47 0.13 var(--avatar-hue, 260));
+}

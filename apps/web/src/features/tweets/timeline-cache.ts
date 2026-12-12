@@ -1,0 +1,52 @@
+import type { InfiniteData } from '@tanstack/react-query';
+import type { components } from '@/lib/api/schema';
+
+export type Tweet = components['schemas']['TweetResponse'];
+export type TweetPage = components['schemas']['TweetPageResponse'];
+/** El timeline en la caché: páginas de `useInfiniteQuery`, con el cursor de cada una. */
+export type TimelineData = InfiniteData<TweetPage, string | null>;
+
+export const TIMELINE_KEY = ['timeline'] as const;
+
+/** Pone el post al principio de la primera página. */
+export function prependTweet(
+  data: TimelineData | undefined,
+  tweet: Tweet,
+): TimelineData | undefined {
+  if (!data) return data;
+  const [first, ...rest] = data.pages;
+  if (!first) return data;
+  return { ...data, pages: [{ ...first, items: [tweet, ...first.items] }, ...rest] };
+}
+
+/** Reemplaza el post `id` (p. ej. el optimista por el confirmado). */
+export function replaceTweet(
+  data: TimelineData | undefined,
+  id: string,
+  tweet: Tweet,
+): TimelineData | undefined {
+  if (!data) return data;
+  return {
+    ...data,
+    pages: data.pages.map((page) => ({
+      ...page,
+      items: page.items.map((item) => (item.id === id ? tweet : item)),
+    })),
+  };
+}
+
+/** Quita el post `id` de todas las páginas. */
+export function removeTweet(data: TimelineData | undefined, id: string): TimelineData | undefined {
+  if (!data) return data;
+  return {
+    ...data,
+    pages: data.pages.map((page) => ({
+      ...page,
+      items: page.items.filter((item) => item.id !== id),
+    })),
+  };
+}
+
+/** Prefijo de los posts optimistas, que todavía no existen en la API. */
+export const PENDING_PREFIX = 'pending-';
+export const isPending = (tweet: Tweet) => tweet.id.startsWith(PENDING_PREFIX);
