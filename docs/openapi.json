@@ -213,6 +213,122 @@
           "auth"
         ]
       }
+    },
+    "/api/tweets": {
+      "post": {
+        "operationId": "TweetsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTweetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TweetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Contenido vacío o de más de 280 caracteres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Publicar un tweet",
+        "tags": [
+          "tweets"
+        ]
+      }
+    },
+    "/api/tweets/{id}": {
+      "delete": {
+        "operationId": "TweetsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Borrado"
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`NOT_TWEET_OWNER`: es de otro usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`TWEET_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Borrar un tweet propio",
+        "tags": [
+          "tweets"
+        ]
+      }
     }
   },
   "info": {
@@ -395,6 +511,83 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "CreateTweetDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "example": "Shipping the timeline today.",
+            "minLength": 1,
+            "maxLength": 280,
+            "description": "Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1)."
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "TweetAuthorResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string",
+            "example": "ana_b"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Ana Bello"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "displayName"
+        ]
+      },
+      "TweetResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "content": {
+            "type": "string",
+            "example": "Shipping the timeline today."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "author": {
+            "$ref": "#/components/schemas/TweetAuthorResponse"
+          },
+          "likeCount": {
+            "type": "number"
+          },
+          "likedByMe": {
+            "type": "boolean",
+            "description": "Si quien pide le dio like"
+          },
+          "isMine": {
+            "type": "boolean",
+            "description": "Si quien pide es el autor (puede borrarlo)"
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "createdAt",
+          "author",
+          "likeCount",
+          "likedByMe",
+          "isMine"
         ]
       }
     }

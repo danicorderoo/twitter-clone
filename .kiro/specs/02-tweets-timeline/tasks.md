@@ -4,7 +4,7 @@
   - Migración `domain_model` con `Tweet`, `Follow` y `Like` (skill `cambio-de-esquema`) y sus factories; `common/cursor.ts` y `countChars` en `@tc/shared`, con tests unitarios.
   - _Requisitos: 1.3, 3.4, 3.6_
 
-- [ ] 2. Crear y borrar tweets
+- [x] 2. Crear y borrar tweets
   - `POST /api/tweets`, `DELETE /api/tweets/:id` con contadores en transacción; tests de integración.
   - _Requisitos: 1.1, 1.2, 2.1–2.3_
 
