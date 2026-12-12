@@ -17,8 +17,8 @@ twitter-clone/
 │  │     └─ test/                 setup de Vitest, handlers de MSW, utilidades de render
 │  └─ api/                        NestJS
 │     ├─ prisma/                  schema.prisma, migrations/, seed.ts
-│     ├─ scripts/                 export-openapi.ts
 │     ├─ src/
+│     │  ├─ scripts/              export-openapi.ts (compilado con tsc: necesita la metadata de decoradores)
 │     │  ├─ auth/                 controller, service, SessionGuard, @Public, @CurrentUser
 │     │  ├─ users/                perfil, búsqueda, listas de seguidores/seguidos
 │     │  ├─ tweets/               crear, borrar, timeline

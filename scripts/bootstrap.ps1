@@ -80,7 +80,7 @@ Run pnpm --filter web add -D vitest '@vitejs/plugin-react' jsdom '@testing-libra
 SetPkg 'apps/api' 'scripts.typecheck' 'tsc --noEmit -p tsconfig.json'
 SetPkg 'apps/api' 'scripts.dev' 'nest start --watch'
 SetPkg 'apps/api' 'scripts.db:seed' 'tsx prisma/seed.ts'
-SetPkg 'apps/api' 'scripts.openapi:export' 'tsx scripts/export-openapi.ts'
+SetPkg 'apps/api' 'scripts.openapi:export' 'nest build && node dist/scripts/export-openapi.js'
 # El umbral de cobertura (85 %) vive en apps/api/vitest.config.ts: Nest 12 usa Vitest.
 SetPkg 'apps/web' 'scripts.typecheck' 'next typegen && tsc --noEmit'
 SetPkg 'apps/web' 'scripts.test' 'vitest run'

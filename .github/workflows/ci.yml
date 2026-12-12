@@ -39,6 +39,6 @@ jobs:
       - run: pnpm --filter api exec prisma generate
       - run: pnpm typecheck
       - run: pnpm lint
+      # Unitarios + integración en una sola corrida, con el umbral de cobertura
       - run: pnpm --filter api test:cov
-      - run: pnpm --filter api test:e2e
       - run: pnpm --filter web test

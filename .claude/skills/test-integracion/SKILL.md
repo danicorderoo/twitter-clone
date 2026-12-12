@@ -25,7 +25,7 @@ El testing pesa 25 % de la nota: los tests tienen que **validar lógica real** y
 
 - `pnpm --filter api test:cov` (umbral global 85 % en `apps/api/vitest.config.ts` → `test.coverage.thresholds`). Para ver qué falta: `coverage/index.html`.
 - Excluidos: `main.ts`, `*.module.ts`, `*.dto.ts`, `src/generated/**`. No excluyas código con lógica para subir el número.
-- `test:cov` corre unitarios e integración juntos (configurado en `00-fundaciones`, tarea 5), así la cobertura refleja todos los tests.
+- `test:cov` corre unitarios e integración juntos (proyectos `unit` e `integration` de `apps/api/vitest.config.ts`; `pnpm test` = unit, `pnpm test:e2e` = integration), así la cobertura refleja todos los tests.
 
 ## Web: integración (`apps/web/src/**/*.test.tsx`)
 
