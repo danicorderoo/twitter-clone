@@ -1,6 +1,6 @@
 # Tareas — 01 Autenticación
 
-- [ ] 1. Modelos `User` y `Session`
+- [x] 1. Modelos `User` y `Session`
   - Skill `cambio-de-esquema`; migración `init_users_sessions`; factories de test.
   - _Requisitos: 1.2, 3.1_
 

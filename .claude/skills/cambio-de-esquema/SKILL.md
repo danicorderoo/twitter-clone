@@ -17,7 +17,7 @@ description: Usar al modificar apps/api/prisma/schema.prisma (modelos, relacione
 ## Pasos
 
 1. Editá `schema.prisma` y corré `pnpm --filter api exec prisma format`.
-2. `pnpm --filter api exec prisma migrate dev --name <cambio_en_snake_case>`.
+2. `pnpm --filter api exec prisma migrate dev --name <cambio_en_snake_case>`. Prisma 7 no regenera el cliente solo: después corré `pnpm --filter api exec prisma generate`.
 3. SQL que Prisma no genera (extensiones `pg_trgm`/`unaccent`, índices GIN): `prisma migrate dev --create-only --name <cambio>`, editá el `migration.sql` y aplicalo con `prisma migrate dev`.
 4. Revisá el SQL generado. Si aparece un `DROP` inesperado, pará y avisá.
 5. Actualizá factories de test y, si corresponde, `prisma/seed.ts`.
