@@ -28,6 +28,7 @@ Challenge técnico de The Flock (72 h). Rúbrica: Funcionalidad 25 · Testing 25
 - Nada de `any`. Nada de secretos en el código; toda variable nueva va a `.env.example` con descripción.
 - **Tests junto con la feature, nunca después.** Cobertura de la API ≥ 85%. Tests que validan lógica real, no vacíos.
 - Migraciones con nombre. Nunca `migrate reset` (lo bloquea un hook); los tests limpian con `resetDb()`.
+- **Una rama por spec** (`spec/<nn-feature>`, p. ej. `spec/01-auth`, creada desde `main`) y **un commit por tarea** en esa rama. A `main` solo se llega por PR con merge commit (nunca squash ni rebase). Cambios de proceso o docs fuera de una spec: rama `chore/<tema>` + PR. El hook bloquea commits y push directos a `main`.
 - Commits chicos y coherentes, convencionales en español: `feat(tweets): crear tweet`. Nunca squash ni `--amend` de commits ya hechos.
 
 ## Comandos
@@ -50,4 +51,4 @@ En la web: antes de crear un componente, `frontend-atomico` (catálogo en `docs/
 
 ## Hooks (`.claude/settings.json`)
 
-Prettier al editar · bloqueo de comandos destructivos y `.env` · `pnpm typecheck` al terminar si cambió TypeScript · contexto de git y próxima tarea al iniciar.
+Prettier al editar · bloqueo de comandos destructivos, `.env` y commits/push a `main` · `pnpm typecheck` al terminar si cambió TypeScript · contexto de git y próxima tarea al iniciar (avisa si la rama no es la de esa spec).

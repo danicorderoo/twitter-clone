@@ -1,7 +1,8 @@
-// PreToolUse: bloquea comandos destructivos y el acceso a archivos .env.
+// PreToolUse: bloquea comandos destructivos, el acceso a archivos .env y commits/push directos a main.
 // Salir con código 2 bloquea la herramienta y le muestra el motivo (stderr) a Claude.
+import { spawnSync } from 'node:child_process';
 import { basename } from 'node:path';
-import { readInput } from './lib.mjs';
+import { readInput, ROOT } from './lib.mjs';
 
 const input = readInput();
 const tool = input.tool_name;
@@ -39,10 +40,25 @@ if (tool === 'Bash' || tool === 'PowerShell') {
     ],
     [
       /(^|[\s'"/\\])\.env(\.(local|production|development))?(?=$|[\s'"|;&)])/,
-      'no se leen archivos .env. Usá env/<app>.env.example.',
+      'no se leen archivos .env. Usá .env.example (raíz).',
     ],
   ];
   for (const [re, reason] of rules) if (re.test(cmd)) block(reason);
+
+  // Flujo de ramas: cada spec en spec/<nn-feature>; a main solo se llega por PR (merge, sin squash).
+  if (/git\s+(commit|push)\b/.test(cmd)) {
+    const branch = spawnSync('git', ['branch', '--show-current'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }).stdout?.trim();
+    const pushesMain = /git\s+push\b[^;&|\n]*(\s|:)main\b/.test(cmd);
+    if (branch === 'main' || pushesMain) {
+      block(
+        'no se commitea ni se pushea directo a main. Trabajá en la rama de la spec ' +
+          '(git switch -c spec/<nn-feature> main) y llevala a main con un PR (merge, sin squash).',
+      );
+    }
+  }
 }
 
 // Herramientas que leen o escriben archivos: file_path, o path/glob en las de búsqueda.
@@ -55,7 +71,7 @@ if (['Read', 'Edit', 'Write', 'MultiEdit', 'Grep', 'Glob'].includes(tool)) {
   ]) {
     const name = basename(String(value || ''));
     if (name && isSecretEnv(name)) {
-      block(`no se accede a ${name}. Documentá la variable en env/<app>.env.example.`);
+      block(`no se accede a ${name}. Documentá la variable en .env.example (raíz).`);
     }
   }
 }
