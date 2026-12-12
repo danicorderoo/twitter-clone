@@ -5,7 +5,7 @@
   - Test unitario del filtro (HttpException, P2002, P2025, validación).
   - _Requisitos: 1.3, 3.1, 3.2_
 
-- [ ] 2. Prisma y Health
+- [x] 2. Prisma y Health
   - `prisma.config.ts` con el `.env` de la raíz; `PrismaModule` global con el adapter de `pg`; migración inicial vacía si hace falta.
   - Helpers de test: `createTestApp`, `resetDb`, `globalSetup` con `migrate deploy` sobre `twitter_test`.
   - `GET /api/health` (200 y 503) con test de integración.
