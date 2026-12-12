@@ -38,7 +38,7 @@ Para no revelar si el email existe por tiempo de respuesta, cuando el usuario no
 ## Web
 
 - Páginas `(auth)/login` y `(auth)/register` con formularios controlados, validación con los esquemas de `@tc/shared` y errores del servidor por campo.
-- `middleware.ts`: rutas privadas = todo lo que no sea `/login`, `/register`, assets; sin cookie `sid` → `/login`; con cookie en `/login|/register` → `/home`.
+- `src/proxy.ts` (Next 16 renombró `middleware.ts` a `proxy.ts`): rutas privadas = todo lo que no sea `/login`, `/register`, assets; sin cookie `sid` → `/login`; con cookie en `/login|/register|/` → `/home`. Si la API recibe una cookie inválida o vencida, el 401 la expira, así el proxy no la toma por una sesión.
 - `useLogout()` → `POST /api/auth/logout` + limpiar caché de TanStack Query + `router.replace('/login')`.
 - Interceptor de `openapi-fetch`: ante 401 → `/login`.
 - `data-testid`: `login-email`, `login-password`, `login-submit`, `register-*`, `logout-button`, `form-error`.

@@ -37,7 +37,7 @@ Monorepo pnpm: `apps/web`, `apps/api`, `packages/shared` (`@tc/shared`, compilad
 - Contraseñas: argon2id (`@node-rs/argon2`, binarios precompilados, sin node-gyp).
 - Sesión: token aleatorio de 32 bytes (base64url) en cookie `sid` (`httpOnly`, `SameSite=Lax`, `Secure` si `COOKIE_SECURE=true`, `Max-Age` = `SESSION_TTL_DAYS`). En la base se guarda **solo el hash SHA-256** del token, con `expiresAt`.
 - `SessionGuard` global: lee la cookie, busca la sesión por hash, rechaza vencidas (401) y adjunta `req.user`. Endpoints públicos con `@Public()`.
-- Web: `middleware.ts` redirige a `/login` si no hay cookie `sid` en rutas privadas; la validez real la decide la API (401 → redirigir a `/login`).
+- Web: `src/proxy.ts` (el `middleware.ts` de Next 16) redirige a `/login` si no hay cookie `sid` en rutas privadas; la validez real la decide la API (401 → redirigir a `/login`).
 
 ## Modelo de datos
 

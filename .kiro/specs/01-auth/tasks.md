@@ -20,8 +20,8 @@
   - `SessionGuard` global, `@Public()`, `@CurrentUser()`; `GET /me`; `POST /logout`; marcar `/health` como público; tests 3.2–3.4 y 4.1–4.2.
   - _Requisitos: 3.2–3.4, 4.1, 4.2_
 
-- [ ] 6. Pantallas de login y registro
-  - Formularios mobile-first con errores por campo, `middleware.ts`, logout, manejo de 401. Tests de integración con Vitest + MSW.
+- [x] 6. Pantallas de login y registro
+  - Formularios mobile-first con errores por campo, `proxy.ts` (ex `middleware.ts`), logout, manejo de 401. Tests de integración con Vitest + MSW.
   - _Requisitos: 5.1–5.5_
 
 - [ ] 7. E2E del flujo de auth

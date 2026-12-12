@@ -9,6 +9,7 @@
   --border: #eff3f4;
   --hover: rgb(0 0 0 / 3%);
   --accent: #1d9bf0;
+  --on-accent: #ffffff;
   --like: #f91880;
   --danger: #f4212e;
 }
@@ -30,6 +31,7 @@
   --color-border: var(--border);
   --color-hover: var(--hover);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-like: var(--like);
   --color-danger: var(--danger);
 
@@ -41,6 +43,9 @@
   --text-sm--line-height: 1rem;
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.5rem;
+  /* Títulos de las pantallas de acceso. */
+  --text-display: 1.9375rem;
+  --text-display--line-height: 2.25rem;
 
   /* Anchos del layout: navegación con texto, solo íconos, columna derecha y timeline. */
   --spacing-nav: 275px;
