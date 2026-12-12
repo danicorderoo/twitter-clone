@@ -8,7 +8,7 @@
   - `PUT|DELETE /api/tweets/:id/like` idempotentes con contador; tests incluida concurrencia.
   - _Requisitos: 2.1–2.4_
 
-- [ ] 3. Listas de seguidores y seguidos
+- [x] 3. Listas de seguidores y seguidos
   - Endpoints paginados con `followedByMe`; tests.
   - _Requisitos: 3.1, 3.2_
 
