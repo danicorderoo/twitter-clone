@@ -5,6 +5,7 @@ import type { Request } from 'express';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { Public } from '../src/auth/public.decorator.js';
 import { configureApp } from '../src/app.setup.js';
 
 class EchoDto {
@@ -14,6 +15,7 @@ class EchoDto {
 }
 
 /** Controller solo de test para ejercitar la configuración transversal por HTTP. */
+@Public()
 @Controller('echo')
 class EchoController {
   @Post()

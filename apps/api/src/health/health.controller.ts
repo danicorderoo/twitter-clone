@@ -6,10 +6,12 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { Public } from '../auth/public.decorator.js';
 import { HealthResponse } from './dto/health.response.js';
 import { HealthService } from './health.service.js';
 
-// Público: cuando exista el SessionGuard global (01-auth) se marca con @Public().
+// Público: lo consultan balanceadores y monitores sin sesión.
+@Public()
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

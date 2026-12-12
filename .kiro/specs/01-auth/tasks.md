@@ -16,7 +16,7 @@
   - `AuthService.login` con verificación ficticia para emails inexistentes; `@nestjs/throttler`; tests 2.1–2.3.
   - _Requisitos: 2.1–2.3_
 
-- [ ] 5. Guard, `me` y logout
+- [x] 5. Guard, `me` y logout
   - `SessionGuard` global, `@Public()`, `@CurrentUser()`; `GET /me`; `POST /logout`; marcar `/health` como público; tests 3.2–3.4 y 4.1–4.2.
   - _Requisitos: 3.2–3.4, 4.1, 4.2_
 

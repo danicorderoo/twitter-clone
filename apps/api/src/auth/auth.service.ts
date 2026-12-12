@@ -67,4 +67,13 @@ export class AuthService {
     }
     return { user, ...(await this.sessions.create(user.id)) };
   }
+
+  /** Datos completos de quien tiene la sesión. */
+  me(userId: string): Promise<User> {
+    return this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  }
+
+  logout(token: string): Promise<void> {
+    return this.sessions.revoke(token);
+  }
 }
