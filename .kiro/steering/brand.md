@@ -37,4 +37,4 @@ La identidad gira en torno a estas formas de participar. La columna "Pulse (UI)"
 - La UI no muestra el `message` de los errores de la API: elige su propio texto en inglés según el `code` (`USERNAME_TAKEN` → "That username is taken").
 - En los escenarios Gherkin (en español), los textos de la UI citados entre comillas van en inglés, tal como aparecen en pantalla.
 - **Alcance**: share, quote, threads y trends son parte de la identidad pero hoy están fuera del alcance del challenge (ver `product.md`). No se construyen sin una spec; mientras tanto no aparecen en la UI.
-- La estética visual sigue la skill `diseno-ui` (inspirada en X, sin su logo, nombre ni tipografía).
+- **Identidad visual propia** («grilla de Crouwel»): la grilla de construcción a la vista, un único plano ultramar, Archivo expandida en títulos y el logotipo «pulse» armado en celdas. Referencia: `apps/web/DESIGN.md`; reglas operativas en la skill `diseno-ui`. No usamos logo, tipografía, íconos ni colores de X.
