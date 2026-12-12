@@ -15,7 +15,7 @@ inclusion: always
 | Base de datos                  | PostgreSQL 17 (Docker)                                         | Relacional, constraints únicos para idempotencia, `pg_trgm` para búsqueda     |
 | Auth                           | Propia: argon2 + sesiones opacas en Postgres                   | Requisito del challenge; logout real e invalidación simple                    |
 | Contrato                       | `@nestjs/swagger` → `docs/openapi.json` → `openapi-typescript` | Un solo origen de verdad para tipos del front                                 |
-| Tests API                      | Jest + supertest contra Postgres real (`twitter_test`)         | Integración sin mocks de la base; cobertura con umbral 85%                    |
+| Tests API                      | Vitest + supertest contra Postgres real (`twitter_test`)       | El que trae Nest 12; mismo runner que la web; cobertura con umbral 85%        |
 | Tests web                      | Vitest + Testing Library + MSW; Playwright para E2E            | Integración de flujos y E2E de auth                                           |
 | Infra                          | Docker Compose; GitHub Actions                                 | Runbook reproducible; CI desde el primer commit                               |
 
@@ -83,7 +83,7 @@ model Like    { userId, tweetId, createdAt          @@id([userId, tweetId]) @@in
 
 - Integración de API contra `DATABASE_URL_TEST`; se truncan todas las tablas en `beforeEach` (helper `resetDb`). Nunca `migrate reset`.
 - Factories para crear usuarios/tweets y un helper `loginAs(user)` que devuelve el agente de supertest con la cookie.
-- Cobertura: Jest con umbral global 85% (líneas, sentencias, funciones), excluye `main.ts`, `*.module.ts`, DTOs y código generado.
+- Cobertura: Vitest (`@vitest/coverage-v8`) con umbral global 85% (líneas, sentencias, funciones) en `apps/api/vitest.config.ts`, excluye `main.ts`, `*.module.ts`, DTOs y código generado.
 - Front: Vitest + Testing Library + MSW para login, crear tweet y follow. Playwright para el E2E de auth (registro → logout → login).
 
 ## Variables de entorno

@@ -23,7 +23,7 @@ El testing pesa 25 % de la nota: los tests tienen que **validar lógica real** y
 
 ## Cobertura
 
-- `pnpm --filter api test:cov` (umbral global 85 % en `package.json` → `jest.coverageThreshold`). Para ver qué falta: `coverage/lcov-report/index.html`.
+- `pnpm --filter api test:cov` (umbral global 85 % en `apps/api/vitest.config.ts` → `test.coverage.thresholds`). Para ver qué falta: `coverage/index.html`.
 - Excluidos: `main.ts`, `*.module.ts`, `*.dto.ts`, `src/generated/**`. No excluyas código con lógica para subir el número.
 - `test:cov` corre unitarios e integración juntos (configurado en `00-fundaciones`, tarea 5), así la cobertura refleja todos los tests.
 

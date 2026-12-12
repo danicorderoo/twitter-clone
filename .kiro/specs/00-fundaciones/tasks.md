@@ -22,6 +22,7 @@
   - _Requisitos: 4.1_
 
 - [ ] 5. Cobertura y CI
-  - Configurar `test:cov` para que una sola corrida mida unitarios **e** integración (Jest con `rootDir: '.'`, `testRegex` para `src/**/*.spec.ts` y `test/**/*.e2e-spec.ts`, `globalSetup` de la base de test), con exclusiones y el umbral del 85 %.
+  - Configurar `test:cov` para que una sola corrida mida unitarios **e** integración (Vitest: `include` de `src/**/*.spec.ts` y `test/**/*.e2e-spec.ts`, `globalSetup` de la base de test, `fileParallelism: false`), con exclusiones y el umbral del 85 %.
+  - Resolver la rama fantasma que V8 (e Istanbul) cuentan en los decoradores de clases con inyección (`@Controller()` con constructor): hoy deja ramas en 50 % con el controller de ejemplo.
   - Verificar que `.github/workflows/ci.yml` corre en verde con el primer push.
   - _Requisitos: 5.1_

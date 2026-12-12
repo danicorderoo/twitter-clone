@@ -81,9 +81,7 @@ SetPkg 'apps/api' 'scripts.typecheck' 'tsc --noEmit -p tsconfig.json'
 SetPkg 'apps/api' 'scripts.dev' 'nest start --watch'
 SetPkg 'apps/api' 'scripts.db:seed' 'tsx prisma/seed.ts'
 SetPkg 'apps/api' 'scripts.openapi:export' 'tsx scripts/export-openapi.ts'
-foreach ($t in @{ lines = 85; statements = 85; functions = 85; branches = 75 }.GetEnumerator()) {
-  SetPkg 'apps/api' "jest.coverageThreshold.global.$($t.Key)" $t.Value -Json
-}
+# El umbral de cobertura (85 %) vive en apps/api/vitest.config.ts: Nest 12 usa Vitest.
 SetPkg 'apps/web' 'scripts.typecheck' 'next typegen && tsc --noEmit'
 SetPkg 'apps/web' 'scripts.test' 'vitest run'
 SetPkg 'apps/web' 'scripts.e2e' 'playwright test'

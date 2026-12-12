@@ -67,15 +67,5 @@
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"
-  },
-  "jest": {
-    "coverageThreshold": {
-      "global": {
-        "functions": 85,
-        "lines": 85,
-        "branches": 75,
-        "statements": 85
-      }
-    }
   }
 }

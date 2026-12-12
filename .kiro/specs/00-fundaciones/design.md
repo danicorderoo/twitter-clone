@@ -22,7 +22,7 @@ flowchart LR
 
 - `test/helpers/db.ts`: `resetDb()` trunca todas las tablas (`TRUNCATE ... RESTART IDENTITY CASCADE`) usando `DATABASE_URL_TEST`.
 - `test/helpers/app.ts`: `createTestApp()` arma la app con la misma configuración que `main.ts` (prefijo, pipes, filtro, cookies).
-- Jest e2e (`test/jest-e2e.json`): `globalSetup` aplica migraciones a la base de test con `prisma migrate deploy`.
+- Vitest de integración (`vitest.config.e2e.ts`, `test/**/*.e2e-spec.ts`): `globalSetup` aplica migraciones a la base de test con `prisma migrate deploy`. Los archivos que tocan la base corren en serie (`fileParallelism: false`), porque comparten `twitter_test`.
 - Cobertura: excluir `main.ts`, `*.module.ts`, `*.dto.ts`, `src/generated/**`.
 
 ## Web
