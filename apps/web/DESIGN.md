@@ -124,7 +124,7 @@ components:
 
 **Creative North Star: "La Grilla de Crouwel"**
 
-Pulse se arma sobre una grilla de construcción que queda a la vista. Una sola medida, la celda (`--cell`), define el logotipo, los filetes de la grilla y el ritmo del formulario en las pantallas de acceso: la construcción no se esconde, es la marca. La grilla vive solo sobre el plano ultramar; el papel queda limpio. Lo nuevo se construye celda por celda: el logotipo «pulse» se arma en orden de lectura al primer paint, y detrás de él las celdas del plano laten al azar, como toda la comunidad pulsando por una idea.
+Pulse se arma sobre una grilla de construcción que queda a la vista. Una sola medida, la celda (`--cell`), define el logotipo, los filetes de la grilla y el ritmo del formulario en las pantallas de acceso: la construcción no se esconde, es la marca. La grilla vive solo sobre el plano ultramar; el papel queda limpio. Lo nuevo se construye celda por celda: las celdas del logotipo «pulse» se encienden en orden aleatorio al primer paint, y detrás de él las celdas del plano laten al azar, como toda la comunidad pulsando por una idea.
 
 El mundo es papel y tinta: blanco papel de día, casi negro de noche, tinta casi negra, filetes finos de grilla, y un único plano ultramar que se gana el lugar como relleno de la acción principal y del panel de marca. La tipografía es una grotesk de ancho variable (Archivo): expandida y en negrita para títulos, normal para el texto. Las esquinas son rectas en todo; la profundidad se da con filetes, no con sombras.
 
@@ -250,13 +250,14 @@ Enlaces de texto en `ultramarine-ink`, medium, subrayado al hover (offset 0.2em,
 
 ### Logotipo de celdas (Signature)
 
-`Logo` dibuja «pulse» (`wordmark`) o la «p» (`mark`) como celdas SVG en `currentColor`, con nombre accesible "Pulse". Sobre el plano con grilla mide 9 celdas de alto, así cada letra cae exactamente sobre las líneas. Con `animated`, cada celda escala de 0 a 1 en 260 ms (`cubic-bezier(0.16, 1, 0.3, 1)`), escalonada 11 ms por celda en orden de lectura tras 80 ms; con `prefers-reduced-motion` aparece completa.
+`Logo` dibuja «pulse» (`wordmark`) o la «p» (`mark`) como celdas SVG en `currentColor`, con nombre accesible "Pulse". Sobre el plano con grilla mide 9 celdas de alto, así cada letra cae exactamente sobre las líneas. Con `animated`, cada celda se enciende con un parpadeo de 420 ms (opacidad 0 → 1 → 0.45 → 1, `cubic-bezier(0.33, 1, 0.68, 1)`) en un orden aleatorio repartido en 1,1 s tras 120 ms. El orden sale de una permutación con semilla fija, así el servidor y el cliente coinciden; con `prefers-reduced-motion` aparece completa.
 
 ### Brand Plane (Signature)
 
 Panel ultramar de las pantallas de acceso: grilla de `plane-grid` en el módulo `--cell`, campo de pulsos de fondo, frase de marca arriba (lead, 22ch) y logotipo monumental abajo, márgenes en celdas enteras. Es la única superficie con grilla.
 
 ### Campo de pulsos (Signature)
+
 `PulseField` enciende celdas al azar de la grilla del plano: hasta 22 a la vez, cada una un relleno blanco a baja opacidad (pico entre 0.14 y 0.42) inset 1 px dentro de los filetes, que aparece y se apaga en 1.6–3.4 s y luego salta a otra celda al azar con un ritmo nuevo. Arranques escalonados al azar (0–3 s). Corre continuamente detrás del logotipo, es decorativo (`aria-hidden`, sin eventos de puntero) y no anima con `prefers-reduced-motion`. Alude a toda la comunidad latiendo por una misma idea.
 
 ## Do's and Don'ts

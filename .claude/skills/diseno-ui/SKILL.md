@@ -42,7 +42,7 @@ Viven en `apps/web/src/app/globals.css` (`@theme` de Tailwind). En los component
 ## Movimiento (Motion)
 
 - Librería: `motion` (`import { motion } from 'motion/react'`). `MotionConfig reducedMotion="user"` envuelve la app en `providers.tsx`; las animaciones CSS llevan su `@media (prefers-reduced-motion: reduce)`.
-- **Gesto de marca**: el logotipo se construye celda por celda al entrar (`animated`, CSS `cell-build`) y, detrás, las celdas del plano laten al azar (`PulseField`): toda la comunidad pulsando por una idea. Es el único movimiento continuo de la app; no se repite en otras superficies.
+- **Gesto de marca**: las celdas del logotipo se encienden en orden aleatorio al entrar (`animated`, CSS `cell-light`, orden con semilla fija) y, detrás, las celdas del plano laten al azar (`PulseField`): toda la comunidad pulsando por una idea. Es el único movimiento continuo de la app; no se repite en otras superficies.
 - Microinteracciones: ≤ 240 ms, ease-out exponencial `[0.16, 1, 0.3, 1]`, partiendo de un estado ya visible. Botones se hunden a 0.985 al presionar; errores se trazan de izquierda a derecha (`clip-path`); errores de campo bajan 4px con fade.
 - Lo nuevo en el timeline entra como una celda que se arma (escala/clip desde su borde), nunca con rebotes.
 
