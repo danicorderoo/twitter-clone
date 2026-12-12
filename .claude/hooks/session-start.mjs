@@ -43,6 +43,13 @@ if (existsSync(specsDir)) {
       .find((l) => /^\s*- \[ \]/.test(l));
     if (pending) {
       lines.push(`- Próxima tarea (${feature}): ${pending.replace(/^\s*- \[ \]\s*/, '')}`);
+      const expected = `spec/${feature}`;
+      if (branch && branch !== expected) {
+        lines.push(
+          `- ⚠ Rama actual: ${branch}. Las tareas de ${feature} van en ${expected} ` +
+            `(git switch ${expected}, o git switch -c ${expected} main si no existe).`,
+        );
+      }
       break;
     }
   }

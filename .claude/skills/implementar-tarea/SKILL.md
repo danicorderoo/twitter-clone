@@ -10,6 +10,7 @@ description: Usar para implementar la siguiente tarea pendiente de .kiro/specs/*
 - Si el usuario nombró una, usá esa. Si no, la primera `- [ ]` recorriendo las specs en orden (`00-fundaciones`, `01-auth`, …).
 - Leé los requisitos que referencia (`_Requisitos: 1.2_`) en `requirements.md` y la sección de `design.md`.
 - Si la tarea es ambigua o contradice el diseño, **pará y preguntá**. No inventes requisitos.
+- **Rama de la spec**: cada spec vive en `spec/<nn-feature>` (p. ej. `spec/01-auth`). Si no existe, creala desde `main` actualizado (`git switch main && git pull && git switch -c spec/<nn-feature>`); si existe, `git switch spec/<nn-feature>`. Nunca se commitea en `main` (lo bloquea el hook).
 
 ## 2. Escenario
 
@@ -42,5 +43,6 @@ Todo en verde antes de seguir. Si la cobertura bajó del umbral, agregá tests q
 - Marcá la tarea como `- [x]` en `tasks.md`.
 - Commit convencional en español con **solo** los archivos de esta tarea (código + tests + spec marcada + contrato si cambió):
   `git add <archivos> && git commit -m "feat(<módulo>): <qué hace>"`
-- Si la tarea es grande, partila en 2–3 commits coherentes (p. ej. `feat(api)` y `feat(web)`), cada uno con sus tests.
+- **Un commit por tarea** en la rama de la spec. Solo si la tarea es grande, partila en 2–3 commits coherentes (p. ej. `feat(api)` y `feat(web)`), cada uno con sus tests; un bug ajeno encontrado en el camino va en su propio `fix(...)`.
+- Al cerrar la última tarea de la spec: push de la rama y PR a `main` (título `<nn-feature>: …`, cuerpo con las tareas y cómo se probó). Se integra con **merge commit**, nunca squash ni rebase, para que cada tarea quede visible en el historial.
 - Respondé en 2–3 líneas: qué se hizo, cómo se probó, próxima tarea. No hagas push salvo que el usuario lo pida.
