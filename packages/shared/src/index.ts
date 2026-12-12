@@ -28,7 +28,26 @@ export const displayNameSchema = z.string().trim().min(1).max(LIMITS.displayName
 
 export const passwordSchema = z.string().min(LIMITS.passwordMin).max(LIMITS.passwordMax);
 
-export const tweetContentSchema = z.string().trim().min(1).max(LIMITS.tweetMaxLength);
+const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+/**
+ * Cuenta caracteres como los ve la persona usuaria (grafemas): un emoji, una bandera o una letra con
+ * acento combinable cuentan como uno. Se usa igual en la API (validación) y en la web (contador).
+ */
+export function countChars(text: string): number {
+  let count = 0;
+  for (const _ of graphemes.segment(text)) count += 1;
+  return count;
+}
+
+/** Contenido de un post: de 1 a 280 caracteres (grafemas) tras recortar espacios. */
+export const tweetContentSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((text) => countChars(text) <= LIMITS.tweetMaxLength, {
+    message: `Máximo ${LIMITS.tweetMaxLength} caracteres`,
+  });
 
 export const bioSchema = z.string().trim().max(LIMITS.bioMaxLength);
 

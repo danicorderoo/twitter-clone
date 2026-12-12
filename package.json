@@ -14,7 +14,7 @@
     "build": "pnpm -r --if-present build",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm -r --if-present lint",
-    "test": "pnpm --filter api test:cov && pnpm --filter web test",
+    "test": "pnpm --filter @tc/shared test && pnpm --filter api test:cov && pnpm --filter web test",
     "test:e2e": "pnpm --filter web e2e",
     "format": "prettier --write ."
   },

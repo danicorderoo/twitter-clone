@@ -24,6 +24,10 @@ model User {
   tweetCount     Int       @default(0) @map("tweet_count")
   createdAt      DateTime  @default(now()) @map("created_at")
   sessions       Session[]
+  tweets         Tweet[]
+  following      Follow[]  @relation("follower")
+  followers      Follow[]  @relation("following")
+  likes          Like[]
 
   @@map("users")
 }
@@ -39,4 +43,46 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// Post de un usuario. `content` ya recortado; su largo se cuenta en grafemas (`countChars` de @tc/shared).
+model Tweet {
+  id        String   @id @default(uuid()) @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content   String
+  likeCount Int      @default(0) @map("like_count")
+  createdAt DateTime @default(now()) @map("created_at")
+  likes     Like[]
+
+  // Timeline y perfil: tweets de un autor por (created_at DESC, id DESC).
+  @@index([authorId, createdAt(sort: Desc), id])
+  @@index([createdAt(sort: Desc), id])
+  @@map("tweets")
+}
+
+/// Relación de seguimiento: `follower` sigue a `following`. La clave compuesta garantiza unicidad.
+model Follow {
+  followerId  String   @map("follower_id") @db.Uuid
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String   @map("following_id") @db.Uuid
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+/// Like de un usuario a un tweet; uno por par (clave compuesta).
+model Like {
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tweetId   String   @map("tweet_id") @db.Uuid
+  tweet     Tweet    @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([userId, tweetId])
+  @@index([tweetId])
+  @@map("likes")
 }

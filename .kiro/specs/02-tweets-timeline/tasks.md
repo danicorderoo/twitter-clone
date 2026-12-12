@@ -1,6 +1,6 @@
 # Tareas — 02 Tweets y timeline
 
-- [ ] 1. Modelo de dominio, cursor y conteo de caracteres
+- [x] 1. Modelo de dominio, cursor y conteo de caracteres
   - Migración `domain_model` con `Tweet`, `Follow` y `Like` (skill `cambio-de-esquema`) y sus factories; `common/cursor.ts` y `countChars` en `@tc/shared`, con tests unitarios.
   - _Requisitos: 1.3, 3.4, 3.6_
 
