@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear una cuenta (queda con la sesión iniciada) */
+        post: operations["AuthController_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -36,6 +53,33 @@ export interface components {
              * @enum {string}
              */
             db: "ok" | "down";
+        };
+        RegisterDto: {
+            /** @example ana@pulse.test */
+            email: string;
+            /** @example ana_b */
+            username: string;
+            /** @example Ana Bello */
+            displayName: string;
+            /** Format: password */
+            password: string;
+        };
+        CurrentUserResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example ana@pulse.test */
+            email: string;
+            /** @example ana_b */
+            username: string;
+            /** @example Ana Bello */
+            displayName: string;
+            /** @example  */
+            bio: string;
+            followerCount: number;
+            followingCount: number;
+            tweetCount: number;
+            /** Format: date-time */
+            createdAt: string;
         };
         ErrorResponse: {
             /** @example 404 */
@@ -92,6 +136,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    AuthController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterDto"];
+            };
+        };
+        responses: {
+            /** @description Emite la cookie `sid` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentUserResponse"];
+                };
+            };
+            /** @description VALIDATION_ERROR */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_TAKEN o USERNAME_TAKEN */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

@@ -8,7 +8,7 @@
   - `PasswordService` y `SessionsService` con tests unitarios.
   - _Requisitos: 1.2, 3.1_
 
-- [ ] 3. Registro
+- [x] 3. Registro
   - DTO con validaciones, `AuthService.register`, cookie de sesión; tests de integración de 1.1–1.5.
   - _Requisitos: 1.1–1.5_
 
