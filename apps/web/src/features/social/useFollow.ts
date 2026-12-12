@@ -47,7 +47,8 @@ export function useFollow({ username, following, followerCount }: UseFollowOptio
       restoreCaches(queryClient, context?.previous);
     },
     onSettled: () => {
-      // Requisito 4.5: el timeline vuelve a pedirse para que entren los posts de la cuenta seguida.
+      // Requisito 4.5: el timeline se vuelve a pedir tras follow y unfollow, así la próxima
+      // carga incluye (o deja de incluir) los posts de la cuenta implicada.
       void queryClient.invalidateQueries({ queryKey: TIMELINE_KEY });
       void queryClient.invalidateQueries({ queryKey: PROFILE_ROOT_KEY });
       void queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY });

@@ -1,8 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { CURRENT_USER_KEY, type CurrentUser } from '@/features/auth/useCurrentUser';
-import { TIMELINE_KEY, type TimelineData } from '@/features/tweets/timeline-cache';
+import { api } from '@/lib/api/client';
+import { TIMELINE_KEY, type TimelineData, type TweetPage } from '@/features/tweets/timeline-cache';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { FollowButton, FOLLOW_ERROR } from './FollowButton';
@@ -80,6 +82,22 @@ const followers: FollowersData = {
 };
 
 const timeline: TimelineData = { pages: [{ items: [], nextCursor: null }], pageParams: [null] };
+
+/**
+ * Sonda que se suscribe a la query real del timeline (misma clave que `Timeline`): muestra
+ * cuántos posts hay en la caché activa, de modo que una invalidación visible la recarga.
+ */
+function TimelineProbe() {
+  const query = useQuery({
+    queryKey: TIMELINE_KEY,
+    queryFn: async (): Promise<TweetPage> => {
+      const { data, error } = await api.GET('/api/timeline', { params: { query: {} } });
+      if (error) throw error;
+      return data;
+    },
+  });
+  return <div data-testid="timeline-probe">{query.data?.items.length ?? 0}</div>;
+}
 
 /** Renderiza el botón con las cachés sembradas (perfil, lista de seguidos y usuario actual). */
 function setup(username = 'beto') {
@@ -163,6 +181,50 @@ describe('FollowButton', () => {
     expect(queryClient.getQueryData<CurrentUser>(CURRENT_USER_KEY)).toMatchObject({
       followingCount: 2,
     });
+  });
+
+  it('invalida el timeline tras follow y unfollow: los posts entran y salen (4.5)', async () => {
+    // El handler del timeline responde según la última mutación, como haría la API real.
+    let stage: 'before' | 'followed' | 'unfollowed' = 'before';
+    server.use(
+      http.get('/api/auth/me', () => HttpResponse.json(me)),
+      http.put('/api/users/:username/follow', () => {
+        stage = 'followed';
+        return HttpResponse.json({ following: true, followerCount: 6 });
+      }),
+      http.delete('/api/users/:username/follow', () => {
+        stage = 'unfollowed';
+        return HttpResponse.json({ following: false, followerCount: 5 });
+      }),
+      http.get('/api/timeline', () =>
+        HttpResponse.json(
+          stage === 'followed'
+            ? { items: [{ id: 'post-beto-1' }], nextCursor: null }
+            : { items: [], nextCursor: null },
+        ),
+      ),
+    );
+
+    const rendered = renderWithProviders(
+      <>
+        <TimelineProbe />
+        <FollowButton username="beto" following={false} followerCount={5} />
+      </>,
+    );
+    const { user, queryClient } = rendered;
+    queryClient.setQueryData(CURRENT_USER_KEY, me);
+    queryClient.setQueryData(TIMELINE_KEY, timeline);
+
+    expect(screen.getByTestId('timeline-probe')).toHaveTextContent('0');
+
+    // Follow: la invalidación de la query del timeline recarga y entra el post del seguido.
+    await user.click(screen.getByTestId('follow-button'));
+    await waitFor(() => expect(screen.getByTestId('timeline-probe')).toHaveTextContent('1'));
+
+    // Unfollow: la misma invalidación hace que el post salga en la próxima carga.
+    await waitFor(() => expect(screen.getByTestId('follow-button')).toBeEnabled());
+    await user.click(screen.getByTestId('follow-button'));
+    await waitFor(() => expect(screen.getByTestId('timeline-probe')).toHaveTextContent('0'));
   });
 
   it('no aparece en el perfil del usuario logueado', async () => {
