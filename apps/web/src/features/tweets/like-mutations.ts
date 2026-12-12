@@ -1,0 +1,58 @@
+'use client';
+
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { PROFILE_ROOT_KEY } from '@/features/social/social-cache';
+import { api } from '@/lib/api/client';
+import type { components } from '@/lib/api/schema';
+import { restoreCaches } from '@/lib/query-cache';
+import { TIMELINE_KEY, type Tweet } from './timeline-cache';
+import { patchTweetInCaches } from './tweet-cache';
+
+export type LikeState = components['schemas']['LikeStateResponse'];
+
+/** Da like a un post (`PUT /api/tweets/:id/like`, idempotente). */
+export async function putLike(id: string): Promise<LikeState> {
+  const { data, error } = await api.PUT('/api/tweets/{id}/like', { params: { path: { id } } });
+  if (error) throw error;
+  return data;
+}
+
+/** Quita el like de un post (`DELETE /api/tweets/:id/like`, idempotente). */
+export async function deleteLike(id: string): Promise<LikeState> {
+  const { data, error } = await api.DELETE('/api/tweets/{id}/like', { params: { path: { id } } });
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Like/unlike optimista sobre un post: actualiza su entrada en todas las cachés que lo
+ * contienen (timeline y posts del perfil), confirma con el estado que devuelve la API y
+ * revierte si falla.
+ */
+export function useLikeTweet(tweet: Pick<Tweet, 'id' | 'likedByMe' | 'likeCount'>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (next: boolean) => (next ? putLike(tweet.id) : deleteLike(tweet.id)),
+    onMutate: async (next) => {
+      await queryClient.cancelQueries();
+      const previous = patchTweetInCaches(queryClient, tweet.id, {
+        likedByMe: next,
+        likeCount: Math.max(0, tweet.likeCount + (next === tweet.likedByMe ? 0 : next ? 1 : -1)),
+      });
+      return { previous };
+    },
+    onSuccess: (state) => {
+      patchTweetInCaches(queryClient, tweet.id, {
+        likedByMe: state.liked,
+        likeCount: state.likeCount,
+      });
+    },
+    onError: (_error, _next, context) => {
+      restoreCaches(queryClient, context?.previous);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: TIMELINE_KEY });
+      void queryClient.invalidateQueries({ queryKey: PROFILE_ROOT_KEY });
+    },
+  });
+}
