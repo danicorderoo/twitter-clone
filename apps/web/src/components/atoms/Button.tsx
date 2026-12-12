@@ -5,25 +5,25 @@ type Variant = 'primary' | 'contrast' | 'outline';
 type Size = 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** `primary`: acción principal (accent). `contrast`: foreground sobre background. `outline`: secundaria. */
+  /** `primary`: plano ultramar. `contrast`: tinta sobre papel. `outline`: secundaria con filete. */
   variant?: Variant;
-  /** `md`: 36px desde `sm:` (44px táctil en mobile). `lg`: 44px siempre. */
+  /** `md`: 36px desde `sm:` (44px táctil en mobile). `lg`: 48px siempre. */
   size?: Size;
   fullWidth?: boolean;
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent hover:bg-accent/90',
-  contrast: 'bg-foreground text-background hover:bg-foreground/90',
-  outline: 'border border-border text-foreground hover:bg-hover',
+  primary: 'bg-accent text-on-accent hover:bg-accent-hover',
+  contrast: 'bg-foreground text-background hover:bg-foreground/85',
+  outline: 'border border-foreground text-foreground hover:bg-hover',
 };
 
 const sizes: Record<Size, string> = {
   md: 'min-h-11 px-4 sm:min-h-9',
-  lg: 'min-h-11 px-6',
+  lg: 'min-h-12 px-6',
 };
 
-/** Botón píldora en negrita. */
+/** Botón rectangular de esquinas rectas (mundo de grilla). Se hunde apenas al presionar. */
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -36,9 +36,10 @@ export function Button({
     <button
       type={type}
       className={clsx(
-        'inline-flex items-center justify-center rounded-full text-base font-bold transition-colors',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center text-base font-semibold tracking-[0.01em]',
+        'transition-[background-color,transform] duration-150 ease-out active:scale-[0.985]',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink',
+        'disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',
         variants[variant],
         sizes[size],
         fullWidth && 'w-full',

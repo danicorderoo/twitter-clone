@@ -41,7 +41,7 @@ export function RegisterForm() {
     <form
       noValidate
       onSubmit={onSubmit}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-5 lg:gap-(--cell)"
       aria-label="Create account"
     >
       {formError && <InlineAlert data-testid="form-error">{formError}</InlineAlert>}
@@ -85,7 +85,7 @@ export function RegisterForm() {
         fullWidth
         disabled={isPending}
         data-testid="register-submit"
-        className="mt-2"
+        className="mt-2 lg:mt-(--cell)"
       >
         {isPending ? 'Creating account…' : 'Create account'}
       </Button>
