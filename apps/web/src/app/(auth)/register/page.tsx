@@ -12,7 +12,11 @@ export default function RegisterPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link href="/login" data-testid="go-to-login" className="font-medium text-accent-ink underline-offset-4 hover:underline">
+          <Link
+            href="/login"
+            data-testid="go-to-login"
+            className="font-medium text-accent-ink underline-offset-4 hover:underline"
+          >
             Log in
           </Link>
         </>

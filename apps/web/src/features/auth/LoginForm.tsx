@@ -28,7 +28,12 @@ export function LoginForm() {
   const password = field('password');
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5 lg:gap-(--cell)" aria-label="Log in">
+    <form
+      noValidate
+      onSubmit={onSubmit}
+      className="flex flex-col gap-5 lg:gap-(--cell)"
+      aria-label="Log in"
+    >
       {formError && <InlineAlert data-testid="form-error">{formError}</InlineAlert>}
       <FormField
         id="login-email"

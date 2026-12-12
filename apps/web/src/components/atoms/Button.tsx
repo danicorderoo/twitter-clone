@@ -1,11 +1,11 @@
 import { clsx } from 'clsx';
 import type { ButtonHTMLAttributes } from 'react';
 
-type Variant = 'primary' | 'contrast' | 'outline';
+type Variant = 'primary' | 'contrast' | 'outline' | 'danger';
 type Size = 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** `primary`: plano ultramar. `contrast`: tinta sobre papel. `outline`: secundaria con filete. */
+  /** `primary`: plano ultramar. `contrast`: tinta sobre papel. `outline`: secundaria con filete. `danger`: acción destructiva confirmada. */
   variant?: Variant;
   /** `md`: 36px desde `sm:` (44px táctil en mobile). `lg`: 48px siempre. */
   size?: Size;
@@ -16,6 +16,7 @@ const variants: Record<Variant, string> = {
   primary: 'bg-accent text-on-accent hover:bg-accent-hover',
   contrast: 'bg-foreground text-background hover:bg-foreground/85',
   outline: 'border border-foreground text-foreground hover:bg-hover',
+  danger: 'bg-danger text-on-accent hover:bg-danger/85',
 };
 
 const sizes: Record<Size, string> = {
