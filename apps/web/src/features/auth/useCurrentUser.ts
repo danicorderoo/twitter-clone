@@ -2,8 +2,10 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
+import type { components } from '@/lib/api/schema';
 
 export const CURRENT_USER_KEY = ['me'] as const;
+export type CurrentUser = components['schemas']['CurrentUserResponse'];
 
 /** La cuenta con sesión (GET /api/auth/me). */
 export function useCurrentUser() {
