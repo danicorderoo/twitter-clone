@@ -53,8 +53,9 @@ Todas están en [`.env.example`](.env.example) con descripción y valores que fu
 
 | Variable            | Descripción                             | Ejemplo                                                    |
 | ------------------- | --------------------------------------- | ---------------------------------------------------------- |
-| `DATABASE_URL`      | Base de desarrollo                      | `postgresql://twitter:twitter@localhost:5432/twitter`      |
-| `DATABASE_URL_TEST` | Base de tests de integración            | `postgresql://twitter:twitter@localhost:5432/twitter_test` |
+| `DB_PORT`           | Puerto del host de Postgres en Docker   | `5433`                                                     |
+| `DATABASE_URL`      | Base de desarrollo                      | `postgresql://twitter:twitter@localhost:5433/twitter`      |
+| `DATABASE_URL_TEST` | Base de tests de integración            | `postgresql://twitter:twitter@localhost:5433/twitter_test` |
 | `API_PORT`          | Puerto de la API                        | `3001`                                                     |
 | `SESSION_TTL_DAYS`  | Duración de la sesión en días           | `7`                                                        |
 | `COOKIE_SECURE`     | Cookie `Secure` (solo con HTTPS)        | `false`                                                    |

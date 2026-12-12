@@ -4,7 +4,7 @@
 flowchart LR
   B[Navegador] -->|/ y /api/*| W[Next.js :3000]
   W -->|rewrites /api/*| A[NestJS :3001]
-  A -->|Prisma| DB[(PostgreSQL :5432)]
+  A -->|Prisma| DB[(PostgreSQL :5433)]
 ```
 
 ## API

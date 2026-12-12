@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: twitter
       POSTGRES_DB: twitter
     ports:
-      - '5432:5432'
+      # Puerto del host configurable (DB_PORT): 5433 por defecto para no chocar con otro Postgres local
+      - '${DB_PORT:-5433}:5432'
     volumes:
       - db_data:/var/lib/postgresql/data
       # Crea también la base de tests (twitter_test) la primera vez
