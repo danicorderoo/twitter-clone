@@ -4,7 +4,7 @@
   - Skill `cambio-de-esquema`; migración `init_users_sessions`; factories de test.
   - _Requisitos: 1.2, 3.1_
 
-- [ ] 2. Hash de contraseñas y sesiones
+- [x] 2. Hash de contraseñas y sesiones
   - `PasswordService` y `SessionsService` con tests unitarios.
   - _Requisitos: 1.2, 3.1_
 
