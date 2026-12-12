@@ -31,7 +31,7 @@ Monorepo pnpm: `apps/web`, `apps/api`, `packages/shared` (`@tc/shared`, compilad
 ## Autenticación
 
 - **Registro** `POST /api/auth/register` { email, username, displayName, password } → crea usuario y sesión (queda logueado).
-- **Login** `POST /api/auth/login` { email, password } → error genérico "Credenciales inválidas" para email o contraseña incorrectos. Rate limit: 5 intentos por minuto por IP (`@nestjs/throttler`).
+- **Login** `POST /api/auth/login` { email, password } → error genérico "Credenciales inválidas" para email o contraseña incorrectos. Rate limit: 5 intentos por minuto por IP (`@nestjs/throttler`). La IP sale de `X-Forwarded-For` solo si la request llega desde loopback (el rewrite de Next): `trust proxy = loopback`.
 - **Logout** `POST /api/auth/logout` → borra la fila de sesión y la cookie.
 - **Sesión actual** `GET /api/auth/me`.
 - Contraseñas: argon2id (`@node-rs/argon2`, binarios precompilados, sin node-gyp).

@@ -36,3 +36,22 @@ describe('AuthService.register', () => {
     expect(createSession).not.toHaveBeenCalled();
   });
 });
+
+describe('AuthService.login', () => {
+  it('con un email inexistente verifica igual (hash ficticio) y no abre sesión', async () => {
+    const prisma = {
+      user: { findUnique: vi.fn().mockResolvedValue(null) },
+    } as unknown as PrismaService;
+    const verify = vi.fn().mockResolvedValue(false);
+    const passwords = { verify } as unknown as PasswordService;
+    const createSession = vi.fn();
+    const sessions = { create: createSession } as unknown as SessionsService;
+    const service = new AuthService(prisma, passwords, sessions);
+
+    await expect(
+      service.login({ email: 'Nadie@Pulse.Test', password: 'x' }),
+    ).rejects.toMatchObject({ response: { code: 'INVALID_CREDENTIALS' } });
+    expect(verify).toHaveBeenCalledWith(null, 'x');
+    expect(createSession).not.toHaveBeenCalled();
+  });
+});

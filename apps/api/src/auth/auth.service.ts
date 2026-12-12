@@ -1,7 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { User } from '../generated/prisma/client.js';
 import { uniqueViolationOn } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { LoginDto } from './dto/login.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
 import { PasswordService } from './password.service.js';
 import { SessionsService } from './sessions.service.js';
@@ -50,6 +51,19 @@ export class AuthService {
         });
       }
       throw error;
+    }
+    return { user, ...(await this.sessions.create(user.id)) };
+  }
+
+  /**
+   * Abre una sesión nueva. Email inexistente y contraseña incorrecta dan el mismo error, y en
+   * ambos casos se corre argon2 (contra un hash ficticio si no hay usuario) para igualar tiempos.
+   */
+  async login(dto: LoginDto): Promise<AuthResult> {
+    const user = await this.prisma.user.findUnique({ where: { email: dto.email.toLowerCase() } });
+    const valid = await this.passwords.verify(user?.passwordHash ?? null, dto.password);
+    if (!user || !valid) {
+      throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Email o contraseña incorrectos' });
     }
     return { user, ...(await this.sessions.create(user.id)) };
   }

@@ -12,7 +12,7 @@
   - DTO con validaciones, `AuthService.register`, cookie de sesión; tests de integración de 1.1–1.5.
   - _Requisitos: 1.1–1.5_
 
-- [ ] 4. Login con rate limit
+- [x] 4. Login con rate limit
   - `AuthService.login` con verificación ficticia para emails inexistentes; `@nestjs/throttler`; tests 2.1–2.3.
   - _Requisitos: 2.1–2.3_
 
