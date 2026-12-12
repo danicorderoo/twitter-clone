@@ -31,6 +31,20 @@ describe('HealthService', () => {
       db: 'down',
     });
   });
+
+  it('informa la base caída aunque el driver rechace con algo que no es un Error', async () => {
+    const { prisma } = prismaThat(() => Promise.reject('timeout'));
+    const service = new HealthService(prisma);
+    const warn = vi
+      .spyOn(service['logger'], 'warn')
+      .mockImplementation(() => undefined);
+
+    await expect(service.check()).resolves.toEqual({
+      status: 'error',
+      db: 'down',
+    });
+    expect(warn).toHaveBeenCalledWith('La base no responde: timeout');
+  });
 });
 
 describe('HealthController', () => {

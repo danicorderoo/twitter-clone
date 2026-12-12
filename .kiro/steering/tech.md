@@ -83,7 +83,7 @@ model Like    { userId, tweetId, createdAt          @@id([userId, tweetId]) @@in
 
 - Integración de API contra `DATABASE_URL_TEST`; se truncan todas las tablas en `beforeEach` (helper `resetDb`). Nunca `migrate reset`.
 - Factories para crear usuarios/tweets y un helper `loginAs(user)` que devuelve el agente de supertest con la cookie.
-- Cobertura: Vitest (`@vitest/coverage-v8`) con umbral global 85% (líneas, sentencias, funciones) en `apps/api/vitest.config.ts`, excluye `main.ts`, `*.module.ts`, DTOs y código generado.
+- Cobertura: Vitest (`@vitest/coverage-v8`) con umbral global 85% (líneas, sentencias, funciones y ramas) en `apps/api/vitest.config.ts`; el plugin `vitest.decorator-metadata.ts` ignora la rama fantasma que emite el transformador para la metadata de decoradores, excluye `main.ts`, `*.module.ts`, DTOs y código generado.
 - Front: Vitest + Testing Library + MSW para login, crear tweet y follow. Playwright para el E2E de auth (registro → logout → login).
 
 ## Variables de entorno

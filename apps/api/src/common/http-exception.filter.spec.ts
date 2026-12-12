@@ -81,6 +81,16 @@ describe('toErrorBody', () => {
     });
   });
 
+  it('usa el mensaje de la excepción si la respuesta no trae uno', () => {
+    expect(
+      toErrorBody(new HttpException({ code: 'RATE_LIMITED' }, 429)),
+    ).toEqual({
+      statusCode: 429,
+      code: 'RATE_LIMITED',
+      message: 'Http Exception',
+    });
+  });
+
   it('une los mensajes cuando la excepción trae un array', () => {
     const body = toErrorBody(
       new BadRequestException(['a es inválido', 'b es inválido']),
@@ -205,11 +215,30 @@ describe('HttpExceptionFilter', () => {
       .spyOn(filter['logger'], 'error')
       .mockImplementation(() => undefined);
 
+    const withoutStack = new Error('sin stack');
+    withoutStack.stack = undefined;
+
     filter.catch(new Error('boom'), hostWith(response));
     filter.catch('texto', hostWith(response));
+    filter.catch(withoutStack, hostWith(response));
 
     expect(response.status).toHaveBeenCalledWith(500);
-    expect(log).toHaveBeenCalledTimes(2);
+    expect(log).toHaveBeenCalledTimes(3);
     expect(log.mock.calls[0]?.[0]).toContain('boom');
+    expect(log.mock.calls[1]?.[0]).toBe('texto');
+    expect(log.mock.calls[2]?.[0]).toBe('sin stack');
+  });
+
+  it('no registra en el log los errores 4xx', () => {
+    const response = { status: vi.fn(), json: vi.fn() };
+    response.status.mockReturnValue(response);
+    const filter = new HttpExceptionFilter();
+    const log = vi
+      .spyOn(filter['logger'], 'error')
+      .mockImplementation(() => undefined);
+
+    filter.catch(new NotFoundException(), hostWith(response));
+
+    expect(log).not.toHaveBeenCalled();
   });
 });

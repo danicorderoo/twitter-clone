@@ -21,8 +21,8 @@
   - Playwright configurado (`webServer` para API y web).
   - _Requisitos: 4.1_
 
-- [ ] 5. Cobertura y CI
+- [x] 5. Cobertura y CI
   - (Adelantado en la tarea 3, con proyectos de Vitest.) Configurar `test:cov` para que una sola corrida mida unitarios **e** integración (Vitest: `include` de `src/**/*.spec.ts` y `test/**/*.e2e-spec.ts`, `globalSetup` de la base de test, `fileParallelism: false`), con exclusiones y el umbral del 85 %.
-  - Resolver la rama fantasma que V8 (e Istanbul) cuentan en los decoradores de clases con inyección (`@Controller()` con constructor): hoy deja ramas en 50 % con el controller de ejemplo.
+  - Resolver la rama fantasma que V8 (e Istanbul) cuentan en los decoradores de clases con inyección: plugin `vitest.decorator-metadata.ts`; el umbral de ramas sube a 85 %.
   - Verificar que `.github/workflows/ci.yml` corre en verde con el primer push.
   - _Requisitos: 5.1_

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { ignoreDecoratorMetadataBranches } from './vitest.decorator-metadata.js';
 
 /**
  * Dos proyectos en una sola corrida de cobertura:
@@ -7,6 +8,7 @@ import { defineConfig } from 'vitest/config';
  * `pnpm test` = unit · `pnpm test:e2e` = integration · `pnpm test:cov` = ambos con umbral.
  */
 export default defineConfig({
+  plugins: [ignoreDecoratorMetadataBranches()],
   // Resuelve los alias de tsconfig.json (incluidos los de `nest g library`).
   resolve: { tsconfigPaths: true },
   test: {
@@ -24,7 +26,7 @@ export default defineConfig({
         'src/generated/**',
         'src/**/*.spec.ts',
       ],
-      thresholds: { lines: 85, statements: 85, functions: 85, branches: 75 },
+      thresholds: { lines: 85, statements: 85, functions: 85, branches: 85 },
     },
     projects: [
       {
