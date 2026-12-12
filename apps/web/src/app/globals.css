@@ -136,21 +136,28 @@ a {
   text-decoration-thickness: 1px;
 }
 
-/* Firma: el logotipo se construye celda por celda, en orden de lectura, desde el primer paint. */
-@keyframes cell-build {
-  from {
-    transform: scale(0);
+/*
+ * Firma: las celdas del logotipo se encienden en orden aleatorio desde el primer paint, como los
+ * píxeles del plano. Cada una parpadea al prender (sube, baja un poco y queda fija).
+ */
+@keyframes cell-light {
+  0% {
+    opacity: 0;
   }
-  to {
-    transform: scale(1);
+  45% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
   }
 }
 
 .logo-cell {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: cell-build 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i) * 11ms + 80ms);
+  animation: cell-light 420ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation-delay: calc(var(--delay, 0ms) + 120ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
