@@ -5,21 +5,21 @@ Característica: Autenticación (01)
 
   @01-1.1
   Escenario: Registro exitoso deja la sesión abierta
-    Dado que no existe una cuenta con el email "nuevo@twitter.test"
-    Cuando me registro con email "nuevo@twitter.test", usuario "nuevo" y una contraseña válida
+    Dado que no existe una cuenta con el email "nuevo@pulse.test"
+    Cuando me registro con email "nuevo@pulse.test", usuario "nuevo" y una contraseña válida
     Entonces quedo con la sesión iniciada
     Y veo mi página de inicio
 
   @01-1.3 @01-1.4
   Esquema del escenario: Registro con datos ya usados
-    Dado que existe la cuenta "ana@twitter.test" con usuario "ana"
+    Dado que existe la cuenta "ana@pulse.test" con usuario "ana"
     Cuando me registro con email "<email>" y usuario "<usuario>"
     Entonces se me informa que <campo> ya está en uso
 
     Ejemplos:
       | email              | usuario | campo                 |
-      | ana@twitter.test   | otro    | el email              |
-      | otro@twitter.test  | ANA     | el nombre de usuario  |
+      | ana@pulse.test   | otro    | el email              |
+      | otro@pulse.test  | ANA     | el nombre de usuario  |
 
   @01-2.2
   Escenario: Login con credenciales incorrectas no revela cuál falló
@@ -129,5 +129,5 @@ Característica: Seed (05)
   @05-1.3
   Escenario: El usuario demo ve contenido apenas entra
     Dado que corrí el seed
-    Cuando inicio sesión con "demo@twitter.test" y "Demo12345"
+    Cuando inicio sesión con "demo@pulse.test" y "Demo12345"
     Entonces mi timeline tiene tweets

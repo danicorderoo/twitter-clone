@@ -24,6 +24,6 @@
   - Formularios mobile-first con errores por campo, `proxy.ts` (ex `middleware.ts`), logout, manejo de 401. Tests de integración con Vitest + MSW.
   - _Requisitos: 5.1–5.5_
 
-- [ ] 7. E2E del flujo de auth
+- [x] 7. E2E del flujo de auth
   - Playwright: registro → home → logout → login. Usuario único por corrida.
   - _Requisitos: 5.1, 5.2_
