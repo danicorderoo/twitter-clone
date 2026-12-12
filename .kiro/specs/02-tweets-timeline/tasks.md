@@ -8,7 +8,7 @@
   - `POST /api/tweets`, `DELETE /api/tweets/:id` con contadores en transacción; tests de integración.
   - _Requisitos: 1.1, 1.2, 2.1–2.3_
 
-- [ ] 3. Timeline
+- [x] 3. Timeline
   - `GET /api/timeline` con keyset pagination y `likedByMe`; `GET /api/users/:username/tweets` (requisito 1.4 de `04`); tests de orden, inclusión y paginación sin duplicados.
   - _Requisitos: 3.1–3.6_
 
