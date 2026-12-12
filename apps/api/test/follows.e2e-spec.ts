@@ -65,7 +65,7 @@ describe('Follow y unfollow', () => {
     });
 
     it('seguir dos veces deja un único follow y los contadores en 1', async () => {
-      const { ana, beto, sid } = await setup();
+      const { ana, sid } = await setup();
 
       await http().put('/api/users/beto/follow').set('Cookie', sid);
       const res = await http().put('/api/users/beto/follow').set('Cookie', sid);
