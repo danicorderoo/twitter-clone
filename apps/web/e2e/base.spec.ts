@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Web base', () => {
-  test('muestra el inicio dentro del layout, sin desbordar horizontalmente', async ({ page }) => {
+  test('sin sesión, la raíz lleva al login, sin desbordar horizontalmente', async ({ page }) => {
     await page.goto('/');
 
+    await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
-    await expect(page).toHaveTitle('Pulse');
+    await expect(page.getByRole('heading', { name: 'Log in to Pulse', level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle('Log in / Pulse');
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

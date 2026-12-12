@@ -1,0 +1,17 @@
+import type { Metadata } from 'next';
+import { AppShell } from '@/components/templates/AppShell';
+import { LogoutButton } from '@/features/auth/LogoutButton';
+
+export const metadata: Metadata = { title: 'Home' };
+
+// El logout vive en el encabezado hasta que exista la navegación (spec del timeline).
+export default function HomePage() {
+  return (
+    <AppShell>
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/80 px-4 py-2 backdrop-blur-md">
+        <h1 className="text-xl font-bold">Home</h1>
+        <LogoutButton />
+      </header>
+    </AppShell>
+  );
+}

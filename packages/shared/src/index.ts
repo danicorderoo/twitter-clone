@@ -24,6 +24,8 @@ export const usernameSchema = z
 
 export const emailSchema = z.string().trim().toLowerCase().email();
 
+export const displayNameSchema = z.string().trim().min(1).max(LIMITS.displayNameMaxLength);
+
 export const passwordSchema = z.string().min(LIMITS.passwordMin).max(LIMITS.passwordMax);
 
 export const tweetContentSchema = z.string().trim().min(1).max(LIMITS.tweetMaxLength);

@@ -4,7 +4,7 @@
 
 1. WHEN se ejecuta `pnpm db:seed` THE SYSTEM SHALL dejar la base de desarrollo con al menos 12 usuarios, cada uno con nombre, username, bio y entre 5 y 25 tweets con fechas distribuidas en los últimos 30 días.
 2. THE SYSTEM SHALL crear follows y likes cruzados realistas (cada usuario sigue entre 3 y 8 cuentas; cada tweet tiene entre 0 y 10 likes) con todos los contadores consistentes.
-3. THE SYSTEM SHALL crear siempre los usuarios demo `demo@twitter.test` / `Demo12345` y `ana@twitter.test` / `Ana12345`, y el usuario demo SHALL ver un timeline con contenido apenas inicia sesión.
+3. THE SYSTEM SHALL crear siempre los usuarios demo `demo@pulse.test` / `Demo12345` y `ana@pulse.test` / `Ana12345`, y el usuario demo SHALL ver un timeline con contenido apenas inicia sesión.
 4. WHEN el seed se ejecuta más de una vez THE SYSTEM SHALL dejar la base en el mismo estado (borra y recrea; mismos datos gracias a una semilla fija de faker).
 
 ## 2. Responsive mobile-first

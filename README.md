@@ -64,10 +64,10 @@ Todas están en [`.env.example`](.env.example) con descripción y valores que fu
 
 ### Credenciales de ejemplo
 
-| Usuario | Email               | Contraseña  |
-| ------- | ------------------- | ----------- |
-| Demo    | `demo@twitter.test` | `Demo12345` |
-| Ana     | `ana@twitter.test`  | `Ana12345`  |
+| Usuario | Email             | Contraseña  |
+| ------- | ----------------- | ----------- |
+| Demo    | `demo@pulse.test` | `Demo12345` |
+| Ana     | `ana@pulse.test`  | `Ana12345`  |
 
 ## Decisiones técnicas _(pendiente)_
 

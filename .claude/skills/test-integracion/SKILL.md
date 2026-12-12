@@ -37,7 +37,7 @@ El testing pesa 25 % de la nota: los tests tienen que **validar lógica real** y
 ## E2E (`apps/web/e2e/*.spec.ts`, Playwright)
 
 - Flujo de auth completo contra la app real (API + web + base de desarrollo o de test).
-- Datos únicos por corrida (`user-${Date.now()}@twitter.test`). Sin `waitForTimeout`; aserciones web-first.
+- Datos únicos por corrida (`user-${Date.now()}@pulse.test`). Sin `waitForTimeout`; aserciones web-first.
 
 ## Nombres
 
