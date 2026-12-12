@@ -1,6 +1,6 @@
 # Tareas — 00 Fundaciones
 
-- [ ] 1. Configuración base de la API
+- [x] 1. Configuración base de la API
   - `ConfigModule` leyendo el `.env` de la raíz con validación; prefijo `/api`, `cookieParser`, `ValidationPipe`, filtro global de errores.
   - Test unitario del filtro (HttpException, P2002, P2025, validación).
   - _Requisitos: 1.3, 3.1, 3.2_
