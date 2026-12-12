@@ -16,6 +16,6 @@
   - `TweetComposer` (optimista) y `TweetCard`; test de integración del front (crear tweet).
   - _Requisitos: 4.2, 4.3, 4.4_
 
-- [ ] 5. Home con scroll infinito
+- [x] 5. Home con scroll infinito
   - `/home` con `Timeline` virtualizado y estado vacío.
   - _Requisitos: 4.1, 4.5_
