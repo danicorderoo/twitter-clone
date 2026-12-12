@@ -1,26 +1,43 @@
 @import 'tailwindcss';
 
-/* Partículas de diseño (skill diseno-ui). En los componentes solo se usan estos tokens. */
+/*
+ * Partículas de diseño de Pulse: mundo «grilla de Crouwel» (ver apps/web/DESIGN.md).
+ * Papel y tinta, la grilla de construcción a la vista y un único plano ultramar.
+ * En los componentes solo se usan estos tokens.
+ */
 :root {
   color-scheme: light dark;
   --background: #ffffff;
-  --foreground: #0f1419;
-  --muted: #536471;
-  --border: #eff3f4;
-  --hover: rgb(0 0 0 / 3%);
-  --accent: #1d9bf0;
+  --foreground: #111111;
+  --muted: #595c63;
+  /* Filetes de la grilla de construcción y separadores. */
+  --border: #e3e8f0;
+  /* Borde de campos: contraste ≥ 3:1 contra el fondo (WCAG 1.4.11). */
+  --field: #8a8f98;
+  --hover: rgb(17 17 17 / 4%);
+  /* El plano ultramar: relleno de acción principal y del panel de marca. */
+  --accent: #0047ff;
+  --accent-hover: #0039cc;
   --on-accent: #ffffff;
-  --like: #f91880;
-  --danger: #f4212e;
+  /* Ultramar como tinta sobre el fondo (enlaces, foco): ≥ 4.5:1. */
+  --accent-ink: #0047ff;
+  /* Grilla dibujada sobre el plano ultramar. */
+  --accent-grid: rgb(255 255 255 / 16%);
+  --like: #e0245e;
+  --danger: #c8231b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #000000;
-    --foreground: #e7e9ea;
-    --muted: #71767b;
-    --border: #2f3336;
-    --hover: rgb(255 255 255 / 3%);
+    --background: #0b0b0c;
+    --foreground: #f2f2f0;
+    --muted: #9a9ca3;
+    --border: #22252b;
+    --field: #5f636d;
+    --hover: rgb(242 242 240 / 5%);
+    --accent-ink: #809cff;
+    --like: #ff5c8a;
+    --danger: #ff6b5b;
   }
 }
 
@@ -29,22 +46,27 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-field: var(--field);
   --color-hover: var(--hover);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-grid: var(--accent-grid);
   --color-like: var(--like);
   --color-danger: var(--danger);
 
-  /* Tipografía del sistema: base 15/20, secundario 13/16, títulos 20 en negrita. */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Archivo autoalojada: normal para el texto, expandida (125 %) para títulos. */
+  --font-sans:
+    'Archivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --text-base: 0.9375rem;
-  --text-base--line-height: 1.25rem;
+  --text-base--line-height: 1.375rem;
   --text-sm: 0.8125rem;
-  --text-sm--line-height: 1rem;
+  --text-sm--line-height: 1.125rem;
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.5rem;
   /* Títulos de las pantallas de acceso. */
-  --text-display: 1.9375rem;
+  --text-display: 2rem;
   --text-display--line-height: 2.25rem;
 
   /* Anchos del layout: navegación con texto, solo íconos, columna derecha y timeline. */
@@ -55,7 +77,134 @@
   --container-timeline: 600px;
 }
 
+/*
+ * Celda de construcción: una sola medida arma el logotipo, la grilla visible y el ritmo del formulario.
+ * La grilla visible vive solo en el plano ultramar y se mide desde su esquina superior izquierda.
+ */
+:root {
+  --cell: 0.875rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --cell: 1.25rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --cell: 1.5rem;
+  }
+}
+
+.construction-grid {
+  background-image:
+    linear-gradient(to right, var(--accent-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--accent-grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: left top;
+}
+
+/* Logotipo de 21 × 9 celdas: sus letras caen exactamente sobre las líneas de la grilla. */
+.construction-grid .logotype {
+  height: calc(var(--cell) * 9);
+  width: auto;
+  max-width: 100%;
+}
+
+/* Superficies del navegador: también llevan el diseño. */
+html {
+  scrollbar-color: var(--field) var(--background);
+  caret-color: var(--accent-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  font-optical-sizing: auto;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* Firma: el logotipo se construye celda por celda, en orden de lectura, desde el primer paint. */
+@keyframes cell-build {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.logo-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cell-build 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 11ms + 80ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-cell {
+    animation: none;
+  }
+}
+
+/*
+ * Plano de marca de las pantallas de acceso: márgenes en celdas enteras. En desktop el plano mide
+ * el alto de la ventana; el padding inferior suma el resto de dividir ese alto por la celda, así la
+ * base del logotipo cae sobre una línea de la grilla medida desde arriba.
+ */
+.auth-plane {
+  padding: calc(var(--cell) * 2) var(--cell) var(--cell);
+}
+
+@media (min-width: 64rem) {
+  .auth-plane {
+    padding-bottom: calc(var(--cell) * 2);
+    padding-bottom: calc(var(--cell) * 2 + mod(100dvh, var(--cell)));
+  }
+}
+
+/*
+ * Celdas que laten (PulseField): se encienden y apagan al azar dentro de los filetes de la grilla.
+ * Cada una toma su columna, fila, intensidad y ritmo del script; sin `data-live` no anima.
+ */
+@keyframes cell-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--peak, 0.3);
+  }
+}
+
+.pulse-cell {
+  position: absolute;
+  left: calc(var(--cell) * var(--col, 0) + 1px);
+  top: calc(var(--cell) * var(--row, 0) + 1px);
+  width: calc(var(--cell) - 1px);
+  height: calc(var(--cell) - 1px);
+  background: var(--on-accent);
+  opacity: 0;
+}
+
+.pulse-cell[data-live] {
+  animation: cell-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-cell[data-live] {
+    animation: none;
+  }
 }

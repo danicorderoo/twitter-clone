@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: 'Home' };
 export default function HomePage() {
   return (
     <AppShell>
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/80 px-4 py-2 backdrop-blur-md">
-        <h1 className="text-xl font-bold">Home</h1>
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background px-4 py-2">
+        <h1 className="text-xl font-bold tracking-[-0.01em] font-stretch-expanded">Home</h1>
         <LogoutButton />
       </header>
     </AppShell>

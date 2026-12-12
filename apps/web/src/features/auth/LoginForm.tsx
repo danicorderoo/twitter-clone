@@ -28,7 +28,7 @@ export function LoginForm() {
   const password = field('password');
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-label="Log in">
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5 lg:gap-(--cell)" aria-label="Log in">
       {formError && <InlineAlert data-testid="form-error">{formError}</InlineAlert>}
       <FormField
         id="login-email"
@@ -52,7 +52,7 @@ export function LoginForm() {
         fullWidth
         disabled={isPending}
         data-testid="login-submit"
-        className="mt-2"
+        className="mt-2 lg:mt-(--cell)"
       >
         {isPending ? 'Logging in…' : 'Log in'}
       </Button>

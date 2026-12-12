@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T22:19:42.786Z",
+  "title": "Design System: Pulse",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(39% 0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(87% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "paper-night": {
+        "role": "neutral",
+        "displayName": "Papel de noche",
+        "canonical": "#0b0b0c",
+        "tonalRamp": [
+          "oklch(14% 0.002 286)",
+          "oklch(26% 0.002 286)",
+          "oklch(38% 0.002 286)",
+          "oklch(50% 0.002 286)",
+          "oklch(62% 0.002 286)",
+          "oklch(74% 0.002 286)",
+          "oklch(86% 0.002 286)",
+          "oklch(95% 0.002 286)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(29% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(51% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Tinta de noche",
+        "canonical": "#f2f2f0",
+        "tonalRamp": [
+          "oklch(15% 0.003 107)",
+          "oklch(27% 0.003 107)",
+          "oklch(39% 0.003 107)",
+          "oklch(51% 0.003 107)",
+          "oklch(63% 0.003 107)",
+          "oklch(75% 0.003 107)",
+          "oklch(87% 0.003 107)",
+          "oklch(96% 0.003 107)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Grafito",
+        "canonical": "#595c63",
+        "tonalRamp": [
+          "oklch(15% 0.01 264)",
+          "oklch(27% 0.01 264)",
+          "oklch(39% 0.01 264)",
+          "oklch(46% 0.01 264)",
+          "oklch(58% 0.01 264)",
+          "oklch(70% 0.01 264)",
+          "oklch(83% 0.01 264)",
+          "oklch(95% 0.01 264)"
+        ]
+      },
+      "graphite-night": {
+        "role": "neutral",
+        "displayName": "Grafito de noche",
+        "canonical": "#9a9ca3",
+        "tonalRamp": [
+          "oklch(15% 0.008 270)",
+          "oklch(27% 0.008 270)",
+          "oklch(39% 0.008 270)",
+          "oklch(51% 0.008 270)",
+          "oklch(60% 0.008 270)",
+          "oklch(68% 0.008 270)",
+          "oklch(82% 0.008 270)",
+          "oklch(95% 0.008 270)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "#e3e8f0",
+        "tonalRamp": [
+          "oklch(15% 0.012 255)",
+          "oklch(27% 0.012 255)",
+          "oklch(39% 0.012 255)",
+          "oklch(51% 0.012 255)",
+          "oklch(63% 0.012 255)",
+          "oklch(75% 0.012 255)",
+          "oklch(87% 0.012 255)",
+          "oklch(93% 0.012 255)"
+        ]
+      },
+      "hairline-night": {
+        "role": "neutral",
+        "displayName": "Filete de noche",
+        "canonical": "#22252b",
+        "tonalRamp": [
+          "oklch(15% 0.01 264)",
+          "oklch(25% 0.01 264)",
+          "oklch(37% 0.01 264)",
+          "oklch(49% 0.01 264)",
+          "oklch(61% 0.01 264)",
+          "oklch(73% 0.01 264)",
+          "oklch(85% 0.01 264)",
+          "oklch(95% 0.01 264)"
+        ]
+      },
+      "field-rule": {
+        "role": "neutral",
+        "displayName": "Filete de campo",
+        "canonical": "#8a8f98",
+        "tonalRamp": [
+          "oklch(15% 0.012 264)",
+          "oklch(27% 0.012 264)",
+          "oklch(39% 0.012 264)",
+          "oklch(51% 0.012 264)",
+          "oklch(64% 0.012 264)",
+          "oklch(75% 0.012 264)",
+          "oklch(87% 0.012 264)",
+          "oklch(95% 0.012 264)"
+        ]
+      },
+      "field-rule-night": {
+        "role": "neutral",
+        "displayName": "Filete de campo de noche",
+        "canonical": "#5f636d",
+        "tonalRamp": [
+          "oklch(15% 0.014 268)",
+          "oklch(27% 0.014 268)",
+          "oklch(39% 0.014 268)",
+          "oklch(49% 0.014 268)",
+          "oklch(61% 0.014 268)",
+          "oklch(73% 0.014 268)",
+          "oklch(85% 0.014 268)",
+          "oklch(95% 0.014 268)"
+        ]
+      },
+      "ink-wash": {
+        "role": "neutral",
+        "displayName": "Lavado de tinta",
+        "canonical": "rgb(17 17 17 / 4%)"
+      },
+      "ink-wash-night": {
+        "role": "neutral",
+        "displayName": "Lavado de tinta de noche",
+        "canonical": "rgb(242 242 240 / 5%)"
+      },
+      "ultramarine": {
+        "role": "primary",
+        "displayName": "Plano ultramar",
+        "canonical": "#0047ff",
+        "tonalRamp": [
+          "oklch(15% 0.09 264)",
+          "oklch(25% 0.16 264)",
+          "oklch(35% 0.22 264)",
+          "oklch(48% 0.29 264)",
+          "oklch(60% 0.22 264)",
+          "oklch(72% 0.15 264)",
+          "oklch(84% 0.08 264)",
+          "oklch(95% 0.025 264)"
+        ]
+      },
+      "ultramarine-deep": {
+        "role": "primary",
+        "displayName": "Ultramar profundo",
+        "canonical": "#0039cc",
+        "tonalRamp": [
+          "oklch(15% 0.09 264)",
+          "oklch(25% 0.16 264)",
+          "oklch(35% 0.21 264)",
+          "oklch(41% 0.24 264)",
+          "oklch(55% 0.2 264)",
+          "oklch(70% 0.14 264)",
+          "oklch(84% 0.08 264)",
+          "oklch(95% 0.025 264)"
+        ]
+      },
+      "on-ultramarine": {
+        "role": "primary",
+        "displayName": "Blanco sobre plano",
+        "canonical": "#ffffff"
+      },
+      "ultramarine-ink": {
+        "role": "primary",
+        "displayName": "Ultramar tinta",
+        "canonical": "#0047ff"
+      },
+      "ultramarine-ink-night": {
+        "role": "primary",
+        "displayName": "Ultramar tinta de noche",
+        "canonical": "#809cff",
+        "tonalRamp": [
+          "oklch(15% 0.06 270)",
+          "oklch(27% 0.12 270)",
+          "oklch(39% 0.18 270)",
+          "oklch(51% 0.2 270)",
+          "oklch(63% 0.17 270)",
+          "oklch(72% 0.14 270)",
+          "oklch(84% 0.08 270)",
+          "oklch(95% 0.025 270)"
+        ]
+      },
+      "plane-grid": {
+        "role": "primary",
+        "displayName": "Grilla sobre plano",
+        "canonical": "rgb(255 255 255 / 16%)"
+      },
+      "like": {
+        "role": "semantic",
+        "displayName": "Like",
+        "canonical": "#e0245e",
+        "tonalRamp": [
+          "oklch(15% 0.06 8)",
+          "oklch(27% 0.11 8)",
+          "oklch(39% 0.16 8)",
+          "oklch(51% 0.2 8)",
+          "oklch(59% 0.22 8)",
+          "oklch(72% 0.15 8)",
+          "oklch(84% 0.08 8)",
+          "oklch(95% 0.025 8)"
+        ]
+      },
+      "like-night": {
+        "role": "semantic",
+        "displayName": "Like de noche",
+        "canonical": "#ff5c8a"
+      },
+      "signal-red": {
+        "role": "semantic",
+        "displayName": "Rojo señal",
+        "canonical": "#c8231b",
+        "tonalRamp": [
+          "oklch(15% 0.06 29)",
+          "oklch(27% 0.11 29)",
+          "oklch(39% 0.16 29)",
+          "oklch(53% 0.2 29)",
+          "oklch(63% 0.18 29)",
+          "oklch(74% 0.13 29)",
+          "oklch(85% 0.07 29)",
+          "oklch(95% 0.02 29)"
+        ]
+      },
+      "signal-red-night": {
+        "role": "semantic",
+        "displayName": "Rojo señal de noche",
+        "canonical": "#ff6b5b"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Títulos de las pantallas de acceso. Desde lg se mide en celdas: 1.75 celdas de cuerpo sobre 2 de interlínea."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de sección en encabezados fijos."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Frase del panel de marca: 15 px en mobile, 20 px desde lg, máx. 22ch, interlínea en celdas."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto general, campos y enlaces, con números tabulares."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Etiquetas de campo; en 400 sirve para errores de campo y metadatos."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Texto de botones."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rule-thicken-focus",
+        "value": "inset 0 0 0 1px var(--accent-ink)",
+        "purpose": "Engrosa a 2 px el borde del campo enfocado. Es trazo, no elevación."
+      },
+      {
+        "name": "rule-thicken-error",
+        "value": "inset 0 0 0 1px var(--danger)",
+        "purpose": "Engrosa a 2 px el borde del campo inválido."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Easing único del sistema: construcción del logotipo, alertas y errores de campo."
+      },
+      {
+        "name": "cell-build",
+        "value": "scale 0→1, 260ms, delay calc(var(--i) * 11ms + 80ms)",
+        "purpose": "Gesto de marca: cada celda del logotipo se arma en orden de lectura al primer paint. Se anula con prefers-reduced-motion."
+      },
+      {
+        "name": "pulse-field",
+        "value": "hasta 22 celdas; opacidad pico 0.14–0.42; ciclo 1.6–3.4s; arranque 0–3s; salto a celda al azar en cada iteración",
+        "purpose": "Gesto de marca continuo: celdas blancas del plano que laten al azar detrás del logotipo, inset 1px dentro de los filetes. Se anula con prefers-reduced-motion."
+      },
+      {
+        "name": "alert-trace",
+        "value": "clip-path inset(0 100% 0 0) → inset(0 0% 0 0), 240ms",
+        "purpose": "La alerta de formulario se traza de izquierda a derecha."
+      },
+      {
+        "name": "field-error-drop",
+        "value": "opacity 0→1, y -4px→0, 180ms",
+        "purpose": "El error de campo baja 4 px con fade."
+      },
+      {
+        "name": "control-state",
+        "value": "150ms ease-out",
+        "purpose": "Fondo y transform de botones; borde y filete interior de campos."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.985)",
+        "purpose": "Hundimiento del botón en :active."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "--cell pasa a 20px; pantallas de acceso a dos columnas con grilla sobre el papel."
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "purpose": "--cell pasa a 24px."
+      }
+    ],
+    "grid": {
+      "cell": {
+        "base": "0.875rem",
+        "lg": "1.25rem",
+        "xl": "1.5rem"
+      },
+      "origin": "left top de la página; la grilla se dibuja solo sobre el plano ultramar. El papel es liso.",
+      "logotype": "21 × 9 celdas; cada celda ocupa el 88 % del módulo.",
+      "authPlaneWidth": "24 celdas (desde lg)",
+      "authFormWidth": "20 celdas (desde lg), a 4 celdas del borde",
+      "pulseCells": "relleno blanco inset 1px dentro de cada celda del plano, hasta 22 simultáneas."
+    },
+    "layoutWidths": [
+      {
+        "name": "nav",
+        "value": "275px"
+      },
+      {
+        "name": "nav-compact",
+        "value": "88px"
+      },
+      {
+        "name": "aside",
+        "value": "350px"
+      },
+      {
+        "name": "bottom-nav",
+        "value": "56px"
+      },
+      {
+        "name": "timeline",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Plano ultramar para la acción principal de la pantalla; una por pantalla.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Log in</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 0; font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.375rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; transition: background-color 150ms ease-out, transform 150ms ease-out; } .ds-btn:active { transform: scale(0.985); } .ds-btn:focus-visible { outline: 2px solid var(--accent-ink, #0047ff); outline-offset: 2px; } .ds-btn-primary { background: var(--accent, #0047ff); color: var(--on-accent, #ffffff); } .ds-btn-primary:hover { background: var(--accent-hover, #0039cc); }"
+    },
+    {
+      "name": "Contrast Button",
+      "kind": "button",
+      "refersTo": "button-contrast",
+      "description": "Tinta sobre papel para acciones fuertes secundarias (p. ej. Follow).",
+      "html": "<button class=\"ds-btn-contrast\">Follow</button>",
+      "css": ".ds-btn-contrast { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--foreground, #111111); color: var(--background, #ffffff); font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; transition: background-color 150ms ease-out, transform 150ms ease-out; } .ds-btn-contrast:hover { background: color-mix(in srgb, var(--foreground, #111111) 85%, transparent); } .ds-btn-contrast:active { transform: scale(0.985); } .ds-btn-contrast:focus-visible { outline: 2px solid var(--accent-ink, #0047ff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Filete de tinta para acciones secundarias (Log out, Following).",
+      "html": "<button class=\"ds-btn-outline\">Log out</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--foreground, #111111); border-radius: 0; background: transparent; color: var(--foreground, #111111); font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; transition: background-color 150ms ease-out, transform 150ms ease-out; } .ds-btn-outline:hover { background: var(--hover, rgb(17 17 17 / 4%)); } .ds-btn-outline:active { transform: scale(0.985); } .ds-btn-outline:focus-visible { outline: 2px solid var(--accent-ink, #0047ff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Form Field",
+      "kind": "input",
+      "refersTo": "text-input",
+      "description": "Etiqueta + campo rectangular de 48 px; el foco engrosa el filete a 2 px en ultramar tinta.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-email\">Email</label><input id=\"ds-email\" class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-field-label { font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; color: var(--foreground, #111111); } .ds-input { min-height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--field, #8a8f98); border-radius: 0; background: var(--background, #ffffff); color: var(--foreground, #111111); font: inherit; font-size: 0.9375rem; transition: border-color 150ms ease-out, box-shadow 150ms ease-out; } .ds-input::placeholder { color: var(--muted, #595c63); } .ds-input:focus { outline: none; border-color: var(--accent-ink, #0047ff); box-shadow: inset 0 0 0 1px var(--accent-ink, #0047ff); }"
+    },
+    {
+      "name": "Invalid Field",
+      "kind": "input",
+      "refersTo": "text-input",
+      "description": "Campo inválido: filete de 2 px en rojo señal y mensaje debajo.",
+      "html": "<div class=\"ds-field-err\"><label class=\"ds-field-err-label\" for=\"ds-user\">Username</label><input id=\"ds-user\" class=\"ds-input-err\" aria-invalid=\"true\" value=\"a\"><p class=\"ds-field-err-msg\">Use 3–15 letters, numbers or underscores.</p></div>",
+      "css": ".ds-field-err { display: flex; flex-direction: column; gap: 6px; font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-field-err-label { font-size: 0.8125rem; font-weight: 600; color: var(--foreground, #111111); } .ds-input-err { min-height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--danger, #c8231b); box-shadow: inset 0 0 0 1px var(--danger, #c8231b); border-radius: 0; background: var(--background, #ffffff); color: var(--foreground, #111111); font: inherit; font-size: 0.9375rem; } .ds-input-err:focus { outline: none; } .ds-field-err-msg { margin: 0; font-size: 0.8125rem; line-height: 1.125rem; color: var(--danger, #c8231b); }"
+    },
+    {
+      "name": "Inline Alert",
+      "kind": "custom",
+      "refersTo": "inline-alert",
+      "description": "Error de formulario que se traza de izquierda a derecha.",
+      "html": "<div class=\"ds-alert\" role=\"alert\">Invalid email or password</div>",
+      "css": "@keyframes ds-alert-trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } } .ds-alert { padding: 12px 16px; border: 1px solid var(--danger, #c8231b); border-radius: 0; background: color-mix(in srgb, var(--danger, #c8231b) 8%, transparent); color: var(--danger, #c8231b); font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.9375rem; font-weight: 500; animation: ds-alert-trace 240ms cubic-bezier(0.16, 1, 0.3, 1) both; } @media (prefers-reduced-motion: reduce) { .ds-alert { animation: none; } }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "nav",
+      "refersTo": "body",
+      "description": "Enlace en ultramar tinta, subrayado al hover.",
+      "html": "<p class=\"ds-foot\">Don't have an account? <a class=\"ds-link\" href=\"#\">Sign up</a></p>",
+      "css": ".ds-foot { margin: 0; padding-top: 24px; border-top: 1px solid var(--border, #e3e8f0); font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.9375rem; color: var(--muted, #595c63); } .ds-link { color: var(--accent-ink, #0047ff); font-weight: 500; text-decoration: none; text-underline-offset: 4px; text-decoration-thickness: 1px; } .ds-link:hover { text-decoration: underline; } .ds-link:focus-visible { outline: 2px solid var(--accent-ink, #0047ff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Brand Plane",
+      "kind": "custom",
+      "refersTo": "brand-plane",
+      "description": "Plano ultramar con grilla de construcción, campo de pulsos de fondo y logotipo de celdas que se arma celda por celda.",
+      "html": "<div class=\"ds-plane\"><span class=\"ds-pulse\" style=\"--col:3;--row:2;animation-duration:2.2s\"></span><span class=\"ds-pulse\" style=\"--col:11;--row:5;animation-duration:3.1s;animation-delay:0.8s\"></span><span class=\"ds-pulse\" style=\"--col:17;--row:1;animation-duration:1.7s;animation-delay:1.6s\"></span><p class=\"ds-plane-lead\">Posts from the tech community, as they happen.</p><svg class=\"ds-plane-logo\" role=\"img\" aria-label=\"Pulse\" viewBox=\"0 0 21 9\" fill=\"currentColor\"><g class=\"ds-cells\"><rect x=\"0.06\" y=\"2.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"1.06\" y=\"2.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"2.06\" y=\"2.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"3.06\" y=\"2.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"0.06\" y=\"3.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"3.06\" y=\"3.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"0.06\" y=\"4.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"3.06\" y=\"4.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"0.06\" y=\"5.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"3.06\" y=\"5.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"0.06\" y=\"6.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"1.06\" y=\"6.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"2.06\" y=\"6.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"3.06\" y=\"6.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"0.06\" y=\"7.06\" width=\"0.88\" height=\"0.88\"/><rect x=\"0.06\" y=\"8.06\" width=\"0.88\" height=\"0.88\"/></g></svg></div>",
+      "css": ".ds-plane { position: relative; overflow: hidden; --c: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: var(--c); padding: calc(var(--c) * 2) var(--c) var(--c); background-color: var(--accent, #0047ff); background-image: linear-gradient(to right, rgb(255 255 255 / 16%) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 16%) 1px, transparent 1px); background-size: var(--c) var(--c); color: var(--on-accent, #ffffff); font-family: 'Archivo Variable', system-ui, sans-serif; border-radius: 0; } .ds-plane-lead { margin: 0; max-width: 22ch; font-size: 0.9375rem; line-height: calc(var(--c) * 1.5); font-weight: 500; } .ds-plane-logo { display: block; height: calc(var(--c) * 9); width: auto; } .ds-cells rect { transform-box: fill-box; transform-origin: center; animation: ds-cell-build 260ms cubic-bezier(0.16, 1, 0.3, 1) both; } .ds-cells rect:nth-child(n+5) { animation-delay: 60ms; } .ds-cells rect:nth-child(n+11) { animation-delay: 120ms; } @keyframes ds-cell-build { from { transform: scale(0); } to { transform: scale(1); } } @media (prefers-reduced-motion: reduce) { .ds-cells rect { animation: none; } } .ds-plane > p, .ds-plane > svg { position: relative; } .ds-pulse { position: absolute; left: calc(var(--col) * var(--c) + 1px); top: calc(var(--row) * var(--c) + 1px); width: calc(var(--c) - 1px); height: calc(var(--c) - 1px); background: #ffffff; opacity: 0; pointer-events: none; animation: ds-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; } @keyframes ds-pulse { 0%, 100% { opacity: 0; } 35% { opacity: 0.3; } } @media (prefers-reduced-motion: reduce) { .ds-pulse { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Grilla de Crouwel",
+    "overview": "Pulse se arma sobre una grilla de construcción que queda a la vista. Una sola medida, la celda (--cell), define el logotipo, los filetes de la grilla y el ritmo del formulario en las pantallas de acceso: la construcción no se esconde, es la marca. La grilla vive solo sobre el plano ultramar; el papel queda limpio. Lo nuevo se construye celda por celda: el logotipo «pulse» se arma en orden de lectura al primer paint, y detrás de él las celdas del plano laten al azar, como toda la comunidad pulsando por una idea.\n\nEl mundo es papel y tinta: blanco papel de día, casi negro de noche, tinta casi negra, filetes finos de grilla, y un único plano ultramar que se gana el lugar como relleno de la acción principal y del panel de marca. La tipografía es una grotesk de ancho variable (Archivo): expandida y en negrita para títulos, normal para el texto. Las esquinas son rectas en todo; la profundidad se da con filetes, no con sombras.\n\nLa densidad es la de una red social (navegación, timeline, columna lateral se conservan); lo propio está en la grilla, la paleta, las esquinas y los gestos de construcción y pulso. Rechazo confirmado: la red social de píldoras azules sobre blanco con tipografía del sistema.",
+    "keyCharacteristics": [
+      "Grilla de construcción visible solo sobre el plano ultramar, medida desde arriba a la izquierda de la página; el papel no lleva grilla.",
+      "Un único plano ultramar (relleno), separado del ultramar como tinta (enlaces, foco, caret).",
+      "Archivo variable autoalojada: ancho 125 % para títulos, 100 % para texto; números tabulares en todo el body.",
+      "Esquinas a 0 px en todo componente.",
+      "Dos gestos de marca, ambos sobre el plano: el logotipo que se construye al entrar y el campo de celdas que laten de fondo; microinteracciones cortas con ease-out exponencial.",
+      "Claro y oscuro por prefers-color-scheme; el plano ultramar no cambia entre modos."
+    ],
+    "rules": [
+      {
+        "name": "The One Plane Rule",
+        "body": "El ultramar como relleno aparece en un solo plano por pantalla: la acción principal o el panel de marca. No decora, no tiñe tarjetas, no hace degradés.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-Not-Plane Rule",
+        "body": "Cuando el ultramar es texto o trazo sobre papel, se usa siempre ultramarine-ink, nunca el token de relleno: así el modo oscuro conserva el contraste.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "En los componentes no se escriben hex ni valores sueltos; si falta un color, se agrega a globals.css.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Widths Rule",
+        "body": "Ancho expandido solo para títulos (display y headline); todo lo demás en ancho normal. El contraste de ancho, no de familia, arma la jerarquía.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Body Rule",
+        "body": "font-variant-numeric: tabular-nums vive en el body; no se desactiva por componente.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole Cells Rule",
+        "body": "Donde rige la celda, nada se coloca a media celda: márgenes, anchos e interlíneas son múltiplos de --cell.",
+        "section": "layout"
+      },
+      {
+        "name": "The Plane-Only Grid Rule",
+        "body": "La grilla de construcción se dibuja solo sobre el plano ultramar. El papel es liso: se separa con filetes, nunca con una trama.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Si algo necesita separarse, se le da un filete de 1 px, no una sombra.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do medir en celdas (--cell: 14 / 20 / 24 px) el plano y el formulario de acceso, y en múltiplos de 4 px lo demás.",
+      "Do dibujar la grilla de construcción solo sobre el plano ultramar.",
+      "Do usar el ultramar como relleno en un solo plano por pantalla, y ultramarine-ink siempre que sea texto, foco o trazo.",
+      "Do títulos en Archivo al 125 % de ancho, negrita, tracking −0.01 a −0.02em; texto en ancho normal.",
+      "Do separar con filetes de 1 px (hairline) y mantener las esquinas a 0 px.",
+      "Do dar foco visible con outline de 2 px en ultramarine-ink y offset de 2 px; áreas táctiles de 44 px en mobile.",
+      "Do animar microinteracciones en ≤ 240 ms con [0.16, 1, 0.3, 1], partiendo de un estado ya visible, y respetar prefers-reduced-motion (Motion con reducedMotion=\"user\", CSS con su media query).",
+      "Do vestir las superficies del navegador: selección en ultramar con texto blanco, caret ultramarine-ink, scrollbar en field-rule."
+    ],
+    "donts": [
+      "Don't redondear esquinas ni usar formas de píldora.",
+      "Don't usar sombras de elevación, vidrio (backdrop-blur con fondo translúcido) ni degradés.",
+      "Don't animar nada más en el primer viewport además del logotipo que se construye y el campo de pulsos del plano.",
+      "Don't dibujar la grilla sobre el papel.",
+      "Don't usar rebotes ni easing elástico.",
+      "Don't escribir hex o valores sueltos en componentes; los colores salen de los tokens de globals.css.",
+      "Don't usar tipografía del sistema como fuente de títulos ni mezclar otra familia con Archivo."
+    ]
+  }
+}

@@ -1,3 +1,6 @@
+'use client';
+
+import { motion } from 'motion/react';
 import { TextInput, type TextInputProps } from '@/components/atoms/TextInput';
 
 export interface FormFieldProps extends Omit<TextInputProps, 'id' | 'invalid'> {
@@ -18,8 +21,8 @@ export function FormField({
 }: FormFieldProps) {
   const errorId = `${id}-error`;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-bold text-muted">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold text-foreground">
         {label}
       </label>
       <TextInput
@@ -30,9 +33,16 @@ export function FormField({
         {...inputProps}
       />
       {error && (
-        <p id={errorId} data-testid={`${testId}-error`} className="text-sm text-danger">
+        <motion.p
+          id={errorId}
+          data-testid={`${testId}-error`}
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="text-sm text-danger"
+        >
           {error}
-        </p>
+        </motion.p>
       )}
     </div>
   );
