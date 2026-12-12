@@ -25,6 +25,9 @@ export function createApiClient(redirect?: (path: string) => void) {
     // `fetch` necesita una URL absoluta fuera del navegador (tests); en el navegador es el mismo origen.
     baseUrl: globalThis.location?.origin ?? '',
     credentials: 'include',
+    // Se resuelve `fetch` en cada request y no al crear el cliente: así lo intercepta MSW
+    // aunque el cliente compartido (`api`) se haya creado antes de `server.listen()`.
+    fetch: (request) => globalThis.fetch(request),
   });
   client.use(redirectOnUnauthorized(redirect));
   return client;

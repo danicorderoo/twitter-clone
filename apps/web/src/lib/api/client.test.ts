@@ -70,3 +70,14 @@ describe('cliente de la API (Client Components)', () => {
     expect(redirect).not.toHaveBeenCalled();
   });
 });
+
+describe('cliente compartido', () => {
+  it('usa el fetch vigente en cada request (creado antes de que MSW lo intercepte)', async () => {
+    const { api } = await import('./client');
+    server.use(http.get('/api/health', () => HttpResponse.json({ status: 'ok', db: 'down' })));
+
+    const { data } = await api.GET('/api/health');
+
+    expect(data).toEqual({ status: 'ok', db: 'down' });
+  });
+});
