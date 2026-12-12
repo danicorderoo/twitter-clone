@@ -16,7 +16,7 @@ export function AppShell({ nav, aside, children }: AppShellProps) {
     <div className="flex min-h-dvh w-full justify-center">
       {nav && (
         <nav
-          aria-label="Principal"
+          aria-label="Primary"
           data-testid="app-shell-nav"
           className="fixed inset-x-0 bottom-0 z-10 h-bottom-nav border-t border-border bg-background sm:sticky sm:top-0 sm:h-dvh sm:w-nav-compact sm:shrink-0 sm:border-t-0 lg:w-nav"
         >
@@ -34,7 +34,7 @@ export function AppShell({ nav, aside, children }: AppShellProps) {
       </main>
       {aside && (
         <aside
-          aria-label="Sugerencias"
+          aria-label="Suggestions"
           data-testid="app-shell-aside"
           className="hidden lg:block lg:w-aside lg:shrink-0 lg:pl-8"
         >

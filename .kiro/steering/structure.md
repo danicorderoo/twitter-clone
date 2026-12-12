@@ -38,7 +38,7 @@ twitter-clone/
 
 ## Convenciones
 
-- Código, rutas, modelos y archivos en inglés. Documentación, commits y textos de la UI en español.
+- Código, rutas, modelos y archivos en inglés. Textos de la UI en inglés (producto anglo parlante, ver `brand.md`). Documentación, commits y comentarios en español.
 - Archivos en `kebab-case`; componentes React en `PascalCase.tsx`.
 - Todo elemento interactivo o verificable en tests lleva `data-testid` (`tweet-composer-input`, `tweet-card`, `like-button`, `follow-button`…).
 - Commits convencionales con scope de módulo: `feat(tweets): …`, `test(auth): …`, `docs(readme): …`.

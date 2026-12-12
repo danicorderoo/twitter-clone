@@ -25,7 +25,7 @@ Característica: Autenticación (01)
   Escenario: Login con credenciales incorrectas no revela cuál falló
     Cuando inicio sesión con un email inexistente
     Y luego con un email existente y una contraseña incorrecta
-    Entonces en ambos casos veo el mismo mensaje "Credenciales inválidas"
+    Entonces en ambos casos veo el mismo mensaje "Invalid email or password"
 
   @01-4.2
   Escenario: Después del logout la sesión anterior no sirve

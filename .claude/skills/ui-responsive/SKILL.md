@@ -22,7 +22,7 @@ Complementa a `frontend-atomico` (dónde va cada componente y si ya existe) y a 
 - Áreas táctiles ≥ 44 px en mobile; foco visible; botones con `aria-label` cuando solo tienen ícono; `aria-pressed` en like y follow.
 - Cada lista o consulta tiene sus estados: cargando (skeleton), vacío (mensaje + acción), error (mensaje + reintentar).
 - Mutaciones con TanStack Query: `onMutate` optimista, `onError` rollback + aviso, `onSettled` invalidación. Botón deshabilitado mientras `isPending`.
-- Textos de la UI en español, tono neutro, con el vocabulario de Pulse (`.kiro/steering/brand.md`). Fechas relativas cortas ("3 min", "2 h", "12 dic").
+- Textos de la UI en inglés (en-US), tono neutro, con el vocabulario de Pulse (`.kiro/steering/brand.md`). Fechas relativas cortas ("3m", "2h", "Dec 12").
 - Server Components para datos iniciales (perfil), Client Components solo donde hay interacción.
 - Componentes reutilizables en `src/components/<nivel>/` según `frontend-atomico`; lo específico de una feature en `src/features/<feature>/`. Colores y espaciados solo con los tokens de `diseno-ui`.
 

@@ -5,7 +5,7 @@ test.describe('Web base', () => {
     await page.goto('/');
 
     await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
     await expect(page).toHaveTitle('Pulse');
 
     const overflow = await page.evaluate(

@@ -7,7 +7,7 @@ description: Usar para escribir o actualizar escenarios Gherkin en docs/scenario
 
 ## Formato
 
-- Un archivo: `docs/scenarios.feature`, en español (`# language: es`).
+- Un archivo: `docs/scenarios.feature`, en español (`# language: es`). Los textos de la UI citados entre comillas van en inglés, como se ven en pantalla (`veo el mensaje "Invalid email or password"`).
 - Una `Característica:` por feature de `.kiro/specs/`, en el mismo orden.
 - Cada `Escenario:` lleva un tag `@<spec>-<requisito>` con lo que cubre: `@03-2.3` (spec `03`, requisito 2.3).
 - Usá `Antecedentes:` para el contexto repetido (usuario autenticado, datos previos).
