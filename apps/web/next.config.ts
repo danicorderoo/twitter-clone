@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
+import { API_URL } from './src/lib/api/config';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
         as: '*.css',
       },
     },
+  },
+  // Mismo origen para el navegador: /api/* se reenvía a la API con sus cookies.
+  rewrites() {
+    return [{ source: '/api/:path*', destination: `${API_URL}/api/:path*` }];
   },
 };
 

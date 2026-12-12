@@ -15,7 +15,7 @@
   - Swagger en `/api/docs`; `src/scripts/export-openapi.ts` → `docs/openapi.json`; `pnpm --filter web api:types`.
   - _Requisitos: 3.3_
 
-- [ ] 4. Web base
+- [x] 4. Web base
   - `rewrites` a la API; layout raíz mobile-first (fuente, colores, `AppShell` vacío); `src/lib/api/client.ts` y `server.ts`.
   - Vitest + MSW configurados con un test de ejemplo real (render del layout).
   - Playwright configurado (`webServer` para API y web).
