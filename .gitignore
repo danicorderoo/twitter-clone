@@ -1,0 +1,32 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.vercel/
+
+# Variables de entorno (solo se versiona .env.example)
+.env
+.env.*
+!.env.example
+
+# Prisma
+apps/api/src/generated/
+
+# Imágenes subidas en desarrollo
+uploads/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+
+# Claude Code: configuración local de cada usuario
+.claude/settings.local.json

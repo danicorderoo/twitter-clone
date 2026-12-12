@@ -1,0 +1,26 @@
+{
+  "name": "twitter-clone",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d db --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter api exec prisma migrate deploy",
+    "db:seed": "pnpm --filter api run db:seed",
+    "db:setup": "pnpm db:up && pnpm --filter @tc/shared build && pnpm --filter api exec prisma generate && pnpm db:migrate && pnpm db:seed",
+    "dev": "pnpm --filter @tc/shared build && pnpm -r --parallel --if-present dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm --filter api test:cov && pnpm --filter api test:e2e && pnpm --filter web test",
+    "test:e2e": "pnpm --filter web e2e",
+    "format": "prettier --write ."
+  },
+  "packageManager": "pnpm@12.29.0",
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,133 @@
+# language: es
+# Escenarios de aceptación. Cada tag @<spec>-<req> apunta a un requisito de .kiro/specs/.
+
+Característica: Autenticación (01)
+
+  @01-1.1
+  Escenario: Registro exitoso deja la sesión abierta
+    Dado que no existe una cuenta con el email "nuevo@twitter.test"
+    Cuando me registro con email "nuevo@twitter.test", usuario "nuevo" y una contraseña válida
+    Entonces quedo con la sesión iniciada
+    Y veo mi página de inicio
+
+  @01-1.3 @01-1.4
+  Esquema del escenario: Registro con datos ya usados
+    Dado que existe la cuenta "ana@twitter.test" con usuario "ana"
+    Cuando me registro con email "<email>" y usuario "<usuario>"
+    Entonces se me informa que <campo> ya está en uso
+
+    Ejemplos:
+      | email              | usuario | campo                 |
+      | ana@twitter.test   | otro    | el email              |
+      | otro@twitter.test  | ANA     | el nombre de usuario  |
+
+  @01-2.2
+  Escenario: Login con credenciales incorrectas no revela cuál falló
+    Cuando inicio sesión con un email inexistente
+    Y luego con un email existente y una contraseña incorrecta
+    Entonces en ambos casos veo el mismo mensaje "Credenciales inválidas"
+
+  @01-4.2
+  Escenario: Después del logout la sesión anterior no sirve
+    Dado que inicié sesión
+    Cuando cierro sesión
+    Y intento usar la sesión anterior
+    Entonces se me pide iniciar sesión
+
+  @01-5.2
+  Escenario: Las rutas privadas requieren sesión
+    Dado que no inicié sesión
+    Cuando entro a la página de inicio
+    Entonces soy redirigido al login
+
+Característica: Tweets y timeline (02)
+
+  Antecedentes:
+    Dado que inicié sesión como "ana"
+
+  @02-1.1 @02-1.2
+  Esquema del escenario: Límite de 280 caracteres
+    Cuando publico un tweet de <largo> caracteres
+    Entonces <resultado>
+
+    Ejemplos:
+      | largo | resultado                        |
+      | 1     | el tweet aparece en mi timeline  |
+      | 280   | el tweet aparece en mi timeline  |
+      | 281   | no puedo publicarlo              |
+      | 0     | no puedo publicarlo              |
+
+  @02-2.2
+  Escenario: No puedo borrar un tweet ajeno
+    Dado que "beto" publicó un tweet
+    Cuando intento borrar el tweet de "beto"
+    Entonces se me informa que no tengo permiso
+    Y el tweet sigue existiendo
+
+  @02-3.1
+  Escenario: El timeline muestra lo mío y lo de quienes sigo
+    Dado que sigo a "beto" y no sigo a "carla"
+    Y que "beto", "carla" y yo publicamos un tweet cada uno
+    Cuando veo mi timeline
+    Entonces veo mi tweet y el de "beto", del más nuevo al más viejo
+    Y no veo el tweet de "carla"
+
+  @02-3.4
+  Escenario: La paginación no repite ni saltea tweets
+    Dado que hay 45 tweets en mi timeline, algunos con la misma hora
+    Cuando recorro el timeline hasta el final
+    Entonces veo los 45 tweets exactamente una vez
+
+Característica: Grafo social (03)
+
+  Antecedentes:
+    Dado que inicié sesión como "ana"
+
+  @03-1.3
+  Escenario: Seguir dos veces no duplica
+    Dado que "beto" tiene 0 seguidores
+    Cuando sigo a "beto" dos veces
+    Entonces "beto" tiene 1 seguidor
+
+  @03-1.4
+  Escenario: No puedo seguirme a mí misma
+    Cuando intento seguir a "ana"
+    Entonces se me informa que no puedo seguirme
+
+  @03-2.3
+  Escenario: Likes concurrentes mantienen el contador
+    Dado que "beto" publicó un tweet con 0 likes
+    Cuando doy like al tweet 5 veces al mismo tiempo
+    Entonces el tweet tiene 1 like
+
+  @03-4.1
+  Escenario: Seguir es instantáneo y se revierte si falla
+    Dado que el servidor va a fallar
+    Cuando toco "Seguir" en el perfil de "beto"
+    Entonces el botón cambia a "Siguiendo" al instante
+    Y luego vuelve a "Seguir" con un aviso de error
+
+Característica: Perfiles y búsqueda (04)
+
+  Antecedentes:
+    Dado que inicié sesión como "ana"
+
+  @04-2.2
+  Escenario: Bio demasiado larga
+    Cuando edito mi bio con 161 caracteres
+    Entonces se me informa que la bio es demasiado larga
+
+  @04-4.1 @04-4.2
+  Escenario: Buscar usuarios por nombre o usuario
+    Dado que existen "martina" (Martina López), "tinchoo" (Martín Pérez) y "carla" (Carla Ruiz)
+    Cuando busco "mart"
+    Entonces veo primero a "martina" y luego a "tinchoo"
+    Y no veo a "carla"
+
+Característica: Seed (05)
+
+  @05-1.3
+  Escenario: El usuario demo ve contenido apenas entra
+    Dado que corrí el seed
+    Cuando inicio sesión con "demo@twitter.test" y "Demo12345"
+    Entonces mi timeline tiene tweets

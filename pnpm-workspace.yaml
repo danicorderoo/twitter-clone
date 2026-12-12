@@ -1,0 +1,14 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Scripts de instalación: pnpm falla si una dependencia tiene uno sin decidir.
+# true = se ejecuta (motores y binarios nativos); false = se ignora.
+allowBuilds:
+  '@scarf/scarf': false # telemetría de swagger-ui-dist
+  prisma: true
+  '@prisma/engines': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  msw: true

@@ -1,0 +1,23 @@
+# Desarrollo: `pnpm db:up` levanta solo Postgres.
+# Los servicios `api` y `web` (stack completo con un comando) se agregan en la spec 06-bonus.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: twitter
+      POSTGRES_PASSWORD: twitter
+      POSTGRES_DB: twitter
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Crea también la base de tests (twitter_test) la primera vez
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U twitter -d twitter']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db_data:
