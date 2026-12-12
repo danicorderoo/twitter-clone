@@ -1,6 +1,6 @@
 # Tareas — 03 Grafo social
 
-- [ ] 1. Follow y unfollow
+- [x] 1. Follow y unfollow
   - `PUT|DELETE /api/users/:username/follow` idempotentes con contadores; tests incluida concurrencia.
   - _Requisitos: 1.1–1.5_
 

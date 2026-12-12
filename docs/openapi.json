@@ -461,6 +461,136 @@
           "tweets"
         ]
       }
+    },
+    "/api/users/{username}/follow": {
+      "put": {
+        "operationId": "FollowsController_follow",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowStateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`CANNOT_FOLLOW_SELF`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`USER_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Seguir a una cuenta (idempotente)",
+        "tags": [
+          "social"
+        ]
+      },
+      "delete": {
+        "operationId": "FollowsController_unfollow",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowStateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`CANNOT_FOLLOW_SELF`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`USER_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Dejar de seguir a una cuenta (idempotente)",
+        "tags": [
+          "social"
+        ]
+      }
     }
   },
   "info": {
@@ -740,6 +870,23 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "FollowStateResponse": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean",
+            "description": "Si quien pide sigue ahora a la cuenta"
+          },
+          "followerCount": {
+            "type": "number",
+            "description": "Seguidores de la cuenta después de la operación"
+          }
+        },
+        "required": [
+          "following",
+          "followerCount"
         ]
       }
     }

@@ -4,6 +4,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { envFilePaths, validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SocialModule } from './social/social.module.js';
 import { TweetsModule } from './tweets/tweets.module.js';
 
 @Module({
@@ -18,6 +19,7 @@ import { TweetsModule } from './tweets/tweets.module.js';
     HealthModule,
     AuthModule,
     TweetsModule,
+    SocialModule,
   ],
 })
 export class AppModule {}
