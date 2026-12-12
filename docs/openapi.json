@@ -591,6 +591,116 @@
           "social"
         ]
       }
+    },
+    "/api/tweets/{id}/like": {
+      "put": {
+        "operationId": "LikesController_like",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeStateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`TWEET_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Dar like a un tweet (idempotente)",
+        "tags": [
+          "social"
+        ]
+      },
+      "delete": {
+        "operationId": "LikesController_unlike",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeStateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`TWEET_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Quitar el like de un tweet (idempotente)",
+        "tags": [
+          "social"
+        ]
+      }
     }
   },
   "info": {
@@ -887,6 +997,23 @@
         "required": [
           "following",
           "followerCount"
+        ]
+      },
+      "LikeStateResponse": {
+        "type": "object",
+        "properties": {
+          "liked": {
+            "type": "boolean",
+            "description": "Si quien pide le da like al tweet"
+          },
+          "likeCount": {
+            "type": "number",
+            "description": "Likes del tweet después de la operación"
+          }
+        },
+        "required": [
+          "liked",
+          "likeCount"
         ]
       }
     }

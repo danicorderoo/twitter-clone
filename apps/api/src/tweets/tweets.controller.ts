@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
 import {
@@ -23,10 +22,8 @@ import { type AuthUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ErrorResponse } from '../common/dto/error.response.js';
 import { CreateTweetDto } from './dto/create-tweet.dto.js';
 import { TweetResponse } from './dto/tweet.response.js';
-import { TweetsService, tweetNotFound } from './tweets.service.js';
-
-/** Un id que no es uuid no puede existir: se responde 404 igual que uno inexistente. */
-const tweetIdPipe = new ParseUUIDPipe({ exceptionFactory: tweetNotFound });
+import { tweetIdPipe } from './tweet-id.js';
+import { TweetsService } from './tweets.service.js';
 
 @ApiTags('tweets')
 @ApiCookieAuth('sid')

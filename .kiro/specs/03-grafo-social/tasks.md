@@ -4,7 +4,7 @@
   - `PUT|DELETE /api/users/:username/follow` idempotentes con contadores; tests incluida concurrencia.
   - _Requisitos: 1.1–1.5_
 
-- [ ] 2. Like y unlike
+- [x] 2. Like y unlike
   - `PUT|DELETE /api/tweets/:id/like` idempotentes con contador; tests incluida concurrencia.
   - _Requisitos: 2.1–2.4_
 

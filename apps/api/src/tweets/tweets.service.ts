@@ -1,21 +1,11 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { tweetNotFound } from './tweet-id.js';
 import {
   toTweetResponse,
   tweetInclude,
   type TweetResponse,
 } from './dto/tweet.response.js';
-
-export function tweetNotFound(): NotFoundException {
-  return new NotFoundException({
-    code: 'TWEET_NOT_FOUND',
-    message: 'El tweet no existe',
-  });
-}
 
 @Injectable()
 export class TweetsService {
