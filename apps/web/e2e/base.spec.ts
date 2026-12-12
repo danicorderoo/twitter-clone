@@ -6,7 +6,7 @@ test.describe('Web base', () => {
 
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible();
-    await expect(page).toHaveTitle('Microblog');
+    await expect(page).toHaveTitle('Pulse');
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

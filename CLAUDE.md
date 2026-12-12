@@ -1,4 +1,6 @@
-# Twitter clone — guía para el agente
+# Pulse (clon de Twitter) — guía para el agente
+
+El producto se llama **Pulse**: nombre, jerga e identidad en `.kiro/steering/brand.md` (en la UI se dice "postear" y "publicación", nunca "Twitter" ni "tweet").
 
 Challenge técnico de The Flock (72 h). Rúbrica: Funcionalidad 25 · Testing 25 · Calidad 20 · Proceso 15 · Docs 10 · Bonus 5. Detalle en `.kiro/steering/product.md`.
 

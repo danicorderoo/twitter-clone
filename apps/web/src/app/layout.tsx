@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Microblog', template: '%s / Microblog' },
+  title: { default: 'Pulse', template: '%s / Pulse' },
   description: 'Publicá, seguí y conversá en tiempo real.',
 };
 

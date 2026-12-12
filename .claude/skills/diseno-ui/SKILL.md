@@ -57,7 +57,7 @@ El encabezado de la columna central es fijo, con fondo translúcido y desenfoque
 - Likes y follows optimistas, con reversión si la API falla.
 - Claro y oscuro.
 - Teclado y foco visible; botones de solo ícono con `aria-label`; áreas táctiles de 44px como mínimo en móvil.
-- Textos en español.
+- Textos en español con el vocabulario de Pulse (`.kiro/steering/brand.md`): "Postear", "publicación", "likes".
 
 ## Verificar
 

@@ -1,6 +1,6 @@
-# Twitter clone
+# Pulse
 
-Clon funcional de Twitter/X: registro y login propios, tweets, timeline con scroll infinito, follows, likes, búsqueda de usuarios y diseño mobile-first.
+**Pulse** es un clon funcional de Twitter/X: registro y login propios, tweets, timeline con scroll infinito, follows, likes, búsqueda de usuarios y diseño mobile-first.
 Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
 
 > 🚧 En construcción. Las secciones marcadas con _(pendiente)_ se completan durante el desarrollo.

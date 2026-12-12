@@ -9,9 +9,9 @@ import { ErrorResponse } from './common/dto/error.response.js';
 /** Documento OpenAPI de la app. Lo usan Swagger UI y `scripts/export-openapi.ts`. */
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('Twitter clone API')
+    .setTitle('Pulse API')
     .setDescription(
-      'API REST del clon de Twitter. La sesión viaja en la cookie httpOnly `sid`. ' +
+      'API REST de Pulse. La sesión viaja en la cookie httpOnly `sid`. ' +
         'Todos los errores responden `{ statusCode, code, message }`.',
     )
     .setVersion('1.0.0')

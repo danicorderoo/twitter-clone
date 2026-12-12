@@ -35,8 +35,8 @@
     }
   },
   "info": {
-    "title": "Twitter clone API",
-    "description": "API REST del clon de Twitter. La sesión viaja en la cookie httpOnly `sid`. Todos los errores responden `{ statusCode, code, message }`.",
+    "title": "Pulse API",
+    "description": "API REST de Pulse. La sesión viaja en la cookie httpOnly `sid`. Todos los errores responden `{ statusCode, code, message }`.",
     "version": "1.0.0",
     "contact": {}
   },
