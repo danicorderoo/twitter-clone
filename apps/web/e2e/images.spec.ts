@@ -9,7 +9,8 @@ const PNG = Buffer.from(
 test('adjuntar una imagen → vista previa → publicar → se ve en el timeline → borrar', async ({
   page,
 }, testInfo) => {
-  const id = `i${testInfo.project.name[0]}${Date.now().toString(36)}`.slice(0, 15);
+  // Único aunque corran copias en paralelo (mismo milisegundo): sufijo al azar.
+  const id = `i${testInfo.project.name[0]}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   await page.goto('/register');
   await page.getByTestId('register-display-name').fill('Image Tester');
   await page.getByTestId('register-username').fill(id);
@@ -17,6 +18,9 @@ test('adjuntar una imagen → vista previa → publicar → se ve en el timeline
   await page.getByTestId('register-password').fill('correct-horse-42');
   await page.getByTestId('register-submit').click();
   await expect(page).toHaveURL(/\/home$/);
+  // La URL cambia antes de que termine el refresh del registro: se espera al timeline cargado
+  // para no adjuntar mientras el compositor todavía puede re-montarse.
+  await expect(page.getByTestId('timeline-empty')).toBeVisible();
 
   // Con imagen y sin texto, "Post" se habilita.
   const submit = page.getByTestId('tweet-composer-submit');

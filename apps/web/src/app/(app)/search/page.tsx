@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { SearchPage } from '@/features/search/SearchPage';
 
-export const metadata: Metadata = { title: 'Search / Pulse' };
+export const metadata: Metadata = { title: 'Search' };
 
 export default function SearchRoute() {
   return (
