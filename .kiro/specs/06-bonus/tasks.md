@@ -4,7 +4,7 @@
   - Migración `tweet_image`, `StorageService`, multipart con validación por magic bytes, borrado de archivo, `GET /api/media/:file`; tests de integración (válida, grande, tipo falso, traversal, borrado).
   - _Requisitos: 2.1–2.5_
 
-- [ ] 2. Imágenes: web
+- [x] 2. Imágenes: web
   - Adjuntar, vista previa, quitar y mostrar en `TweetCard`; test de integración del front.
   - _Requisitos: 2.6_
 

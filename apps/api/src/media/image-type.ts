@@ -1,3 +1,5 @@
+import { LIMITS } from '@tc/shared';
+
 /** Formatos de imagen aceptados en los posts, con su extensión y tipo MIME. */
 export const IMAGE_TYPES = {
   jpg: 'image/jpeg',
@@ -8,8 +10,8 @@ export const IMAGE_TYPES = {
 
 export type ImageExt = keyof typeof IMAGE_TYPES;
 
-/** Tamaño máximo de una imagen adjunta: 5 MB. */
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Tamaño máximo de una imagen adjunta (5 MB), el mismo que valida la web. */
+export const MAX_IMAGE_BYTES = LIMITS.imageMaxBytes;
 
 const startsWith = (data: Uint8Array, bytes: number[], offset = 0) =>
   data.length >= offset + bytes.length &&

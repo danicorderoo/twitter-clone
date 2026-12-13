@@ -2,6 +2,7 @@
 
 import { clsx } from 'clsx';
 import { Heart, Trash2 } from 'lucide-react';
+import Image from 'next/image';
 import { useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
@@ -11,6 +12,8 @@ import { relativeTime } from '@/lib/format';
 export interface TweetCardData {
   id: string;
   content: string;
+  /** URL de la imagen adjunta (o `blob:` local mientras se publica). */
+  imageUrl?: string | null;
   createdAt: string;
   author: { id: string; username: string; displayName: string };
   likeCount: number;
@@ -71,7 +74,27 @@ export function TweetCard({
           )}
         </header>
 
-        <p className="mt-0.5 text-base break-words whitespace-pre-wrap">{tweet.content}</p>
+        {tweet.content && (
+          <p className="mt-0.5 text-base break-words whitespace-pre-wrap">{tweet.content}</p>
+        )}
+
+        {tweet.imageUrl && (
+          <Image
+            data-testid="tweet-image"
+            src={tweet.imageUrl}
+            alt={
+              tweet.content
+                ? `Image attached to the post: ${tweet.content}`
+                : `Image posted by @${author.username}`
+            }
+            width={0}
+            height={0}
+            // Ya llega en su tamaño y con caché larga desde /api/media: sin optimizador.
+            unoptimized
+            loading="lazy"
+            className="mt-2 block h-auto max-h-[510px] w-auto max-w-full border border-border object-contain"
+          />
+        )}
 
         {error && (
           <div className="mt-2">
