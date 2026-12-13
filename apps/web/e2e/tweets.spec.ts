@@ -37,6 +37,9 @@ test.describe('Posts y timeline', () => {
     await input.fill('Second post');
     await page.getByTestId('tweet-composer-submit').click();
     await expect(page.getByTestId('tweet-card').first()).toContainText('Second post');
+    // El post aparece al instante (optimista): se recarga recién cuando la API lo confirmó, si no
+    // la recarga corta el request en vuelo.
+    await expect(page.getByTestId('tweet-card').first()).not.toHaveAttribute('aria-busy');
 
     // Persiste: tras recargar sigue ahí, del más nuevo al más viejo.
     await page.reload();

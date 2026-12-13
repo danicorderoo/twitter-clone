@@ -29,10 +29,12 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'pnpm dev',
+      // Build de producción y no `next dev`: en dev cada ruta se compila al primer uso y el HMR puede
+      // recargar la página en medio de un test (cortando, p. ej., la subida de una imagen).
+      command: 'pnpm build && pnpm start',
       url: 'http://localhost:3000',
       reuseExistingServer: !CI,
-      timeout: 120_000,
+      timeout: 180_000,
     },
   ],
 });
