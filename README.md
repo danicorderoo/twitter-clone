@@ -1,6 +1,6 @@
 # Pulse
 
-**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, home con dos pestañas ("For you", con posts de toda Pulse ordenados por likes y antigüedad, y "Following", el timeline cronológico) con scroll infinito, posts virales del día, follows, likes, respuestas en hilo con página de cada post, posts nuevos en vivo (SSE), perfiles editables con foto, búsqueda de usuarios, sugerencias de cuentas para seguir y diseño mobile-first. Se usa también con teclado y lector de pantalla, y se puede instalar como app.
+**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, home con dos pestañas ("For you", con posts de toda Pulse ordenados por likes y antigüedad, y "Following", el timeline cronológico) con scroll infinito, posts virales del día, follows, likes, respuestas en hilo con página de cada post, notificaciones de likes, respuestas y follows, posts nuevos en vivo (SSE), perfiles editables con foto, búsqueda de usuarios, sugerencias de cuentas para seguir y diseño mobile-first. Se usa también con teclado y lector de pantalla, y se puede instalar como app.
 Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
 
 **Demo pública:** https://pulse-7ik4.onrender.com (cuenta demo en [Credenciales de ejemplo](#credenciales-de-ejemplo)). Corre en el plan gratuito de Render: si nadie la usó en los últimos 15 minutos, la primera carga tarda cerca de un minuto. Cómo está desplegada: [Despliegue en Render](#despliegue-en-render).
@@ -49,7 +49,7 @@ pnpm dev                     # web en http://localhost:3000 · API en http://loc
 pnpm db:seed                 # borra y recrea los datos de ejemplo
 ```
 
-Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 60 respuestas (conversaciones de hasta 3 niveles), 80 follows y 1266 likes, con todos los contadores consistentes. Correrlo de nuevo deja los mismos datos; solo las fechas se calculan desde el momento en que se corre. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido. Los likes se reparten entre la publicación de cada post y el momento del seed, así que justo después hay posts con likes de las últimas 24 horas y "Trending on Pulse" no arranca vacío (con los días, el recuadro se vacía hasta que haya likes nuevos o se corra el seed otra vez).
+Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 60 respuestas (conversaciones de hasta 3 niveles), 80 follows y 1266 likes, con todos los contadores consistentes, y las notificaciones de todo eso (la demo arranca con 5 sin leer). Correrlo de nuevo deja los mismos datos; solo las fechas se calculan desde el momento en que se corre. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido. Los likes se reparten entre la publicación de cada post y el momento del seed, así que justo después hay posts con likes de las últimas 24 horas y "Trending on Pulse" no arranca vacío (con los días, el recuadro se vacía hasta que haya likes nuevos o se corra el seed otra vez).
 
 ### Tests
 
@@ -61,7 +61,7 @@ pnpm test:e2e                # E2E con Playwright, en viewport mobile (Pixel 7) 
 
 - `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración truncan `twitter_test` entre tests; nunca tocan la base de desarrollo.
 - `pnpm test:e2e` levanta la API compilada y el build de producción de la web (o reusa las que ya corren con `pnpm dev`) contra la base de **desarrollo**: cada corrida registra usuarios nuevos con nombre único. No lo corras dos veces a la vez: las dos corridas reconstruyen las mismas carpetas y usan los mismos puertos.
-- **Resultado actual**: API con 362 tests (unitarios + integración contra Postgres) y cobertura de **99.63 % de statements, 97.81 % de branches, 100 % de funciones y 100 % de líneas**; web con 234 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 9; 12 del contenedor de Render (`pnpm test:docker`: su arranque y el Blueprint contra el repo); y 24 E2E de Playwright (39 ejecuciones entre mobile y desktop; algunos son de un solo viewport): auth, rutas protegidas, proxy de la API, posts, imágenes, foto de perfil, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir), pestañas de la home, posts nuevos en vivo con dos sesiones, página de un post con su conversación, responder y borrar respuestas, posts virales, navegación responsive con skip link, atajos de teclado, el manifest de la PWA y que el layout no salte (columna estable al aparecer la barra de scroll, modal "New post" y formulario de acceso centrados).
+- **Resultado actual**: API con 388 tests (unitarios + integración contra Postgres) y cobertura de **99.66 % de statements, 97.97 % de branches, 100 % de funciones y 100 % de líneas**; web con 246 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 9; 12 del contenedor de Render (`pnpm test:docker`: su arranque y el Blueprint contra el repo); y 25 E2E de Playwright (41 ejecuciones entre mobile y desktop; algunos son de un solo viewport): auth, rutas protegidas, proxy de la API, posts, imágenes, foto de perfil, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir), pestañas de la home, posts nuevos en vivo con dos sesiones, página de un post con su conversación, responder y borrar respuestas, notificaciones en vivo con su página, posts virales, navegación responsive con skip link, atajos de teclado, el manifest de la PWA y que el layout no salte (columna estable al aparecer la barra de scroll, modal "New post" y formulario de acceso centrados).
 - Calidad: `pnpm typecheck && pnpm lint`. La CI (GitHub Actions) corre en cada PR typecheck, lint, todos los tests, el build de producción de la API y la web y, en un job paralelo con su propio Postgres, los E2E de Playwright.
 
 ### Variables de entorno
@@ -223,6 +223,15 @@ Propia, sin proveedores externos:
 - **Leer una conversación**: `GET /api/tweets/:id` trae el post y hasta 20 ancestros (CTE recursivo que sube por `reply_to_id`); `GET /api/tweets/:id/replies` pagina las respuestas directas de la más vieja a la más nueva, con el mismo cursor `(createdAt, id)` en orden ascendente.
 - **En la web**: un solo modal de publicar (`ComposeProvider`) sirve para un post nuevo y para responder; el contador del padre sube al instante en todas las cachés y vuelve si la API falla. Tocar una tarjeta (fuera de sus botones) o `Enter` abre el post; la hora es un link real a su página.
 
+### Notificaciones
+
+- **Tabla propia** (`notifications`: tipo, destinataria, actora y post opcional), no calculadas al leer: así la lista pagina por cursor `(createdAt, id)` sobre un índice por destinataria, sin unir likes, follows y respuestas en cada página.
+- **Leída por fecha**: cada cuenta guarda `notifications_read_at`; no leídas son las posteriores. Marcar todas es un `UPDATE` de una fila y el contador, un `COUNT` acotado por el mismo índice.
+- **En la misma transacción** que el like, la respuesta o el follow, con la unicidad en la base: un índice único `(tipo, actora, destinataria, post)` con `NULLS NOT DISTINCT` (Postgres 15+; sin él, dos follows con post nulo no chocarían). Repetir un like o un follow, que son idempotentes, no crea otra; lo propio no se notifica.
+- **Lo que se deshace se borra**: unlike y unfollow borran su notificación; borrar un post o una respuesta, por cascada de la FK. No quedan avisos de cosas que ya no existen.
+- **En vivo** por el mismo stream SSE de los posts nuevos: después de confirmar, la destinataria recibe un evento `notification` sin datos y la web vuelve a pedir el contador (y la lista, si está abierta). Un solo formato que mantener.
+- **Migración con lo existente**: genera las notificaciones de los likes, respuestas y follows que ya había, todas leídas, así nadie entra con cientos sin leer.
+
 ### Imágenes en posts
 
 - Un post puede llevar una imagen (JPEG, PNG, GIF o WebP, hasta 5 MB) y en ese caso el texto es opcional. Viaja como `multipart/form-data` al mismo `POST /api/tweets`; sin imagen sigue siendo JSON.
@@ -271,7 +280,8 @@ Los perfiles viven en `/:username`, así que un usuario llamado `search` o `home
 - **Sin Service Worker**: Pulse se instala, pero no funciona offline. Todo lo que muestra es contenido con sesión que tiene que estar al día; cachearlo sin una estrategia de invalidación mostraría datos viejos o de otra sesión. Un Service Worker que solo cachee el shell y los assets sería el paso siguiente.
 - **Atajos con la tecla mantenida**: `j` llega hasta el último post cargado y sigue cuando llega la página siguiente (que se pide al acercarse al final).
 - **Respuestas**: borrar un post borra su conversación (no quedan respuestas huérfanas con "This post was deleted"); la página muestra como mucho los 20 ancestros más cercanos; no hay pestaña "Replies" en el perfil ni respuestas en los feeds.
-- **Fuera de alcance**: reposts, citas, bookmarks, mensajes directos y notificaciones. El modelo los admitiría como tablas nuevas sobre usuarios y posts, con el mismo patrón de unicidad y contadores en transacción.
+- **Notificaciones**: una por acción, sin agrupar ("Ana and 3 others liked your post"); sin menciones (`@usuario` en el texto), sin push del navegador ni email y sin preferencias por tipo. El aviso en vivo tiene la misma limitación de una sola instancia que los posts nuevos.
+- **Fuera de alcance**: reposts, citas, bookmarks y mensajes directos. El modelo los admitiría como tablas nuevas sobre usuarios y posts, con el mismo patrón de unicidad y contadores en transacción.
 
 ## Uso de herramientas de IA
 

@@ -22,6 +22,6 @@ Rama `spec/12-notificaciones`, un commit por tarea (código + tests + esta lista
   - Ruta `/notifications`, `NotificationList`, `NotificationItem`, marcar leídas al abrir, resaltado durante la visita, nuevas en vivo. Tests de integración; E2E de punta a punta en mobile y desktop.
   - _Requisitos: 5.1–5.5_
 
-- [ ] 6. Documentación
+- [x] 6. Documentación
   - README: decisión (tabla propia, leída por fecha, unicidad en la base, lo deshecho se borra), trade-offs (sin agrupar, sin menciones ni push) y conteos. Catálogo de componentes. Escenarios Gherkin `@12-*`.
   - _Requisitos: todos_
