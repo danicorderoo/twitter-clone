@@ -15,9 +15,21 @@ export const envSchema = z.object({
   DATABASE_URL: postgresUrl,
   DATABASE_URL_TEST: postgresUrl.optional(),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  /**
+   * Interfaz donde escucha la API. Sin valor, todas (desarrollo y docker compose). En el contenedor
+   * de Render, `127.0.0.1`: solo Next le habla y el único puerto expuesto es el de la web.
+   */
+  API_HOST: z.string().min(1, 'no puede estar vacía').optional(),
   SESSION_TTL_DAYS: z.coerce.number().int().positive().default(7),
   COOKIE_SECURE: booleanText.default(false),
   UPLOADS_DIR: z.string().min(1).default('./uploads'),
+  /**
+   * Dónde se guardan las imágenes: `disk` (carpeta `UPLOADS_DIR`) o `db` (tabla `stored_files`,
+   * para hosts sin disco persistente como el plan gratuito de Render).
+   */
+  STORAGE_DRIVER: z
+    .enum(['disk', 'db'], { error: 'debe ser disk o db' })
+    .default('disk'),
   /**
    * Desde dónde se confía en `X-Forwarded-For` para saber la IP real del cliente (rate limit por
    * IP): valor de `trust proxy` de Express. `loopback` = Next en la misma máquina (desarrollo);

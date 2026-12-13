@@ -1,0 +1,40 @@
+# Blueprint de Render: Pulse en un solo web service (API + web) con su base Postgres.
+# Aplicar: en Render, New → Blueprint → este repo. Detalle y limitaciones: README, "Despliegue en Render".
+# Diseño: .kiro/specs/10-despliegue-render/design.md. Validado por docker/render-yaml.test.mjs.
+
+databases:
+  - name: pulse-db
+    plan: free # 1 GB; el plan gratuito vence a los 30 días de creado
+    region: oregon
+    postgresMajorVersion: '17'
+    databaseName: pulse
+    user: pulse
+
+services:
+  - type: web
+    name: pulse
+    runtime: docker
+    plan: free # se duerme tras 15 min sin tráfico; despierta en ~1 min
+    region: oregon # la misma que la base: DATABASE_URL usa la red privada
+    dockerfilePath: ./docker/render.Dockerfile
+    dockerContext: .
+    # Pasa por la web, el rewrite de /api/* y la API, que a su vez consulta la base.
+    healthCheckPath: /api/health
+    # Solo redeploya cuando la CI del commit en main pasó.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pulse-db
+          property: connectionString
+      # Render sirve por HTTPS: la cookie de sesión va con Secure.
+      - key: COOKIE_SECURE
+        value: 'true'
+      # Sin disco persistente en el plan gratuito: las imágenes van a la base.
+      - key: STORAGE_DRIVER
+        value: db
+      # Next (loopback) y el balanceador de Render (red interna) agregan X-Forwarded-For.
+      - key: TRUST_PROXY
+        value: loopback,uniquelocal
+      - key: SESSION_TTL_DAYS
+        value: '7'

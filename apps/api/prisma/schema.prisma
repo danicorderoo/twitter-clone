@@ -92,3 +92,14 @@ model Like {
   @@index([createdAt])
   @@map("likes")
 }
+
+/// Imagen guardada en la base (`STORAGE_DRIVER=db`): para hosts sin disco persistente, como el plan
+/// gratuito de Render. Con el driver de disco (por defecto) esta tabla queda vacía.
+model StoredFile {
+  /// Nombre generado al guardar (`uuid.ext`); es el mismo que va en `imageUrl` y `avatarUrl`.
+  name      String   @id
+  data      Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("stored_files")
+}

@@ -72,9 +72,11 @@ Todas están en [`.env.example`](.env.example), con descripción y valores que f
 | `DATABASE_URL`      | Base de desarrollo (API y seed)                                             | `postgresql://twitter:twitter@localhost:5433/twitter`      |
 | `DATABASE_URL_TEST` | Base de tests de integración (se vacía entre tests)                         | `postgresql://twitter:twitter@localhost:5433/twitter_test` |
 | `API_PORT`          | Puerto de la API                                                            | `3001`                                                     |
+| `API_HOST`          | Opcional: interfaz donde escucha la API (sin valor, todas)                  | `127.0.0.1`                                                |
 | `SESSION_TTL_DAYS`  | Duración de la sesión en días                                               | `7`                                                        |
 | `COOKIE_SECURE`     | Marca la cookie de sesión como `Secure` (solo detrás de HTTPS)              | `false`                                                    |
 | `UPLOADS_DIR`       | Carpeta de las imágenes de los posts (relativa a `apps/api`)                | `./uploads`                                                |
+| `STORAGE_DRIVER`    | Dónde se guardan las imágenes: `disk` (`UPLOADS_DIR`) o `db` (Postgres)     | `disk`                                                     |
 | `TRUST_PROXY`       | De dónde se acepta `X-Forwarded-For` para la IP real (rate limit del login) | `loopback`                                                 |
 | `API_URL`           | URL de la API a la que Next reenvía `/api/*`                                | `http://localhost:3001`                                    |
 
