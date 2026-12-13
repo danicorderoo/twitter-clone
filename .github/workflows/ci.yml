@@ -46,3 +46,46 @@ jobs:
       # (p. ej. params o cookies leídos fuera de un <Suspense> rompen el build, no los tests).
       - run: pnpm --filter api build
       - run: pnpm --filter web build
+
+  # E2E con Playwright contra la app real: API compilada + build de producción de la web,
+  # en viewport mobile y desktop. Corre en paralelo al job de tests.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: twitter
+          POSTGRES_PASSWORD: twitter
+          POSTGRES_DB: twitter
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U twitter"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://twitter:twitter@localhost:5432/twitter
+      API_PORT: 3001
+      SESSION_TTL_DAYS: 7
+      COOKIE_SECURE: false
+      UPLOADS_DIR: ./uploads
+      API_URL: http://localhost:3001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tc/shared build
+      - run: pnpm --filter api exec prisma generate
+      - run: pnpm db:migrate
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      # Playwright levanta la API y la web (webServer); en CI reintenta 2 veces y guarda la traza.
+      - run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: apps/web/test-results
+          retention-days: 7
