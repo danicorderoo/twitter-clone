@@ -14,7 +14,7 @@ Rama `spec/12-notificaciones`, un commit por tarea (código + tests + esta lista
   - `GET /api/notifications` (cursor), `GET /api/notifications/unread-count` y `POST /api/notifications/read`, con Swagger. Contrato regenerado. Tests de integración.
   - _Requisitos: 2.1–2.4_
 
-- [ ] 4. Contador en la navegación: web
+- [x] 4. Contador en la navegación: web
   - `useUnreadCount`, evento `notification` en `LiveEventsProvider`, `badge` en `NavItem`, entrada "Notifications" en `AppNav` (mobile a 4 celdas). Tests de integración.
   - _Requisitos: 4.1–4.3_
 

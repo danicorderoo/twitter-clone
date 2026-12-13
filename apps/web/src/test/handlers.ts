@@ -12,4 +12,8 @@ export const handlers = [
   http.get('/api/tweets/trending', () =>
     HttpResponse.json<Schemas['TrendingResponse']>({ items: [] }),
   ),
+  // Contador de notificaciones de la navegación: en 0 salvo que el test lo pise.
+  http.get('/api/notifications/unread-count', () =>
+    HttpResponse.json<Schemas['UnreadCountResponse']>({ count: 0 }),
+  ),
 ];

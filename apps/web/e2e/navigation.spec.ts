@@ -40,7 +40,7 @@ test.describe('Navegación responsive', () => {
     await expectVisuallyHidden(page, 'nav-home', 'Home');
     await expect(page.getByTestId('nav-logout-button')).toBeHidden();
     await expect(page.getByRole('complementary')).toBeHidden();
-    for (const id of ['nav-home', 'nav-search', 'nav-profile', 'compose-button']) {
+    for (const id of ['nav-home', 'nav-search', 'nav-notifications', 'nav-profile', 'compose-button']) {
       expect(await heightOf(page, id)).toBeGreaterThanOrEqual(44);
     }
 

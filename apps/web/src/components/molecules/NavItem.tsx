@@ -22,19 +22,43 @@ export interface NavItemProps {
   /** Sin destino (p. ej. el perfil mientras carga la sesión) ocupa su lugar sin ser interactivo. */
   href?: string;
   active?: boolean;
+  /** Pendientes (p. ej. notificaciones no leídas): número sobre el ícono y en el nombre accesible. */
+  badge?: number;
   'data-testid'?: string;
 }
 
+/** "9+" desde 10: el cuadrado no crece y el número exacto sigue en el nombre accesible. */
+const badgeText = (count: number) => (count > 9 ? '9+' : String(count));
+
 /** Entrada de la navegación principal: ícono siempre, texto solo desde `lg:` (antes, nombre accesible). */
-export function NavItem({ label, icon: Icon, href, active = false, ...rest }: NavItemProps) {
+export function NavItem({
+  label,
+  icon: Icon,
+  href,
+  active = false,
+  badge = 0,
+  ...rest
+}: NavItemProps) {
   const content = (
     <>
-      <Icon aria-hidden="true" size={26} strokeWidth={active ? 2.5 : 1.75} className="shrink-0" />
+      <span className="relative shrink-0">
+        <Icon aria-hidden="true" size={26} strokeWidth={active ? 2.5 : 1.75} />
+        {badge > 0 && (
+          <span
+            aria-hidden="true"
+            data-testid="nav-badge"
+            className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center bg-accent px-0.5 text-[11px] leading-none font-semibold text-on-accent tabular-nums"
+          >
+            {badgeText(badge)}
+          </span>
+        )}
+      </span>
       <span className="sr-only text-xl tracking-[-0.01em] font-stretch-expanded lg:not-sr-only">
         {label}
       </span>
     </>
   );
+  const name = badge > 0 ? `${label}, ${badge} unread` : undefined;
 
   if (!href) {
     return (
@@ -51,6 +75,7 @@ export function NavItem({ label, icon: Icon, href, active = false, ...rest }: Na
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
+      aria-label={name}
       data-testid={rest['data-testid']}
       className={navItemClass(active)}
     >

@@ -1,10 +1,11 @@
 'use client';
 
-import { House, LogOut, Search, User } from 'lucide-react';
+import { Bell, House, LogOut, Search, User } from 'lucide-react';
 import { navItemClass } from '@/components/molecules/NavItem';
 import { PrimaryNav } from '@/components/organisms/PrimaryNav';
 import { useCurrentUser } from '@/features/auth/useCurrentUser';
 import { useLogout } from '@/features/auth/useLogout';
+import { useUnreadCount } from '@/features/notifications/useUnreadCount';
 import { ComposeDialog } from '@/features/tweets/ComposeDialog';
 import { useClientPathname } from '@/lib/client-pathname';
 
@@ -30,6 +31,7 @@ export function AppNav() {
 function NavView({ pathname }: { pathname: string | null }) {
   const { data: me } = useCurrentUser();
   const logout = useLogout();
+  const unread = useUnreadCount();
   const profilePath = me ? `/${me.username}` : undefined;
 
   return (
@@ -48,6 +50,14 @@ function NavView({ pathname }: { pathname: string | null }) {
           href: '/search',
           active: pathname === '/search',
           'data-testid': 'nav-search',
+        },
+        {
+          label: 'Notifications',
+          icon: Bell,
+          href: '/notifications',
+          active: pathname === '/notifications',
+          badge: unread.data?.count,
+          'data-testid': 'nav-notifications',
         },
         {
           label: 'Profile',

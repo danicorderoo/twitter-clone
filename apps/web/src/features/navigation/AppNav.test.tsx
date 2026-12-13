@@ -7,6 +7,8 @@ import { router } from '@/test/router';
 import { server } from '@/test/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToString } from 'react-dom/server';
+import { FakeEventSource, stubEventSource } from '@/test/event-source';
+import { LiveEventsProvider } from '../live/LiveEventsProvider';
 import { AppNav } from './AppNav';
 
 const nav = vi.hoisted(() => ({ pathname: '/home', usePathname: vi.fn() }));
@@ -111,5 +113,55 @@ describe('AppNav', () => {
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
     expect(logout).toHaveBeenCalledOnce();
+  });
+
+  describe('Notifications', () => {
+    const unread = (count: number) =>
+      server.use(http.get('/api/notifications/unread-count', () => HttpResponse.json({ count })));
+
+    it('enlaza la página y, sin no leídas, no muestra número', async () => {
+      nav.pathname = '/notifications';
+
+      renderWithProviders(<AppNav />);
+
+      const link = screen.getByTestId('nav-notifications');
+      expect(link).toHaveAttribute('href', '/notifications');
+      expect(link).toHaveAttribute('aria-current', 'page');
+      await waitFor(() => expect(link).toHaveAccessibleName('Notifications'));
+      expect(within(link).queryByTestId('nav-badge')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      [3, '3', 'Notifications, 3 unread'],
+      [1, '1', 'Notifications, 1 unread'],
+      [10, '9+', 'Notifications, 10 unread'],
+    ])('con %i no leídas muestra "%s" y lo anuncia', async (count, shown, name) => {
+      unread(count);
+
+      renderWithProviders(<AppNav />);
+
+      const link = screen.getByTestId('nav-notifications');
+      expect(await within(link).findByTestId('nav-badge')).toHaveTextContent(shown);
+      expect(link).toHaveAccessibleName(name);
+    });
+
+    it('un evento en vivo vuelve a pedir el contador sin recargar', async () => {
+      stubEventSource();
+      let count = 0;
+      server.use(http.get('/api/notifications/unread-count', () => HttpResponse.json({ count })));
+      renderWithProviders(
+        <LiveEventsProvider>
+          <AppNav />
+        </LiveEventsProvider>,
+      );
+      const link = screen.getByTestId('nav-notifications');
+      await waitFor(() => expect(link).toHaveAccessibleName('Notifications'));
+
+      count = 2;
+      FakeEventSource.current().emit('notification', {});
+
+      await waitFor(() => expect(link).toHaveAccessibleName('Notifications, 2 unread'));
+      vi.unstubAllGlobals();
+    });
   });
 });
