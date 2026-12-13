@@ -10,7 +10,7 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - Link "Skip to content" en `AppShell` y `main` enfocable; `h2` `sr-only` "Your timeline"; `viewportFit: 'cover'`, token `--spacing-safe-bottom` en la barra inferior, el `main` y el botón flotante. Tests de `AppShell` y `Timeline`; e2e de navegación sigue en verde.
   - _Requisitos: 2.1, 2.2, 3.1, 3.2_
 
-- [ ] 3. Anunciador para lectores de pantalla
+- [x] 3. Anunciador para lectores de pantalla
   - `AnnouncerProvider` + `useAnnounce` en `components/atoms/LiveAnnouncer.tsx`, montado en `providers.tsx`; anuncios al confirmar publicar, borrar, seguir y dejar de seguir. Tests de integración.
   - _Requisitos: 4.1–4.5_
 

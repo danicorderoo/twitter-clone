@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAnnounce } from '@/components/atoms/LiveAnnouncer';
 import { CURRENT_USER_KEY, type CurrentUser } from '@/features/auth/useCurrentUser';
 import { TIMELINE_KEY } from '@/features/tweets/timeline-cache';
 import { cancelPatchableQueries, restoreCaches } from '@/lib/query-cache';
@@ -18,6 +19,7 @@ export interface UseFollowOptions {
 /** Sigue o deja de seguir a una cuenta de forma optimista, con rollback ante error. */
 export function useFollow({ username, following, followerCount }: UseFollowOptions) {
   const queryClient = useQueryClient();
+  const announce = useAnnounce();
   return useMutation({
     mutationFn: async (next: boolean) => (next ? putFollow(username) : deleteFollow(username)),
     onMutate: async (next) => {
@@ -42,6 +44,7 @@ export function useFollow({ username, following, followerCount }: UseFollowOptio
         following: state.following,
         followerCount: state.followerCount,
       });
+      announce(state.following ? `You followed @${username}.` : `You unfollowed @${username}.`);
     },
     onError: (_error, _next, context) => {
       restoreCaches(queryClient, context?.previous);

@@ -120,6 +120,8 @@ describe('Componer un post', () => {
     });
     expect(optimistic).toHaveLength(2);
     expect(screen.getByTestId('tweet-composer-input')).toHaveValue('');
+    // Todavía no se anuncia: el lector espera a que la API confirme.
+    expect(screen.getByTestId('live-announcer')).toHaveTextContent('');
 
     // Confirmado: el post real reemplaza al optimista.
     await waitFor(() =>
@@ -128,6 +130,9 @@ describe('Componer un post', () => {
       ),
     );
     expect(sent).toEqual({ content: 'Hello Pulse' });
+    await waitFor(() =>
+      expect(screen.getByTestId('live-announcer')).toHaveTextContent('Your post was sent.'),
+    );
   });
 
   it('si la API falla, quita el post optimista, devuelve el texto al compositor y avisa', async () => {
@@ -179,6 +184,10 @@ describe('Borrar un post', () => {
     expect(
       firstItems(queryClient.getQueryData<TimelineData>(TIMELINE_KEY)).map((t) => t.content),
     ).toEqual(['Other']);
+    // La tarjeta ya se desmontó (borrado optimista) y el anuncio llega igual.
+    await waitFor(() =>
+      expect(screen.getByTestId('live-announcer')).toHaveTextContent('Post deleted.'),
+    );
   });
 
   it('cancelar la confirmación no borra nada', async () => {
@@ -217,6 +226,8 @@ describe('Borrar un post', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "Couldn't delete the post. Try again.",
     );
+    // El error es una alerta donde ocurrió; la región educada no anuncia un éxito.
+    expect(screen.getByTestId('live-announcer')).toHaveTextContent('');
     expect(
       firstItems(queryClient.getQueryData<TimelineData>(TIMELINE_KEY)).map((t) => t.content),
     ).toEqual(['Mine']);
