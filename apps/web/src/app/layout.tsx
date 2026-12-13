@@ -7,10 +7,6 @@ import { Providers } from './providers';
 export const metadata: Metadata = {
   title: { default: 'Pulse', template: '%s / Pulse' },
   description: 'Post, follow and keep up with what moves you.',
-  icons: [
-    { rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' },
-    { rel: 'icon', type: 'image/png', url: '/icon.png', sizes: '32x32' },
-  ],
 };
 
 export const viewport: Viewport = {
