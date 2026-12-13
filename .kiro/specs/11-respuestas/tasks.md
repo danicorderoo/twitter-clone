@@ -14,7 +14,7 @@ Rama `spec/11-respuestas`, un commit por tarea (código + tests + esta lista mar
   - `GET /api/tweets/:id` (post + hasta 20 ancestros) y `GET /api/tweets/:id/replies` (cursor ascendente). Swagger y contrato. Tests de integración.
   - _Requisitos: 3.1–3.3_
 
-- [ ] 4. Página del post: web
+- [x] 4. Página del post: web
   - Ruta `/[username]/status/[id]`, `PostThread`, `PostDetail`, línea entre ancestros, respuestas con `TweetFeed`, 404, URL canónica, abrir un post desde la tarjeta (click y `Enter`) y desde la fecha, "Replying to @…", virales → página del post, volver al borrar el destacado. Tests de integración; E2E de abrir un post.
   - _Requisitos: 5.1–5.6_
 

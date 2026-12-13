@@ -26,6 +26,23 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
     : monthDayYear.format(date);
 }
 
+const fullTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+const fullDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+/**
+ * Fecha y hora completas de la página del post, en la zona horaria de quien lee:
+ * "3:42 PM · Dec 13, 2026". Solo en el cliente (la hora local no existe en el servidor).
+ */
+export function fullDateTime(iso: string): string {
+  const date = new Date(iso);
+  // ICU separa "PM" con un espacio angosto (U+202F): un espacio común se lee igual en todos lados.
+  return `${fullTime.format(date).replace(/\u202f/g, ' ')} · ${fullDate.format(date)}`;
+}
+
 const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' });
 
 /** Iniciales para el avatar placeholder: primera letra (grafema) de las dos primeras palabras. */

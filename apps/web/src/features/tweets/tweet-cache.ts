@@ -44,8 +44,8 @@ function patchList(list: unknown[], id: string, patch: TweetPatch, options: Patc
 
 /**
  * Actualiza el post `id` en todas las cachés que lo contengan: un post suelto, listas planas (el
- * recuadro de virales) y páginas infinitas de TanStack Query ("Following", "For you", los posts del
- * perfil).
+ * recuadro de virales), la página de un post (`{ tweet, ancestors }`) y páginas infinitas de
+ * TanStack Query ("Following", "For you", los posts del perfil, las respuestas).
  * Devuelve el estado previo para el rollback.
  */
 export function patchTweetInCaches(
@@ -60,6 +60,12 @@ export function patchTweetInCaches(
     if (Array.isArray(data)) return patchList(data, id, patch, options);
 
     const record = asRecord(data);
+    if (record && isTweet(record.tweet) && Array.isArray(record.ancestors)) {
+      const tweet = withPatch(record.tweet, id, patch, options);
+      const ancestors = patchList(record.ancestors, id, patch, options);
+      if (!tweet && !ancestors) return undefined;
+      return { ...record, tweet: tweet ?? record.tweet, ancestors: ancestors ?? record.ancestors };
+    }
     const pages = record?.pages;
     if (!Array.isArray(pages)) return undefined;
     let changed = false;

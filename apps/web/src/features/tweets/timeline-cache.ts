@@ -11,6 +11,10 @@ export const TIMELINE_KEY = ['timeline'] as const;
 export const FOR_YOU_KEY = ['feed', 'for-you'] as const;
 /** Recuadro "Trending on Pulse": una lista corta (`TrendingTweet[]`), no páginas. */
 export const TRENDING_KEY = ['tweets', 'trending'] as const;
+/** Página de un post (`GET /api/tweets/:id`): `{ tweet, ancestors }`. */
+export const threadKey = (id: string) => ['tweet', id] as const;
+/** Respuestas directas de un post (`GET /api/tweets/:id/replies`): páginas como el timeline. */
+export const repliesKey = (id: string) => ['replies', id] as const;
 /** Los dos feeds de `/home`: lo que se publica o se borra ahí se refleja en ambos. */
 export const HOME_FEED_KEYS = [TIMELINE_KEY, FOR_YOU_KEY] as const;
 

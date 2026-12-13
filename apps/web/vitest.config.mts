@@ -10,5 +10,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // Fechas con hora local (página del post): la misma salida en cualquier máquina y en la CI.
+    env: { TZ: 'UTC' },
   },
 });

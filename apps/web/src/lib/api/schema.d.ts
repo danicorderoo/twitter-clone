@@ -4,1774 +4,1774 @@
  */
 
 export interface paths {
-    "/api/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Estado de la API y de la base de datos */
-        get: operations["HealthController_check"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  '/api/health': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Crear una cuenta (queda con la sesión iniciada) */
-        post: operations["AuthController_register"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Estado de la API y de la base de datos */
+    get: operations['HealthController_check'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Iniciar sesión (abre una sesión nueva) */
-        post: operations["AuthController_login"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Crear una cuenta (queda con la sesión iniciada) */
+    post: operations['AuthController_register'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Usuario de la sesión actual */
-        get: operations["AuthController_me"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Iniciar sesión (abre una sesión nueva) */
+    post: operations['AuthController_login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cerrar la sesión actual (las de otros dispositivos siguen) */
-        post: operations["AuthController_logout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Usuario de la sesión actual */
+    get: operations['AuthController_me'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/tweets/trending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Posts virales: los que más likes recibieron en las últimas 24 horas
-         * @description Por likes de las últimas 24 horas, luego por likes totales y luego por el más nuevo. Solo posts con al menos un like en esa ventana; sin cursor.
-         */
-        get: operations["TweetsController_trending"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Cerrar la sesión actual (las de otros dispositivos siguen) */
+    post: operations['AuthController_logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/tweets/trending': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/tweets/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Un post con su conversación hacia arriba
-         * @description El post y los posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos).
-         */
-        get: operations["TweetsController_thread"];
-        put?: never;
-        post?: never;
-        /** Borrar un tweet propio */
-        delete: operations["TweetsController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Posts virales: los que más likes recibieron en las últimas 24 horas
+     * @description Por likes de las últimas 24 horas, luego por likes totales y luego por el más nuevo. Solo posts con al menos un like en esa ventana; sin cursor.
+     */
+    get: operations['TweetsController_trending'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/tweets/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/tweets/{id}/replies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Respuestas directas de un post
-         * @description De la más vieja a la más nueva, paginadas por cursor `(createdAt, id)`.
-         */
-        get: operations["TweetsController_replies"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Un post con su conversación hacia arriba
+     * @description El post y los posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos).
+     */
+    get: operations['TweetsController_thread'];
+    put?: never;
+    post?: never;
+    /** Borrar un tweet propio */
+    delete: operations['TweetsController_remove'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/tweets/{id}/replies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/tweets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Publicar un tweet
-         * @description JSON con `content`, o `multipart/form-data` con `content` y/o `image`. El texto es obligatorio salvo que haya imagen.
-         */
-        post: operations["TweetsController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Respuestas directas de un post
+     * @description De la más vieja a la más nueva, paginadas por cursor `(createdAt, id)`.
+     */
+    get: operations['TweetsController_replies'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/tweets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Mi timeline: mis tweets y los de quienes sigo, de a 20 */
-        get: operations["TimelineController_home"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Publicar un tweet
+     * @description JSON con `content`, o `multipart/form-data` con `content` y/o `image`. El texto es obligatorio salvo que haya imagen.
+     */
+    post: operations['TweetsController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/timeline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/{username}/tweets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Tweets de un usuario, del más nuevo al más viejo, de a 20 */
-        get: operations["TimelineController_byUser"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Mi timeline: mis tweets y los de quienes sigo, de a 20 */
+    get: operations['TimelineController_home'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/{username}/tweets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/media/{file}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Imagen adjunta a un post */
-        get: operations["MediaController_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Tweets de un usuario, del más nuevo al más viejo, de a 20 */
+    get: operations['TimelineController_byUser'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/media/{file}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Eventos en vivo de mi sesión (Server-Sent Events)
-         * @description Stream que no termina. Eventos: `post` (`{ id, authorId }`, post nuevo de una cuenta que sigo) y `ping` (latido cada 25 s, sin datos útiles). Los eventos ocurridos mientras no había conexión no se reenvían.
-         */
-        get: operations["EventsController_stream"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Imagen adjunta a un post */
+    get: operations['MediaController_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/feed/for-you": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * "For you": posts de los últimos 7 días de cualquier cuenta, por interés, de a 20
-         * @description Puntaje (likes + 1) / (horas + 2)^1.5, descendente, y luego id. El cursor fija el instante de la primera página: el orden no cambia entre páginas y lo publicado después no entra en esa recorrida.
-         */
-        get: operations["FeedController_forYou"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Eventos en vivo de mi sesión (Server-Sent Events)
+     * @description Stream que no termina. Eventos: `post` (`{ id, authorId }`, post nuevo de una cuenta que sigo) y `ping` (latido cada 25 s, sin datos útiles). Los eventos ocurridos mientras no había conexión no se reenvían.
+     */
+    get: operations['EventsController_stream'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/feed/for-you': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/{username}/follow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Seguir a una cuenta (idempotente) */
-        put: operations["FollowsController_follow"];
-        post?: never;
-        /** Dejar de seguir a una cuenta (idempotente) */
-        delete: operations["FollowsController_unfollow"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * "For you": posts de los últimos 7 días de cualquier cuenta, por interés, de a 20
+     * @description Puntaje (likes + 1) / (horas + 2)^1.5, descendente, y luego id. El cursor fija el instante de la primera página: el orden no cambia entre páginas y lo publicado después no entra en esa recorrida.
+     */
+    get: operations['FeedController_forYou'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/{username}/follow': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/tweets/{id}/like": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Dar like a un tweet (idempotente) */
-        put: operations["LikesController_like"];
-        post?: never;
-        /** Quitar el like de un tweet (idempotente) */
-        delete: operations["LikesController_unlike"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /** Seguir a una cuenta (idempotente) */
+    put: operations['FollowsController_follow'];
+    post?: never;
+    /** Dejar de seguir a una cuenta (idempotente) */
+    delete: operations['FollowsController_unfollow'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/tweets/{id}/like': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/{username}/followers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Seguidores de una cuenta, del más reciente al más antiguo, de a 20 */
-        get: operations["FollowListsController_followers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /** Dar like a un tweet (idempotente) */
+    put: operations['LikesController_like'];
+    post?: never;
+    /** Quitar el like de un tweet (idempotente) */
+    delete: operations['LikesController_unlike'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/{username}/followers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/{username}/following": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Cuentas que sigue una cuenta, del follow más reciente al más antiguo, de a 20 */
-        get: operations["FollowListsController_following"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Seguidores de una cuenta, del más reciente al más antiguo, de a 20 */
+    get: operations['FollowListsController_followers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/{username}/following': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Buscar usuarios por username o displayName (parcial, sin acentos ni mayúsculas) */
-        get: operations["UsersController_searchUsers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Cuentas que sigue una cuenta, del follow más reciente al más antiguo, de a 20 */
+    get: operations['FollowListsController_following'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/suggestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Cuentas sugeridas para seguir
-         * @description Las que no son la propia ni están seguidas, de más a menos seguidores y luego por username.
-         */
-        get: operations["UsersController_suggestions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Buscar usuarios por username o displayName (parcial, sin acentos ni mayúsculas) */
+    get: operations['UsersController_searchUsers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/{username}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Ver el perfil público de un usuario */
-        get: operations["UsersController_getProfile"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Cuentas sugeridas para seguir
+     * @description Las que no son la propia ni están seguidas, de más a menos seguidores y luego por username.
+     */
+    get: operations['UsersController_suggestions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/{username}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Editar el perfil propio (displayName y/o bio) */
-        patch: operations["UsersController_updateMe"];
-        trace?: never;
+    /** Ver el perfil público de un usuario */
+    get: operations['UsersController_getProfile'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/users/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/users/me/avatar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Subir o reemplazar el avatar del perfil propio
-         * @description Reemplaza el avatar anterior (su archivo se borra). La respuesta es el perfil actualizado.
-         */
-        patch: operations["UsersController_updateAvatar"];
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Editar el perfil propio (displayName y/o bio) */
+    patch: operations['UsersController_updateMe'];
+    trace?: never;
+  };
+  '/api/users/me/avatar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Subir o reemplazar el avatar del perfil propio
+     * @description Reemplaza el avatar anterior (su archivo se borra). La respuesta es el perfil actualizado.
+     */
+    patch: operations['UsersController_updateAvatar'];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        HealthResponse: {
-            /**
-             * @example ok
-             * @enum {string}
-             */
-            status: "ok" | "error";
-            /**
-             * @example ok
-             * @enum {string}
-             */
-            db: "ok" | "down";
-        };
-        RegisterDto: {
-            /** @example ana@pulse.test */
-            email: string;
-            /**
-             * @description Letras, números y guion bajo. No puede ser un nombre reservado (rutas como `home` o `search`).
-             * @example ana_b
-             */
-            username: string;
-            /** @example Ana Bello */
-            displayName: string;
-            /** Format: password */
-            password: string;
-        };
-        CurrentUserResponse: {
-            /** Format: uuid */
-            id: string;
-            /** @example ana@pulse.test */
-            email: string;
-            /** @example ana_b */
-            username: string;
-            /** @example Ana Bello */
-            displayName: string;
-            /** @example  */
-            bio: string;
-            /**
-             * @description URL del avatar subido, o null si usa el de iniciales
-             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
-             */
-            avatarUrl: string | null;
-            followerCount: number;
-            followingCount: number;
-            tweetCount: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ErrorResponse: {
-            /** @example 404 */
-            statusCode: number;
-            /**
-             * @description Código estable para el cliente
-             * @example NOT_FOUND
-             */
-            code: string;
-            /** @example El recurso no existe */
-            message: string;
-            /**
-             * @description Solo en VALIDATION_ERROR: mensajes por campo
-             * @example {
-             *       "email": [
-             *         "email must be an email"
-             *       ]
-             *     }
-             */
-            fields?: {
-                [key: string]: string[];
-            };
-        };
-        LoginDto: {
-            /** @example ana@pulse.test */
-            email: string;
-            /** Format: password */
-            password: string;
-        };
-        TweetAuthorResponse: {
-            /** Format: uuid */
-            id: string;
-            /** @example ana_b */
-            username: string;
-            /** @example Ana Bello */
-            displayName: string;
-            /**
-             * @description URL del avatar subido, o null si usa el de iniciales
-             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
-             */
-            avatarUrl: string | null;
-        };
-        TweetReplyToResponse: {
-            /** Format: uuid */
-            id: string;
-            /** @example beto */
-            username: string;
-        };
-        TrendingTweetResponse: {
-            /** Format: uuid */
-            id: string;
-            /** @example Shipping the timeline today. */
-            content: string;
-            /** Format: date-time */
-            createdAt: string;
-            /**
-             * @description URL de la imagen adjunta, o null si no tiene
-             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp
-             */
-            imageUrl: string | null;
-            author: components["schemas"]["TweetAuthorResponse"];
-            likeCount: number;
-            /** @description Respuestas directas */
-            replyCount: number;
-            /** @description Post al que responde, o null si es un post raíz */
-            replyTo: components["schemas"]["TweetReplyToResponse"] | null;
-            /** @description Si quien pide le dio like */
-            likedByMe: boolean;
-            /** @description Si quien pide es el autor (puede borrarlo) */
-            isMine: boolean;
-            /**
-             * @description Likes recibidos en las últimas 24 horas
-             * @example 12
-             */
-            recentLikes: number;
-        };
-        TrendingResponse: {
-            items: components["schemas"]["TrendingTweetResponse"][];
-        };
-        TweetResponse: {
-            /** Format: uuid */
-            id: string;
-            /** @example Shipping the timeline today. */
-            content: string;
-            /** Format: date-time */
-            createdAt: string;
-            /**
-             * @description URL de la imagen adjunta, o null si no tiene
-             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp
-             */
-            imageUrl: string | null;
-            author: components["schemas"]["TweetAuthorResponse"];
-            likeCount: number;
-            /** @description Respuestas directas */
-            replyCount: number;
-            /** @description Post al que responde, o null si es un post raíz */
-            replyTo: components["schemas"]["TweetReplyToResponse"] | null;
-            /** @description Si quien pide le dio like */
-            likedByMe: boolean;
-            /** @description Si quien pide es el autor (puede borrarlo) */
-            isMine: boolean;
-        };
-        TweetThreadResponse: {
-            tweet: components["schemas"]["TweetResponse"];
-            /** @description Posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos); vacío si es un post raíz */
-            ancestors: components["schemas"]["TweetResponse"][];
-        };
-        TweetPageResponse: {
-            items: components["schemas"]["TweetResponse"][];
-            /** @description Cursor opaco para la página siguiente; `null` si no hay más */
-            nextCursor: string | null;
-        };
-        CreateTweetForm: {
-            /**
-             * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.
-             * @example Shipping the timeline today.
-             */
-            content?: string;
-            /**
-             * Format: uuid
-             * @description Post al que responde. La respuesta no aparece en los feeds: se lee en su conversación.
-             */
-            replyToId?: string;
-            /**
-             * Format: binary
-             * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
-             */
-            image?: string;
-        };
-        FollowStateResponse: {
-            /** @description Si quien pide sigue ahora a la cuenta */
-            following: boolean;
-            /** @description Seguidores de la cuenta después de la operación */
-            followerCount: number;
-        };
-        LikeStateResponse: {
-            /** @description Si quien pide le da like al tweet */
-            liked: boolean;
-            /** @description Likes del tweet después de la operación */
-            likeCount: number;
-        };
-        UserSummaryResponse: {
-            /** Format: uuid */
-            id: string;
-            /** @example ana_b */
-            username: string;
-            /** @example Ana Bello */
-            displayName: string;
-            /** @example  */
-            bio: string;
-            /**
-             * @description URL del avatar subido, o null si usa el de iniciales
-             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
-             */
-            avatarUrl: string | null;
-            /** @description Si quien pide sigue a esta cuenta */
-            followedByMe: boolean;
-            /** @description Si esta cuenta es la de quien pide */
-            isMe: boolean;
-        };
-        UserPageResponse: {
-            items: components["schemas"]["UserSummaryResponse"][];
-            /** @description Cursor opaco para la página siguiente; `null` si no hay más */
-            nextCursor: string | null;
-        };
-        UserSearchResponse: {
-            users: components["schemas"]["UserSummaryResponse"][];
-            /** @description Cursor opaco para la siguiente página; ausente si no hay más resultados */
-            nextCursor?: string;
-        };
-        UserSuggestionsResponse: {
-            users: components["schemas"]["UserSummaryResponse"][];
-        };
-        UserProfileResponse: {
-            /** Format: uuid */
-            id: string;
-            /** @example ana_b */
-            username: string;
-            /** @example Ana Bello */
-            displayName: string;
-            /** @example Construyendo Pulse. */
-            bio: string;
-            /** Format: date-time */
-            createdAt: string;
-            followerCount: number;
-            followingCount: number;
-            tweetCount: number;
-            /** @description Si la cuenta es la de quien pide */
-            isMe: boolean;
-            /** @description Si quien pide sigue a esta cuenta */
-            followedByMe: boolean;
-            /**
-             * @description URL del avatar subido, o null si usa el de iniciales
-             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
-             */
-            avatarUrl: string | null;
-        };
-        UpdateMeDto: {
-            /**
-             * @description Se recortan los espacios; largo en caracteres visibles.
-             * @example Ana Bello
-             */
-            displayName?: string;
-            /**
-             * @description Se recortan los espacios; largo en caracteres visibles.
-             * @example Building Pulse.
-             */
-            bio?: string;
-        };
-        UpdateAvatarForm: {
-            /**
-             * Format: binary
-             * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo).
-             */
-            avatar: string;
-        };
+  schemas: {
+    HealthResponse: {
+      /**
+       * @example ok
+       * @enum {string}
+       */
+      status: 'ok' | 'error';
+      /**
+       * @example ok
+       * @enum {string}
+       */
+      db: 'ok' | 'down';
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    RegisterDto: {
+      /** @example ana@pulse.test */
+      email: string;
+      /**
+       * @description Letras, números y guion bajo. No puede ser un nombre reservado (rutas como `home` o `search`).
+       * @example ana_b
+       */
+      username: string;
+      /** @example Ana Bello */
+      displayName: string;
+      /** Format: password */
+      password: string;
+    };
+    CurrentUserResponse: {
+      /** Format: uuid */
+      id: string;
+      /** @example ana@pulse.test */
+      email: string;
+      /** @example ana_b */
+      username: string;
+      /** @example Ana Bello */
+      displayName: string;
+      /** @example  */
+      bio: string;
+      /**
+       * @description URL del avatar subido, o null si usa el de iniciales
+       * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
+       */
+      avatarUrl: string | null;
+      followerCount: number;
+      followingCount: number;
+      tweetCount: number;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    ErrorResponse: {
+      /** @example 404 */
+      statusCode: number;
+      /**
+       * @description Código estable para el cliente
+       * @example NOT_FOUND
+       */
+      code: string;
+      /** @example El recurso no existe */
+      message: string;
+      /**
+       * @description Solo en VALIDATION_ERROR: mensajes por campo
+       * @example {
+       *       "email": [
+       *         "email must be an email"
+       *       ]
+       *     }
+       */
+      fields?: {
+        [key: string]: string[];
+      };
+    };
+    LoginDto: {
+      /** @example ana@pulse.test */
+      email: string;
+      /** Format: password */
+      password: string;
+    };
+    TweetAuthorResponse: {
+      /** Format: uuid */
+      id: string;
+      /** @example ana_b */
+      username: string;
+      /** @example Ana Bello */
+      displayName: string;
+      /**
+       * @description URL del avatar subido, o null si usa el de iniciales
+       * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
+       */
+      avatarUrl: string | null;
+    };
+    TweetReplyToResponse: {
+      /** Format: uuid */
+      id: string;
+      /** @example beto */
+      username: string;
+    };
+    TrendingTweetResponse: {
+      /** Format: uuid */
+      id: string;
+      /** @example Shipping the timeline today. */
+      content: string;
+      /** Format: date-time */
+      createdAt: string;
+      /**
+       * @description URL de la imagen adjunta, o null si no tiene
+       * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp
+       */
+      imageUrl: string | null;
+      author: components['schemas']['TweetAuthorResponse'];
+      likeCount: number;
+      /** @description Respuestas directas */
+      replyCount: number;
+      /** @description Post al que responde, o null si es un post raíz */
+      replyTo: components['schemas']['TweetReplyToResponse'] | null;
+      /** @description Si quien pide le dio like */
+      likedByMe: boolean;
+      /** @description Si quien pide es el autor (puede borrarlo) */
+      isMine: boolean;
+      /**
+       * @description Likes recibidos en las últimas 24 horas
+       * @example 12
+       */
+      recentLikes: number;
+    };
+    TrendingResponse: {
+      items: components['schemas']['TrendingTweetResponse'][];
+    };
+    TweetResponse: {
+      /** Format: uuid */
+      id: string;
+      /** @example Shipping the timeline today. */
+      content: string;
+      /** Format: date-time */
+      createdAt: string;
+      /**
+       * @description URL de la imagen adjunta, o null si no tiene
+       * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp
+       */
+      imageUrl: string | null;
+      author: components['schemas']['TweetAuthorResponse'];
+      likeCount: number;
+      /** @description Respuestas directas */
+      replyCount: number;
+      /** @description Post al que responde, o null si es un post raíz */
+      replyTo: components['schemas']['TweetReplyToResponse'] | null;
+      /** @description Si quien pide le dio like */
+      likedByMe: boolean;
+      /** @description Si quien pide es el autor (puede borrarlo) */
+      isMine: boolean;
+    };
+    TweetThreadResponse: {
+      tweet: components['schemas']['TweetResponse'];
+      /** @description Posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos); vacío si es un post raíz */
+      ancestors: components['schemas']['TweetResponse'][];
+    };
+    TweetPageResponse: {
+      items: components['schemas']['TweetResponse'][];
+      /** @description Cursor opaco para la página siguiente; `null` si no hay más */
+      nextCursor: string | null;
+    };
+    CreateTweetForm: {
+      /**
+       * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.
+       * @example Shipping the timeline today.
+       */
+      content?: string;
+      /**
+       * Format: uuid
+       * @description Post al que responde. La respuesta no aparece en los feeds: se lee en su conversación.
+       */
+      replyToId?: string;
+      /**
+       * Format: binary
+       * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
+       */
+      image?: string;
+    };
+    FollowStateResponse: {
+      /** @description Si quien pide sigue ahora a la cuenta */
+      following: boolean;
+      /** @description Seguidores de la cuenta después de la operación */
+      followerCount: number;
+    };
+    LikeStateResponse: {
+      /** @description Si quien pide le da like al tweet */
+      liked: boolean;
+      /** @description Likes del tweet después de la operación */
+      likeCount: number;
+    };
+    UserSummaryResponse: {
+      /** Format: uuid */
+      id: string;
+      /** @example ana_b */
+      username: string;
+      /** @example Ana Bello */
+      displayName: string;
+      /** @example  */
+      bio: string;
+      /**
+       * @description URL del avatar subido, o null si usa el de iniciales
+       * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
+       */
+      avatarUrl: string | null;
+      /** @description Si quien pide sigue a esta cuenta */
+      followedByMe: boolean;
+      /** @description Si esta cuenta es la de quien pide */
+      isMe: boolean;
+    };
+    UserPageResponse: {
+      items: components['schemas']['UserSummaryResponse'][];
+      /** @description Cursor opaco para la página siguiente; `null` si no hay más */
+      nextCursor: string | null;
+    };
+    UserSearchResponse: {
+      users: components['schemas']['UserSummaryResponse'][];
+      /** @description Cursor opaco para la siguiente página; ausente si no hay más resultados */
+      nextCursor?: string;
+    };
+    UserSuggestionsResponse: {
+      users: components['schemas']['UserSummaryResponse'][];
+    };
+    UserProfileResponse: {
+      /** Format: uuid */
+      id: string;
+      /** @example ana_b */
+      username: string;
+      /** @example Ana Bello */
+      displayName: string;
+      /** @example Construyendo Pulse. */
+      bio: string;
+      /** Format: date-time */
+      createdAt: string;
+      followerCount: number;
+      followingCount: number;
+      tweetCount: number;
+      /** @description Si la cuenta es la de quien pide */
+      isMe: boolean;
+      /** @description Si quien pide sigue a esta cuenta */
+      followedByMe: boolean;
+      /**
+       * @description URL del avatar subido, o null si usa el de iniciales
+       * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
+       */
+      avatarUrl: string | null;
+    };
+    UpdateMeDto: {
+      /**
+       * @description Se recortan los espacios; largo en caracteres visibles.
+       * @example Ana Bello
+       */
+      displayName?: string;
+      /**
+       * @description Se recortan los espacios; largo en caracteres visibles.
+       * @example Building Pulse.
+       */
+      bio?: string;
+    };
+    UpdateAvatarForm: {
+      /**
+       * Format: binary
+       * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo).
+       */
+      avatar: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    HealthController_check: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-            /** @description La base no responde */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-        };
+  HealthController_check: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    AuthController_register: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterDto"];
-            };
+        content: {
+          'application/json': components['schemas']['HealthResponse'];
         };
-        responses: {
-            /** @description Emite la cookie `sid` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CurrentUserResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description EMAIL_TAKEN o USERNAME_TAKEN */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+      };
+      /** @description La base no responde */
+      503: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          'application/json': components['schemas']['HealthResponse'];
+        };
+      };
     };
-    AuthController_login: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginDto"];
-            };
-        };
-        responses: {
-            /** @description Emite la cookie `sid` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CurrentUserResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description INVALID_CREDENTIALS */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Más de 5 intentos por minuto desde la misma IP */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  AuthController_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    AuthController_me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CurrentUserResponse"];
-                };
-            };
-            /** @description Sin sesión o sesión vencida */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterDto'];
+      };
     };
-    AuthController_logout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Emite la cookie `sid` */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Borra la sesión y expira la cookie `sid` */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Sin sesión o sesión vencida */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['CurrentUserResponse'];
         };
+      };
+      /** @description VALIDATION_ERROR */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description EMAIL_TAKEN o USERNAME_TAKEN */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    TweetsController_trending: {
-        parameters: {
-            query?: {
-                /** @description Cuántos posts virales traer */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TrendingResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR: limit no es un entero entre 1 y 10 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  AuthController_login: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    TweetsController_thread: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TweetThreadResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `TWEET_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginDto'];
+      };
     };
-    TweetsController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Emite la cookie `sid` */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Borrado */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `NOT_TWEET_OWNER`: es de otro usuario */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `TWEET_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['CurrentUserResponse'];
         };
+      };
+      /** @description VALIDATION_ERROR */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description INVALID_CREDENTIALS */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Más de 5 intentos por minuto desde la misma IP */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    TweetsController_replies: {
-        parameters: {
-            query?: {
-                /** @description El `nextCursor` de la página anterior */
-                cursor?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TweetPageResponse"];
-                };
-            };
-            /** @description `INVALID_CURSOR`: el cursor no es válido */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `TWEET_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  AuthController_me: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    TweetsController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTweetForm"];
-                "multipart/form-data": components["schemas"]["CreateTweetForm"];
-            };
+        content: {
+          'application/json': components['schemas']['CurrentUserResponse'];
         };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TweetResponse"];
-                };
-            };
-            /** @description `VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `TWEET_NOT_FOUND`: el post de `replyToId` no existe */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+      };
+      /** @description Sin sesión o sesión vencida */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    TimelineController_home: {
-        parameters: {
-            query?: {
-                /** @description El `nextCursor` de la página anterior */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TweetPageResponse"];
-                };
-            };
-            /** @description `INVALID_CURSOR` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  AuthController_logout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    TimelineController_byUser: {
-        parameters: {
-            query?: {
-                /** @description El `nextCursor` de la página anterior */
-                cursor?: string;
-            };
-            header?: never;
-            path: {
-                username: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Borra la sesión y expira la cookie `sid` */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TweetPageResponse"];
-                };
-            };
-            /** @description `INVALID_CURSOR` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `USER_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content?: never;
+      };
+      /** @description Sin sesión o sesión vencida */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    MediaController_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                file: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description La imagen (JPEG, PNG, GIF o WebP) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/gif": string;
-                    "image/webp": string;
-                };
-            };
-            /** @description `MEDIA_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  TweetsController_trending: {
+    parameters: {
+      query?: {
+        /** @description Cuántos posts virales traer */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    EventsController_stream: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Stream `text/event-stream` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": string;
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['TrendingResponse'];
         };
+      };
+      /** @description VALIDATION_ERROR: limit no es un entero entre 1 y 10 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    FeedController_forYou: {
-        parameters: {
-            query?: {
-                /** @description El `nextCursor` de la página anterior */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TweetPageResponse"];
-                };
-            };
-            /** @description `INVALID_CURSOR` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  TweetsController_thread: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
     };
-    FollowsController_follow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                username: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FollowStateResponse"];
-                };
-            };
-            /** @description `CANNOT_FOLLOW_SELF` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `USER_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['TweetThreadResponse'];
         };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `TWEET_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    FollowsController_unfollow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                username: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FollowStateResponse"];
-                };
-            };
-            /** @description `CANNOT_FOLLOW_SELF` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `USER_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  TweetsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
     };
-    LikesController_like: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Borrado */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LikeStateResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `TWEET_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content?: never;
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `NOT_TWEET_OWNER`: es de otro usuario */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `TWEET_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    LikesController_unlike: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LikeStateResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `TWEET_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  TweetsController_replies: {
+    parameters: {
+      query?: {
+        /** @description El `nextCursor` de la página anterior */
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
     };
-    FollowListsController_followers: {
-        parameters: {
-            query?: {
-                /** @description El `nextCursor` de la página anterior */
-                cursor?: string;
-            };
-            header?: never;
-            path: {
-                username: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserPageResponse"];
-                };
-            };
-            /** @description `INVALID_CURSOR` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `USER_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['TweetPageResponse'];
         };
+      };
+      /** @description `INVALID_CURSOR`: el cursor no es válido */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `TWEET_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    FollowListsController_following: {
-        parameters: {
-            query?: {
-                /** @description El `nextCursor` de la página anterior */
-                cursor?: string;
-            };
-            header?: never;
-            path: {
-                username: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserPageResponse"];
-                };
-            };
-            /** @description `INVALID_CURSOR` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `USER_NOT_FOUND` */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  TweetsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    UsersController_searchUsers: {
-        parameters: {
-            query: {
-                /** @description Texto de búsqueda (mínimo 1 carácter no espacio) */
-                q: string;
-                /** @description Cursor de paginación opaco */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSearchResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR: q vacío o solo espacios; INVALID_CURSOR: cursor inválido */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTweetForm'];
+        'multipart/form-data': components['schemas']['CreateTweetForm'];
+      };
     };
-    UsersController_suggestions: {
-        parameters: {
-            query?: {
-                /** @description Cuántas cuentas sugerir */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSuggestionsResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR: limit no es un entero entre 1 y 10 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+        content: {
+          'application/json': components['schemas']['TweetResponse'];
         };
+      };
+      /** @description `VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `TWEET_NOT_FOUND`: el post de `replyToId` no existe */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    UsersController_getProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                username: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserProfileResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description USER_NOT_FOUND: el usuario no existe */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  TimelineController_home: {
+    parameters: {
+      query?: {
+        /** @description El `nextCursor` de la página anterior */
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    UsersController_updateMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMeDto"];
-            };
+        content: {
+          'application/json': components['schemas']['TweetPageResponse'];
         };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserProfileResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR: campos inválidos o propiedades no editables */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
+      };
+      /** @description `INVALID_CURSOR` */
+      400: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
     };
-    UsersController_updateAvatar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["UpdateAvatarForm"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserProfileResponse"];
-                };
-            };
-            /** @description `INVALID_IMAGE` (sin archivo, o no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Sin sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
+  };
+  TimelineController_byUser: {
+    parameters: {
+      query?: {
+        /** @description El `nextCursor` de la página anterior */
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        username: string;
+      };
+      cookie?: never;
     };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TweetPageResponse'];
+        };
+      };
+      /** @description `INVALID_CURSOR` */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `USER_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  MediaController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        file: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La imagen (JPEG, PNG, GIF o WebP) */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/jpeg': string;
+          'image/png': string;
+          'image/gif': string;
+          'image/webp': string;
+        };
+      };
+      /** @description `MEDIA_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  EventsController_stream: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Stream `text/event-stream` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/event-stream': string;
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  FeedController_forYou: {
+    parameters: {
+      query?: {
+        /** @description El `nextCursor` de la página anterior */
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TweetPageResponse'];
+        };
+      };
+      /** @description `INVALID_CURSOR` */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  FollowsController_follow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        username: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FollowStateResponse'];
+        };
+      };
+      /** @description `CANNOT_FOLLOW_SELF` */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `USER_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  FollowsController_unfollow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        username: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FollowStateResponse'];
+        };
+      };
+      /** @description `CANNOT_FOLLOW_SELF` */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `USER_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  LikesController_like: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LikeStateResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `TWEET_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  LikesController_unlike: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LikeStateResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `TWEET_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  FollowListsController_followers: {
+    parameters: {
+      query?: {
+        /** @description El `nextCursor` de la página anterior */
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        username: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserPageResponse'];
+        };
+      };
+      /** @description `INVALID_CURSOR` */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `USER_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  FollowListsController_following: {
+    parameters: {
+      query?: {
+        /** @description El `nextCursor` de la página anterior */
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        username: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserPageResponse'];
+        };
+      };
+      /** @description `INVALID_CURSOR` */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description `USER_NOT_FOUND` */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  UsersController_searchUsers: {
+    parameters: {
+      query: {
+        /** @description Texto de búsqueda (mínimo 1 carácter no espacio) */
+        q: string;
+        /** @description Cursor de paginación opaco */
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserSearchResponse'];
+        };
+      };
+      /** @description VALIDATION_ERROR: q vacío o solo espacios; INVALID_CURSOR: cursor inválido */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  UsersController_suggestions: {
+    parameters: {
+      query?: {
+        /** @description Cuántas cuentas sugerir */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserSuggestionsResponse'];
+        };
+      };
+      /** @description VALIDATION_ERROR: limit no es un entero entre 1 y 10 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  UsersController_getProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        username: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserProfileResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description USER_NOT_FOUND: el usuario no existe */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  UsersController_updateMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateMeDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserProfileResponse'];
+        };
+      };
+      /** @description VALIDATION_ERROR: campos inválidos o propiedades no editables */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  UsersController_updateAvatar: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['UpdateAvatarForm'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserProfileResponse'];
+        };
+      };
+      /** @description `INVALID_IMAGE` (sin archivo, o no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin sesión */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
 }

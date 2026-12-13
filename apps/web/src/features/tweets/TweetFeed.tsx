@@ -8,7 +8,7 @@ import { Button } from '@/components/atoms/Button';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
 import { usePostNavigator } from '@/features/navigation/shortcuts';
 import { isPending, type Tweet, type TweetPage } from './timeline-cache';
-import { TweetItem } from './TweetItem';
+import { TweetItem, type TweetItemContext } from './TweetItem';
 
 /** Cuántos posts antes del final se pide la página siguiente. */
 const PREFETCH_AHEAD = 5;
@@ -40,6 +40,8 @@ export interface TweetFeedProps {
   errorText: string;
   /** Estado vacío (sin posts en la primera página). */
   empty: ReactNode;
+  /** Cómo se muestran los posts (`reply` en las respuestas de la página de un post). */
+  itemContext?: TweetItemContext;
 }
 
 /**
@@ -55,6 +57,7 @@ export function TweetFeed({
   heading,
   errorText,
   empty,
+  itemContext,
 }: TweetFeedProps) {
   const query = useInfiniteQuery({
     queryKey,
@@ -168,7 +171,7 @@ export function TweetFeed({
                 transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)`,
               }}
             >
-              <TweetItem tweet={tweet} />
+              <TweetItem tweet={tweet} context={itemContext} />
             </motion.div>
           );
         })}
