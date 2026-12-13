@@ -86,6 +86,7 @@ export function TweetCard({
             // Ya llega en su tamaño y con caché larga desde /api/media: sin optimizador.
             unoptimized
             loading="lazy"
+            decoding="async"
             className="block mt-2 border border-border w-auto max-w-full h-auto max-h-[510px] object-contain"
           />
         )}

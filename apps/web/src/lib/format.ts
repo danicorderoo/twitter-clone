@@ -45,3 +45,12 @@ export function avatarHue(id: string): number {
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return hash % 360;
 }
+
+/**
+ * Nombre accesible del botón de like: la acción disponible y el contador ("Like post, 2 likes",
+ * "Unlike post, 1 like"). Con solo "Like post", quien usa lector de pantalla no se entera de
+ * cuántos likes tiene el post ni de que el contador cambió.
+ */
+export function likeLabel(liked: boolean, count: number): string {
+  return `${liked ? 'Unlike' : 'Like'} post, ${count} ${count === 1 ? 'like' : 'likes'}`;
+}

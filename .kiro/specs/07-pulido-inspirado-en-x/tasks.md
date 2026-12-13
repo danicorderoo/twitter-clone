@@ -2,7 +2,7 @@
 
 Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + esta lista marcada). Ordenadas de menor a mayor costo: las primeras ya mejoran Calidad y accesibilidad aunque las últimas no lleguen.
 
-- [ ] 1. Accesibilidad de los posts
+- [x] 1. Accesibilidad de los posts
   - `likeLabel(liked, count)` y `aria-label` del like con acción y contador; contador visible `aria-hidden`; `decoding="async"` en la imagen del post. Actualizar los tests que buscan el botón por nombre.
   - _Requisitos: 1.1, 1.2_
 
