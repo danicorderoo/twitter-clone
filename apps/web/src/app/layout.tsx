@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/archivo/wdth.css';
 import './globals.css';
+import { FaviconPulse } from '@/components/atoms/FaviconPulse';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en">
       <body className="bg-background min-h-dvh font-sans text-foreground text-base antialiased">
+        <FaviconPulse />
         <Providers>{children}</Providers>
       </body>
     </html>
