@@ -1210,7 +1210,8 @@
             "example": "ana_b",
             "minLength": 3,
             "maxLength": 15,
-            "pattern": "^[a-zA-Z0-9_]+$"
+            "pattern": "^[a-zA-Z0-9_]+$",
+            "description": "Letras, números y guion bajo. No puede ser un nombre reservado (rutas como `home` o `search`)."
           },
           "displayName": {
             "type": "string",

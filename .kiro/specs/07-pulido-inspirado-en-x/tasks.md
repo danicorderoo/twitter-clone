@@ -14,7 +14,7 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - `AnnouncerProvider` + `useAnnounce` en `components/atoms/LiveAnnouncer.tsx`, montado en `providers.tsx`; anuncios al confirmar publicar, borrar, seguir y dejar de seguir. Tests de integración.
   - _Requisitos: 4.1–4.5_
 
-- [ ] 4. Usernames reservados
+- [x] 4. Usernames reservados
   - `RESERVED_USERNAMES` y `refine` en el esquema de `@tc/shared`; validación en el DTO de registro; mensaje en el formulario. Tests: unitario del esquema, integración de la API y del formulario.
   - _Requisitos: 8.1, 8.2_
 
