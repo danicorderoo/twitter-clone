@@ -168,7 +168,8 @@ Propia, sin proveedores externos:
 - **Sesiones en la base**: una consulta por request (indexada por hash). A cambio, logout e invalidación son inmediatos, sin listas negras de JWT.
 - **Navegación**: la sección activa se marca al hidratar, no en el HTML del servidor. Así la navegación se prerenderiza completa y no se reemplaza en cada carga.
 - **Imágenes en disco local**: simple y sin servicios externos, pero no escala a varias instancias de la API (cada una tendría su carpeta). En producción irían a un almacenamiento de objetos (S3, R2) detrás de la misma `StorageService`, idealmente con URLs firmadas y un CDN. No se redimensionan ni se les quitan los metadatos EXIF.
-- **Avatares**: placeholder con iniciales y un color derivado del id; no se suben fotos de perfil. Tampoco hay deploy público.
+- **Avatares**: la foto de perfil se sube tal cual (hasta 5 MB, sin recorte ni redimensionado en el servidor; la web la recorta al cuadrado con CSS). Sin foto, un placeholder con iniciales y un color derivado del id.
+- **Sin deploy público**: se corre localmente o con Docker.
 - **Sin tiempo real**: el timeline se actualiza al publicar, al volver a la pestaña o al refrescar, no por push.
 
 ## Uso de herramientas de IA
