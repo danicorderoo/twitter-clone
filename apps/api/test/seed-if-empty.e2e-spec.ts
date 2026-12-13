@@ -23,6 +23,10 @@ describe('seedIfEmpty', () => {
     expect(
       await prisma.tweet.count({ where: { replyToId: { not: null } } }),
     ).toBe(result.summary.replies);
+    expect(await prisma.notification.count()).toBe(
+      result.summary.notifications,
+    );
+    expect(result.summary.notifications).toBeGreaterThan(0);
   }, 60_000);
 
   it('con al menos un usuario no toca nada', async () => {

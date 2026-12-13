@@ -8,6 +8,12 @@ export interface PostEvent {
   data: { id: string; authorId: string };
 }
 
+/** Aviso de una notificación nueva: la web vuelve a pedir el contador (el evento no la trae). */
+export interface NotificationEvent {
+  type: 'notification';
+  data: Record<string, never>;
+}
+
 /**
  * Eventos en vivo por usuario (SSE). Las conexiones viven en memoria, en esta instancia de la API:
  * con varias instancias haría falta un canal compartido (Redis pub/sub o `LISTEN/NOTIFY`).
@@ -40,6 +46,12 @@ export class EventsService {
     let count = 0;
     for (const tabs of this.connections.values()) count += tabs.size;
     return count;
+  }
+
+  /** Avisa a todas las pestañas de `userId` que tiene una notificación nueva. Sin conexiones, nada. */
+  notify(userId: string): void {
+    const event: NotificationEvent = { type: 'notification', data: {} };
+    for (const tab of this.connections.get(userId) ?? []) tab.next(event);
   }
 
   /**

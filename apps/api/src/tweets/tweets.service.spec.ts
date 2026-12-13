@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
 import type { EventsService } from '../events/events.service.js';
+import type { NotificationsService } from '../notifications/notifications.service.js';
 import type { StorageService } from '../media/storage.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { TweetsService } from './tweets.service.js';
@@ -13,6 +14,18 @@ function fakeEvents(postCreated = vi.fn().mockResolvedValue(undefined)) {
     postCreated: typeof postCreated;
   };
 }
+
+/** Notificaciones de mentira: `replied` devuelve la destinataria que se le pida. */
+function fakeNotifications(recipient: string | null = null) {
+  return {
+    replied: vi.fn().mockResolvedValue(recipient),
+    notify: vi.fn(),
+  };
+}
+let notifications: NotificationsService;
+beforeEach(() => {
+  notifications = fakeNotifications() as unknown as NotificationsService;
+});
 
 function fakeStorage() {
   return {
@@ -54,6 +67,7 @@ describe('TweetsService.remove', () => {
         prisma,
         storage as unknown as StorageService,
         fakeEvents(),
+        notifications,
       ).remove('ana', 'tweet-1'),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(tx.user.update).not.toHaveBeenCalled();
@@ -77,6 +91,7 @@ describe('TweetsService.remove', () => {
       prisma,
       storage as unknown as StorageService,
       fakeEvents(),
+      notifications,
     ).remove('ana', 'tweet-1');
 
     expect(tx.user.update).toHaveBeenCalledTimes(2);
@@ -104,6 +119,7 @@ describe('TweetsService.remove', () => {
       prisma,
       fakeStorage() as unknown as StorageService,
       fakeEvents(),
+      notifications,
     ).remove('ana', 'tweet-1');
 
     expect(tx.tweet.updateMany).not.toHaveBeenCalled();
@@ -121,6 +137,7 @@ describe('TweetsService.remove', () => {
         prisma,
         storage as unknown as StorageService,
         fakeEvents(),
+        notifications,
       ).remove('ana', 'tweet-1'),
     ).resolves.toBeUndefined();
     expect(storage.remove).toHaveBeenCalledWith(IMAGE);
@@ -140,6 +157,7 @@ describe('TweetsService.create', () => {
         prisma,
         storage as unknown as StorageService,
         fakeEvents(),
+        notifications,
       ).create('ana', '', PNG),
     ).rejects.toBe(failure);
     expect(storage.save).toHaveBeenCalledWith(PNG, 'png');
@@ -181,15 +199,25 @@ describe('TweetsService.create', () => {
     return Object.assign(prisma, { tx });
   }
 
-  it('una respuesta suma replyCount al padre en la transacción y no avisa en vivo', async () => {
+  it('una respuesta suma replyCount al padre en la transacción, notifica a su autora y no avisa como post nuevo', async () => {
     const events = fakeEvents();
     const prisma = okPrisma();
+    const replyNotifications = fakeNotifications('beto');
 
-    await new TweetsService(
+    const reply = await new TweetsService(
       prisma,
       fakeStorage() as unknown as StorageService,
       events,
+      replyNotifications as unknown as NotificationsService,
     ).create('ana', 'hi', undefined, 'parent');
+
+    expect(replyNotifications.replied).toHaveBeenCalledWith(
+      prisma.tx,
+      'ana',
+      reply.id,
+      'parent',
+    );
+    expect(replyNotifications.notify).toHaveBeenCalledWith('beto');
 
     expect(prisma.tx.tweet.updateMany).toHaveBeenCalledWith({
       where: { id: 'parent' },
@@ -212,6 +240,7 @@ describe('TweetsService.create', () => {
         prisma,
         storage as unknown as StorageService,
         fakeEvents(),
+        notifications,
       ).create('ana', 'hi', PNG, 'gone'),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(prisma.tx.tweet.create).not.toHaveBeenCalled();
@@ -225,6 +254,7 @@ describe('TweetsService.create', () => {
       okPrisma(),
       fakeStorage() as unknown as StorageService,
       events,
+      notifications,
     ).create('ana', 'hi');
 
     expect(tweet.id).toBe('p1');
@@ -242,6 +272,7 @@ describe('TweetsService.create', () => {
       okPrisma(),
       fakeStorage() as unknown as StorageService,
       events,
+      notifications,
     ).create('ana', 'hi');
     await new Promise((resolve) => setImmediate(resolve));
 
@@ -264,6 +295,7 @@ describe('TweetsService.create', () => {
         prisma,
         fakeStorage() as unknown as StorageService,
         events,
+        notifications,
       ).create('ana', 'hi'),
     ).rejects.toThrow('db down');
     expect(events.postCreated).not.toHaveBeenCalled();

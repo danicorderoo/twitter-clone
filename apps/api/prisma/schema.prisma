@@ -13,23 +13,27 @@ datasource db {
 
 /// Cuenta de Pulse. Email y username se guardan en minúsculas; la contraseña solo como hash argon2id.
 model User {
-  id             String    @id @default(uuid()) @db.Uuid
-  email          String    @unique
-  username       String    @unique
-  displayName    String    @map("display_name")
-  bio            String    @default("")
+  id                  String         @id @default(uuid()) @db.Uuid
+  email               String         @unique
+  username            String         @unique
+  displayName         String         @map("display_name")
+  bio                 String         @default("")
   /// Nombre de archivo del avatar en el almacenamiento (`uuid.ext`); null si no tiene.
-  avatarPath     String?   @map("avatar_path")
-  passwordHash   String    @map("password_hash")
-  followerCount  Int       @default(0) @map("follower_count")
-  followingCount Int       @default(0) @map("following_count")
-  tweetCount     Int       @default(0) @map("tweet_count")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  sessions       Session[]
-  tweets         Tweet[]
-  following      Follow[]  @relation("follower")
-  followers      Follow[]  @relation("following")
-  likes          Like[]
+  avatarPath          String?        @map("avatar_path")
+  passwordHash        String         @map("password_hash")
+  followerCount       Int            @default(0) @map("follower_count")
+  followingCount      Int            @default(0) @map("following_count")
+  tweetCount          Int            @default(0) @map("tweet_count")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  sessions            Session[]
+  tweets              Tweet[]
+  following           Follow[]       @relation("follower")
+  followers           Follow[]       @relation("following")
+  likes               Like[]
+  /// Hasta cuándo leyó sus notificaciones: las posteriores son no leídas.
+  notificationsReadAt DateTime       @default(now()) @map("notifications_read_at")
+  notifications       Notification[] @relation("received")
+  actions             Notification[] @relation("acted")
 
   @@map("users")
 }
@@ -49,21 +53,22 @@ model Session {
 
 /// Post de un usuario. `content` ya recortado; su largo se cuenta en grafemas (`countChars` de @tc/shared).
 model Tweet {
-  id         String   @id @default(uuid()) @db.Uuid
-  authorId   String   @map("author_id") @db.Uuid
-  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  content    String
+  id            String         @id @default(uuid()) @db.Uuid
+  authorId      String         @map("author_id") @db.Uuid
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content       String
   /// Archivo de la imagen adjunta en el almacenamiento (`uuid.ext`); null si no tiene.
-  imagePath  String?  @map("image_path")
-  likeCount  Int      @default(0) @map("like_count")
-  createdAt  DateTime @default(now()) @map("created_at")
-  likes      Like[]
+  imagePath     String?        @map("image_path")
+  likeCount     Int            @default(0) @map("like_count")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  likes         Like[]
   /// Post al que responde; null en un post raíz. Borrar un post borra sus respuestas (cascada).
-  replyToId  String?  @map("reply_to_id") @db.Uuid
-  replyTo    Tweet?   @relation("Replies", fields: [replyToId], references: [id], onDelete: Cascade)
-  replies    Tweet[]  @relation("Replies")
+  replyToId     String?        @map("reply_to_id") @db.Uuid
+  replyTo       Tweet?         @relation("Replies", fields: [replyToId], references: [id], onDelete: Cascade)
+  replies       Tweet[]        @relation("Replies")
   /// Respuestas directas; se actualiza en la misma transacción que crea o borra una respuesta.
-  replyCount Int      @default(0) @map("reply_count")
+  replyCount    Int            @default(0) @map("reply_count")
+  notifications Notification[]
 
   // Timeline y perfil: tweets de un autor por (created_at DESC, id DESC).
   @@index([authorId, createdAt(sort: Desc), id])
@@ -110,4 +115,34 @@ model StoredFile {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("stored_files")
+}
+
+enum NotificationType {
+  like
+  reply
+  follow
+
+  @@map("notification_type")
+}
+
+/// Aviso para `recipient` de lo que hizo `actor`. Una fila por like (actora + post), por follow
+/// (actora + destinataria) y por respuesta: lo garantiza el índice único `notifications_once`
+/// (`NULLS NOT DISTINCT`), creado a mano en la migración porque Prisma no lo expresa.
+model Notification {
+  id          String           @id @default(uuid()) @db.Uuid
+  type        NotificationType
+  recipientId String           @map("recipient_id") @db.Uuid
+  recipient   User             @relation("received", fields: [recipientId], references: [id], onDelete: Cascade)
+  actorId     String           @map("actor_id") @db.Uuid
+  actor       User             @relation("acted", fields: [actorId], references: [id], onDelete: Cascade)
+  /// `like`: el post que recibió el like. `reply`: la respuesta. `follow`: null.
+  tweetId     String?          @map("tweet_id") @db.Uuid
+  tweet       Tweet?           @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  @@unique([type, actorId, recipientId, tweetId], map: "notifications_once")
+  @@index([recipientId, createdAt(sort: Desc), id])
+  @@index([actorId])
+  @@index([tweetId])
+  @@map("notifications")
 }

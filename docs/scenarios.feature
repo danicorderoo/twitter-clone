@@ -517,3 +517,89 @@ Característica: Respuestas en hilo (11)
   Escenario: Hay conversaciones apenas se corre el seed
     Dado que corrí "pnpm db:setup"
     Entonces hay 60 respuestas y algunas conversaciones tienen más de un nivel
+
+Característica: Notificaciones (12)
+
+  @12-1.1 @12-1.3 @12-3.1 @12-4.2 @12-4.3 @12-5.1 @12-5.2 @12-5.4
+  Escenario: Me siguen, me dan like y me responden
+    Dado que inicié sesión como "beto" y tengo abierta la home
+    Cuando "ana" me sigue, le da like a mi post y le responde
+    Entonces sin recargar la campana de la navegación muestra "3" y se anuncia "Notifications, 3 unread"
+    Cuando toco "Notifications"
+    Entonces veo "Ana Bello replied to your post", "Ana Bello liked your post" y "Ana Bello followed you", resaltadas
+    Y la campana ya no muestra número
+
+  @12-1.2
+  Escenario: Una respuesta avisa a la autora del post
+    Dado que "beto" publicó un post
+    Cuando "ana" le responde "Agreed!"
+    Entonces "beto" tiene una notificación "replied to your post" con el texto "Agreed!"
+
+  @12-1.4
+  Escenario: Lo propio no se notifica
+    Dado que inicié sesión como "ana"
+    Cuando le doy like a un post mío y le respondo
+    Entonces no tengo notificaciones nuevas
+
+  @12-1.5 @12-3.2
+  Escenario: Repetir un like o un follow no duplica la notificación
+    Dado que "ana" ya le dio like al post de "beto"
+    Cuando vuelve a darle like
+    Entonces "beto" sigue teniendo una sola notificación de ese like y no recibe otro aviso en vivo
+
+  @12-1.6
+  Escenario: Lo que se deshace se borra
+    Dado que "ana" siguió a "beto" y le dio like a su post
+    Cuando "ana" deja de seguirlo y quita el like
+    Entonces "beto" ya no tiene esas notificaciones
+    Cuando "beto" borra un post que tenía likes y respuestas
+    Entonces sus notificaciones también se borran
+
+  @12-2.1 @12-2.4
+  Escenario: Leer notificaciones por la API
+    Dado que tengo 25 notificaciones
+    Cuando pido "GET /api/notifications"
+    Entonces recibo las 20 más nuevas con actora, post y si están leídas, y un cursor para las otras 5
+    Y un cursor inválido responde 400 "INVALID_CURSOR"
+
+  @12-2.2 @12-2.3
+  Escenario: Contar y marcar leídas por la API
+    Dado que tengo 2 notificaciones posteriores a la última lectura
+    Cuando pido "GET /api/notifications/unread-count"
+    Entonces recibo { count: 2 }
+    Cuando pido "POST /api/notifications/read"
+    Entonces responde 204 y el contador queda en 0
+
+  @12-4.1
+  Escenario: La campana está en la navegación
+    Dado que inicié sesión en una pantalla de 320 px de ancho
+    Entonces la barra inferior tiene Home, Search, Notifications y Profile, cada uno de al menos 44 px de alto
+    Y desde 1280 px "Notifications" aparece con texto en la columna izquierda
+
+  @12-5.3
+  Escenario: Cada notificación lleva a lo suyo
+    Dado que estoy en "/notifications"
+    Cuando toco un like
+    Entonces estoy en la página de mi post
+    Cuando vuelvo y toco una respuesta
+    Entonces estoy en la página de esa respuesta
+    Cuando vuelvo y toco un follow
+    Entonces estoy en el perfil de quien me siguió
+
+  @12-5.5
+  Escenario: Una notificación nueva con la página abierta
+    Dado que estoy en "/notifications"
+    Cuando "ana" me sigue
+    Entonces "Ana Bello followed you" aparece arriba resaltada y la campana sigue sin número
+
+  @12-5.1
+  Escenario: Todavía no tengo notificaciones
+    Dado que acabo de registrarme
+    Cuando abro "/notifications"
+    Entonces veo "No notifications yet"
+
+  @12-6.1 @12-6.2
+  Escenario: Hay notificaciones apenas se corre el seed
+    Dado que corrí "pnpm db:setup"
+    Cuando inicio sesión como "demo"
+    Entonces la campana muestra "5" y "/notifications" tiene likes, respuestas y follows

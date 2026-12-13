@@ -111,4 +111,21 @@ describe('EventsService', () => {
     expect(tab2.received).toHaveLength(1);
     expect(events.connectedCount()).toBe(1);
   });
+
+  it('una notificación llega a todas las pestañas de la destinataria y a nadie más, sin consultar la base', () => {
+    const { prisma, findMany } = fakePrisma();
+    const events = new EventsService(prisma);
+    const tab1 = listen(events, 'beto');
+    const tab2 = listen(events, 'beto');
+    const other = listen(events, 'ana');
+
+    events.notify('beto');
+    events.notify('nadie');
+
+    const expected = [{ type: 'notification', data: {} }];
+    expect(tab1.received).toEqual(expected);
+    expect(tab2.received).toEqual(expected);
+    expect(other.received).toEqual([]);
+    expect(findMany).not.toHaveBeenCalled();
+  });
 });

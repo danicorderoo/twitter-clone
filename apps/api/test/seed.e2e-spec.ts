@@ -2,7 +2,9 @@ import { isReservedUsername } from '@tc/shared';
 import request from 'supertest';
 import {
   DEMO_ACCOUNTS,
+  DEMO_UNREAD_NOTIFICATIONS,
   SEED_PASSWORD,
+  type SeedSummary,
   seedDatabase,
 } from '../src/seed/seed.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
@@ -14,10 +16,11 @@ const NOW = new Date('2026-12-12T12:00:00.000Z');
 describe('Seed de desarrollo', () => {
   let app: TestApp;
   const prisma = testPrisma();
+  let summary: SeedSummary;
 
   beforeAll(async () => {
     app = await createTestApp();
-    await seedDatabase(prisma, { now: NOW });
+    summary = await seedDatabase(prisma, { now: NOW });
   }, 60_000);
   afterAll(async () => {
     await app.close();
@@ -167,6 +170,57 @@ describe('Seed de desarrollo', () => {
     expect(Number(wrongTweets[0]!.n)).toBe(0);
   });
 
+  it('cada like, respuesta y follow de otra cuenta tiene su notificación, y no hay propias', async () => {
+    const [expected] = await prisma.$queryRaw<{ n: bigint }[]>`
+      SELECT
+        (SELECT count(*) FROM likes l JOIN tweets t ON t.id = l.tweet_id WHERE t.author_id <> l.user_id)
+        + (SELECT count(*) FROM tweets r JOIN tweets p ON p.id = r.reply_to_id WHERE p.author_id <> r.author_id)
+        + (SELECT count(*) FROM follows) AS n`;
+    // Cada notificación corresponde a su fila de origen: misma actora, destinataria, post y fecha.
+    const [orphans] = await prisma.$queryRaw<{ n: bigint }[]>`
+      SELECT count(*) AS n FROM notifications n WHERE NOT (
+        (n.type = 'like' AND EXISTS (SELECT 1 FROM likes l JOIN tweets t ON t.id = l.tweet_id
+          WHERE l.user_id = n.actor_id AND l.tweet_id = n.tweet_id AND t.author_id = n.recipient_id
+            AND l.created_at = n.created_at))
+        OR (n.type = 'reply' AND EXISTS (SELECT 1 FROM tweets r JOIN tweets p ON p.id = r.reply_to_id
+          WHERE r.id = n.tweet_id AND r.author_id = n.actor_id AND p.author_id = n.recipient_id
+            AND r.created_at = n.created_at))
+        OR (n.type = 'follow' AND n.tweet_id IS NULL AND EXISTS (SELECT 1 FROM follows f
+          WHERE f.follower_id = n.actor_id AND f.following_id = n.recipient_id
+            AND f.created_at = n.created_at)))`;
+    const types = await prisma.notification.groupBy({
+      by: ['type'],
+      _count: true,
+    });
+
+    expect(await prisma.notification.count()).toBe(Number(expected!.n));
+    expect(summary.notifications).toBe(Number(expected!.n));
+    expect(Number(orphans!.n)).toBe(0);
+    expect(
+      await prisma.notification.count({
+        where: { actorId: { equals: prisma.notification.fields.recipientId } },
+      }),
+    ).toBe(0);
+    expect(types.map((t) => t.type).sort()).toEqual([
+      'follow',
+      'like',
+      'reply',
+    ]);
+  });
+
+  it(`la demo arranca con ${DEMO_UNREAD_NOTIFICATIONS} notificaciones no leídas y el resto con todo leído`, async () => {
+    const unread = await prisma.$queryRaw<{ username: string; n: bigint }[]>`
+      SELECT u.username, count(n.id) AS n FROM users u
+      LEFT JOIN notifications n ON n.recipient_id = u.id AND n.created_at > u.notifications_read_at
+      GROUP BY u.username`;
+    const byUser = new Map(unread.map((row) => [row.username, Number(row.n)]));
+
+    expect(byUser.get('demo')).toBe(DEMO_UNREAD_NOTIFICATIONS);
+    expect(
+      [...byUser].filter(([username, n]) => username !== 'demo' && n > 0),
+    ).toEqual([]);
+  });
+
   it.each(DEMO_ACCOUNTS)(
     '$email inicia sesión con su contraseña y ve un timeline con contenido',
     async ({ email, password }) => {
@@ -211,6 +265,16 @@ describe('Seed de desarrollo', () => {
       }),
       likes: await prisma.like.findMany({
         orderBy: [{ userId: 'asc' }, { tweetId: 'asc' }],
+      }),
+      // Sin `id` (aleatorio): lo que cuenta es a quién, de quién, sobre qué y cuándo.
+      notifications: await prisma.notification.findMany({
+        omit: { id: true },
+        orderBy: [
+          { createdAt: 'asc' },
+          { type: 'asc' },
+          { actorId: 'asc' },
+          { recipientId: 'asc' },
+        ],
       }),
     });
     const first = await snapshot();

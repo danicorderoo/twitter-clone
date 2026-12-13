@@ -1,4 +1,5 @@
 import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { EventsService } from '../events/events.service.js';
 import { invalidImage } from '../media/image-upload.interceptor.js';
 import { detectImageType } from '../media/image-type.js';
@@ -26,6 +27,7 @@ export class TweetsService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly events: EventsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -34,7 +36,8 @@ export class TweetsService {
    * existe, 404 y nada se crea). Si trae imagen, se valida su tipo real y se guarda antes; si la
    * transacción falla, el archivo se borra. Ya confirmado, un post raíz se avisa en vivo a los
    * seguidores conectados (sin esperar: un error al avisar no cambia la respuesta); una respuesta
-   * no, porque no aparece en los feeds.
+   * no, porque no aparece en los feeds, pero sí notifica a la autora del padre (en la misma
+   * transacción, y en vivo ya confirmada).
    */
   async create(
     authorId: string,
@@ -50,6 +53,7 @@ export class TweetsService {
     }
 
     try {
+      let recipient: string | null = null;
       const tweet = await this.prisma.$transaction(async (tx) => {
         if (replyToId) {
           const parent = await tx.tweet.updateMany({
@@ -66,8 +70,17 @@ export class TweetsService {
           where: { id: authorId },
           data: { tweetCount: { increment: 1 } },
         });
+        if (replyToId) {
+          recipient = await this.notifications.replied(
+            tx,
+            authorId,
+            created.id,
+            replyToId,
+          );
+        }
         return created;
       });
+      this.notifications.notify(recipient);
       if (!replyToId) {
         this.events.postCreated(authorId, tweet.id).catch((error: unknown) => {
           this.logger.error('No se pudo avisar el post nuevo en vivo', error);

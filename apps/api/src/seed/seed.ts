@@ -32,6 +32,9 @@ export const DEMO_ACCOUNTS = [
 /** Contraseña común del resto de las cuentas del seed (documentada en el README). */
 export const SEED_PASSWORD = 'Password123';
 
+/** No leídas con las que arranca la cuenta demo, para que el contador se vea apenas entra. */
+export const DEMO_UNREAD_NOTIFICATIONS = 5;
+
 /** Cantidad de cuentas generadas además de las demo. */
 const GENERATED_USERS = 14;
 /** Cuántas cuentas activas sigue el usuario demo, para que su timeline tenga contenido. */
@@ -105,6 +108,7 @@ export interface SeedSummary {
   replies: number;
   follows: number;
   likes: number;
+  notifications: number;
 }
 
 interface SeedUser {
@@ -326,6 +330,7 @@ export async function seedDatabase(
     hashes.set(password, await hash(password));
   }
 
+  let notifications = 0;
   await prisma.$transaction(
     async (tx) => {
       await tx.$executeRawUnsafe(
@@ -355,6 +360,29 @@ export async function seedDatabase(
         UPDATE tweets t SET
           like_count = (SELECT count(*) FROM likes l WHERE l.tweet_id = t.id),
           reply_count = (SELECT count(*) FROM tweets r WHERE r.reply_to_id = t.id)`;
+
+      // 6. Notificaciones de los likes, respuestas y follows (las mismas reglas que la migración):
+      // todo leído, salvo las más nuevas de la demo.
+      notifications = await tx.$executeRaw`
+        INSERT INTO notifications (id, type, recipient_id, actor_id, tweet_id, created_at)
+        SELECT gen_random_uuid(), 'like'::notification_type, t.author_id, l.user_id, l.tweet_id, l.created_at
+        FROM likes l JOIN tweets t ON t.id = l.tweet_id
+        WHERE t.author_id <> l.user_id
+        UNION ALL
+        SELECT gen_random_uuid(), 'reply'::notification_type, p.author_id, r.author_id, r.id, r.created_at
+        FROM tweets r JOIN tweets p ON p.id = r.reply_to_id
+        WHERE p.author_id <> r.author_id
+        UNION ALL
+        SELECT gen_random_uuid(), 'follow'::notification_type, f.following_id, f.follower_id, NULL, f.created_at
+        FROM follows f`;
+      await tx.user.updateMany({ data: { notificationsReadAt: reference } });
+      await tx.$executeRaw`
+        UPDATE users SET notifications_read_at = (
+          SELECT created_at FROM notifications
+          WHERE recipient_id = ${demo!.id}::uuid
+          ORDER BY created_at DESC, id DESC
+          OFFSET ${DEMO_UNREAD_NOTIFICATIONS} LIMIT 1)
+        WHERE id = ${demo!.id}::uuid`;
     },
     { timeout: 30_000 },
   );
@@ -365,5 +393,6 @@ export async function seedDatabase(
     replies: replies.length,
     follows: follows.length,
     likes: likes.length + replyLikes.length,
+    notifications,
   };
 }
