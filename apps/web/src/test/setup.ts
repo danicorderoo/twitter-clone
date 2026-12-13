@@ -10,3 +10,20 @@ afterEach(() => {
   cleanup();
 });
 afterAll(() => server.close());
+
+// jsdom no implementa los modales nativos: `showModal` marca `open` y `close` lo quita y emite
+// `close`, como el navegador (lo usan EditProfileDialog y ComposeDialog).
+// Los tests con entorno node (p. ej. el proxy) no tienen DOM.
+const dialogProto =
+  typeof HTMLDialogElement === 'undefined' ? undefined : HTMLDialogElement.prototype;
+if (dialogProto && !dialogProto.showModal) {
+  dialogProto.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+}
+if (dialogProto && !dialogProto.close) {
+  dialogProto.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+}

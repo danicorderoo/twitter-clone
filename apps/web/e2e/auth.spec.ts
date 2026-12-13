@@ -19,6 +19,17 @@ async function expectHome(page: Page) {
   await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
 }
 
+/** Cerrar sesión: en la barra lateral desde `sm:`; en mobile (sin barra lateral), desde el perfil propio. */
+async function logOut(page: Page, project: string) {
+  if (project === 'mobile') {
+    await page.getByTestId('nav-profile').click();
+    await expect(page.getByTestId('profile-header')).toBeVisible();
+    await page.getByTestId('logout-button').click();
+  } else {
+    await page.getByTestId('nav-logout-button').click();
+  }
+}
+
 test.describe('Autenticación', () => {
   test('sin sesión, las rutas privadas llevan al login', async ({ page }) => {
     await page.goto('/home');
@@ -45,7 +56,7 @@ test.describe('Autenticación', () => {
     await page.goto('/login');
     await expectHome(page);
 
-    await page.getByTestId('logout-button').click();
+    await logOut(page, testInfo.project.name);
     await expect(page).toHaveURL(/\/login$/);
     expect((await page.context().cookies()).some((c) => c.name === 'sid')).toBe(false);
 

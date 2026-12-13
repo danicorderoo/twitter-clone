@@ -9,14 +9,20 @@
 - El usuario demo sigue a 6 cuentas activas, así su timeline tiene contenido.
 - Se ejecuta con `tsx`; la configuración de Prisma apunta al seed (`migrations.seed` en `prisma.config.ts`).
 
-## Layout responsive (`components/AppShell.tsx`)
+## Layout responsive (`components/templates/AppShell.tsx`)
 
 | Ancho                                                                           | Navegación                                      | Columnas              |
 | ------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------- |
-| `< sm` (640)                                                                    | Barra inferior fija + botón flotante "Twittear" | 1                     |
-| `sm`–`lg` (640–1024)                                                            | Barra lateral de íconos (72 px)                 | 2                     |
-| `> lg` (1024)                                                                   | Barra lateral con texto (≈ 260 px)              | 3 (derecha: búsqueda) |
+| `< sm` (640)                                                                    | Barra inferior fija + botón flotante "New post" | 1                     |
+| `sm`–`lg` (640–1024)                                                            | Barra lateral de íconos (88 px)                 | 2                     |
+| `> lg` (1024)                                                                   | Barra lateral con texto (275 px)                | 3 (derecha: búsqueda) |
 | Clases base para mobile y modificadores `sm:`/`lg:` de Tailwind (mobile-first). |
+
+- `app/(app)/layout.tsx` monta un único `AppShell` para todas las pantallas con sesión, con `AppNav` (navegación) y `AsideSearch` (columna derecha); las páginas solo aportan la columna central.
+- La sección activa se lee **en el navegador, al hidratar** (`lib/client-pathname.tsx`): con `cacheComponents`, `usePathname()` en el servidor exige un `<Suspense>`, y para una parte persistente como la navegación eso significa un fallback que se reemplaza (y remonta el modal de "New post") en cada carga. Así la navegación se prerenderiza completa y solo la marca `aria-current` aparece al hidratar.
+- En mobile no hay barra lateral: "Log out" vive en el perfil propio (junto a "Edit profile"); desde `sm:`, al pie de la barra lateral.
+- "New post" abre un `<dialog>` nativo con el compositor (pantalla completa en mobile, centrado desde `sm:`) que se cierra cuando la API confirma el post; si falla, queda abierto con el texto y el aviso.
+- La búsqueda de la columna derecha lleva a `/search?q=…`; `SearchPage` arranca con ese término.
 
 ## Runbook (README)
 

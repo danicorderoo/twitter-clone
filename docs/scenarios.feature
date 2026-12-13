@@ -131,3 +131,32 @@ Característica: Seed (05)
     Dado que corrí el seed
     Cuando inicio sesión con "demo@pulse.test" y "Demo12345"
     Entonces mi timeline tiene tweets
+
+  @05-1.4
+  Escenario: Correr el seed dos veces deja la misma base
+    Dado que corrí el seed
+    Cuando lo corro de nuevo
+    Entonces la base tiene exactamente los mismos usuarios, posts, follows y likes
+
+Característica: Navegación responsive (05)
+
+  @05-2.1
+  Escenario: En mobile la navegación está abajo y se publica con el botón flotante
+    Dado que inicié sesión en una pantalla de 375 px de ancho
+    Cuando toco el botón flotante "New post"
+    Y escribo "Hello from my phone" y toco "Post"
+    Entonces el modal se cierra
+    Y el post aparece primero en mi timeline
+    Y la barra inferior tiene Home, Search y Profile, cada una de al menos 44 px de alto
+
+  @05-2.2
+  Escenario: En tablet la navegación es una columna de íconos
+    Dado que inicié sesión en una pantalla de 768 px de ancho
+    Entonces veo la navegación como una columna de íconos de 88 px
+    Y no veo la columna derecha
+
+  @05-2.3
+  Escenario: En desktop la búsqueda vive en la columna derecha
+    Dado que inicié sesión en una pantalla de 1280 px de ancho
+    Cuando escribo "nav tester" en la búsqueda de la columna derecha y presiono Enter
+    Entonces estoy en "/search?q=nav%20tester" con el término ya buscado
