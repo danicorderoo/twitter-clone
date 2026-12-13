@@ -61,9 +61,11 @@ interface TweetOverrides {
   content?: string;
   createdAt?: Date;
   likeCount?: number;
+  /** Lo crea como respuesta a este post (y suma su `replyCount`). */
+  replyTo?: Tweet;
 }
 
-/** Crea un tweet del autor y suma su `tweetCount`, como lo haría la API. */
+/** Crea un tweet del autor y suma su `tweetCount` (y el `replyCount` del padre), como lo haría la API. */
 export async function createTweet(
   author: User,
   overrides: TweetOverrides = {},
@@ -75,12 +77,17 @@ export async function createTweet(
         authorId: author.id,
         content: overrides.content ?? `Post ${sequence}`,
         likeCount: overrides.likeCount ?? 0,
+        replyToId: overrides.replyTo?.id ?? null,
         ...(overrides.createdAt && { createdAt: overrides.createdAt }),
       },
     }),
     testPrisma().user.update({
       where: { id: author.id },
       data: { tweetCount: { increment: 1 } },
+    }),
+    testPrisma().tweet.updateMany({
+      where: { id: overrides.replyTo?.id ?? { in: [] } },
+      data: { replyCount: { increment: 1 } },
     }),
   ]);
   return tweet;

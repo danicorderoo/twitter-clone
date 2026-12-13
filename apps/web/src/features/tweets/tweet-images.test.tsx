@@ -36,6 +36,8 @@ function created(overrides: Partial<Tweet> = {}): Tweet {
     imageUrl: MEDIA_URL,
     author: { avatarUrl: null, id: me.id, username: me.username, displayName: me.displayName },
     likeCount: 0,
+    replyCount: 0,
+    replyTo: null,
     likedByMe: false,
     isMine: true,
     ...overrides,

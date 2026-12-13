@@ -17,7 +17,12 @@ describe('seedIfEmpty', () => {
     if (!result.seeded) throw new Error('debía cargar el seed');
     expect(result.summary.users).toBeGreaterThanOrEqual(12);
     expect(await prisma.user.count()).toBe(result.summary.users);
-    expect(await prisma.tweet.count()).toBe(result.summary.tweets);
+    expect(await prisma.tweet.count({ where: { replyToId: null } })).toBe(
+      result.summary.tweets,
+    );
+    expect(
+      await prisma.tweet.count({ where: { replyToId: { not: null } } }),
+    ).toBe(result.summary.replies);
   }, 60_000);
 
   it('con al menos un usuario no toca nada', async () => {

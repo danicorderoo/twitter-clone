@@ -73,7 +73,7 @@ function focusWhenReady(selector: string, frames = 120) {
 
 /**
  * Atajos de teclado de las pantallas con sesión (un solo listener de `keydown`):
- * `j`/`k` post siguiente/anterior, `l` like del post enfocado, `n` nuevo post, `/` búsqueda y
+ * `j`/`k` post siguiente/anterior, `l` like del post enfocado, `r` responderle, `n` nuevo post, `/` búsqueda y
  * `?` la ayuda. Se ignoran al escribir, con Ctrl/Meta/Alt o con un diálogo abierto, y solo se
  * cancela la acción del navegador en las teclas que se manejan.
  */
@@ -94,6 +94,10 @@ export function ShortcutsProvider({ children }: { children: ReactNode }) {
         l: () => {
           const card = (document.activeElement as HTMLElement | null)?.closest('article');
           card?.querySelector<HTMLButtonElement>('[data-testid="like-button"]')?.click();
+        },
+        r: () => {
+          const card = (document.activeElement as HTMLElement | null)?.closest('article');
+          card?.querySelector<HTMLButtonElement>('[data-testid="reply-button"]')?.click();
         },
         n: () => registry.compose()?.(),
         '/': () => {

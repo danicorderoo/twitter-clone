@@ -26,6 +26,10 @@ export interface TweetComposerProps {
   /** Archivo elegido en el selector; quien conecta decide si lo acepta. */
   onPickImage?: (file: File) => void;
   onRemoveImage?: () => void;
+  /** Texto de ayuda del campo (por defecto, "What's happening?"). */
+  placeholder?: string;
+  /** Texto del botón (por defecto, "Post"; "Reply" al responder). */
+  submitLabel?: string;
 }
 
 /** Compositor de posts: texto que crece con el contenido, contador y acción "Post". */
@@ -41,6 +45,8 @@ export function TweetComposer({
   imagePreviewUrl,
   onPickImage,
   onRemoveImage,
+  placeholder = "What's happening?",
+  submitLabel = 'Post',
 }: TweetComposerProps) {
   const inputId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -52,7 +58,7 @@ export function TweetComposer({
   return (
     <form
       onSubmit={submit}
-      aria-label="New post"
+      aria-label={submitLabel === 'Reply' ? 'Reply' : 'New post'}
       className="flex gap-3 border-b border-border px-4 pt-4 pb-3"
     >
       {author ? (
@@ -73,7 +79,7 @@ export function TweetComposer({
           onKeyDown={(event) => {
             if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) submit(event);
           }}
-          placeholder="What's happening?"
+          placeholder={placeholder}
           rows={2}
           className="field-sizing-content max-h-80 min-h-14 w-full resize-none bg-transparent py-2 text-xl leading-7 text-foreground placeholder:text-muted focus:outline-none"
         />
@@ -132,7 +138,7 @@ export function TweetComposer({
           )}
           <CharCounter remaining={remaining} data-testid="tweet-char-counter" />
           <Button type="submit" data-testid="tweet-composer-submit" disabled={!canSubmit}>
-            Post
+            {submitLabel}
           </Button>
         </div>
       </div>

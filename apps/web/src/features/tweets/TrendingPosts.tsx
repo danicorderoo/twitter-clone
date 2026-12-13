@@ -11,6 +11,7 @@ import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { TRENDING_KEY } from './timeline-cache';
+import { postPath } from './TweetItem';
 
 export type TrendingTweet = components['schemas']['TrendingTweetResponse'];
 const LIMIT = 3;
@@ -42,7 +43,7 @@ function TrendingItem({ tweet }: { tweet: TrendingTweet }) {
   const { author } = tweet;
   return (
     <Link
-      href={`/${author.username}`}
+      href={postPath(tweet)}
       data-testid="trending-post"
       // Nombre corto para el lector de pantalla: quién y qué; el resto es detalle visual.
       aria-label={`Post by ${author.displayName}: ${tweet.content}`}

@@ -25,6 +25,8 @@ const post = (n: number): Tweet => ({
     displayName: 'Beto',
   },
   likeCount: 0,
+  replyCount: 0,
+  replyTo: null,
   likedByMe: false,
   isMine: false,
 });

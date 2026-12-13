@@ -1,7 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { mockNavigation } from './router';
 import { server } from './server';
+
+// Fuera de Next no hay router montado: toda tarjeta de post lo usa (abre su página). Los tests que
+// miran la navegación usan el mismo `router` simulado (o declaran su propio mock).
+vi.mock('next/navigation', () => mockNavigation());
 
 // Toda request sin handler falla el test: nada sale a la red real.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

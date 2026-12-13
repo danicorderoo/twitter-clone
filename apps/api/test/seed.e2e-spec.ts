@@ -40,9 +40,10 @@ describe('Seed de desarrollo', () => {
     );
   });
 
-  it('cada usuario tiene entre 5 y 25 posts de los últimos 30 días', async () => {
+  it('cada usuario tiene entre 5 y 25 posts raíz de los últimos 30 días', async () => {
     const perAuthor = await prisma.tweet.groupBy({
       by: ['authorId'],
+      where: { replyToId: null },
       _count: true,
     });
     const users = await prisma.user.count();
@@ -63,6 +64,42 @@ describe('Seed de desarrollo', () => {
     );
     expect(_max.createdAt!.getTime()).toBeLessThanOrEqual(NOW.getTime());
     expect(Number(tooLong[0]!.n)).toBe(0);
+  });
+
+  it('hay 60 respuestas, un tercio a otra respuesta, en conversaciones de hasta 3 niveles', async () => {
+    const replies = await prisma.tweet.count({
+      where: { replyToId: { not: null } },
+    });
+    const nested = await prisma.tweet.count({
+      where: { replyTo: { replyToId: { not: null } } },
+    });
+    const [depth] = await prisma.$queryRaw<{ max: number }[]>`
+      WITH RECURSIVE thread AS (
+        SELECT id, 0 AS depth FROM tweets WHERE reply_to_id IS NULL
+        UNION ALL
+        SELECT t.id, thread.depth + 1 FROM tweets t JOIN thread ON t.reply_to_id = thread.id
+      )
+      SELECT max(depth)::int AS max FROM thread`;
+
+    expect(replies).toBe(60);
+    expect(nested).toBeGreaterThanOrEqual(15);
+    expect(depth!.max).toBe(3);
+  });
+
+  it('cada respuesta es de otra cuenta, posterior a su padre y anterior al seed', async () => {
+    const [row] = await prisma.$queryRaw<
+      { own: bigint; early: bigint; late: bigint; empty: bigint }[]
+    >`
+      SELECT count(*) FILTER (WHERE r.author_id = p.author_id) AS own,
+             count(*) FILTER (WHERE r.created_at <= p.created_at) AS early,
+             count(*) FILTER (WHERE r.created_at > ${NOW}) AS late,
+             count(*) FILTER (WHERE r.content = '' OR char_length(r.content) > 280) AS empty
+      FROM tweets r JOIN tweets p ON p.id = r.reply_to_id`;
+
+    expect(Number(row!.own)).toBe(0);
+    expect(Number(row!.early)).toBe(0);
+    expect(Number(row!.late)).toBe(0);
+    expect(Number(row!.empty)).toBe(0);
   });
 
   it('cada usuario sigue entre 3 y 8 cuentas, nunca a sí mismo', async () => {
@@ -123,7 +160,8 @@ describe('Seed de desarrollo', () => {
         u.following_count <> (SELECT count(*) FROM follows f WHERE f.follower_id = u.id)`;
     const wrongTweets = await prisma.$queryRaw<{ n: bigint }[]>`
       SELECT count(*) AS n FROM tweets t
-      WHERE t.like_count <> (SELECT count(*) FROM likes l WHERE l.tweet_id = t.id)`;
+      WHERE t.like_count <> (SELECT count(*) FROM likes l WHERE l.tweet_id = t.id)
+         OR t.reply_count <> (SELECT count(*) FROM tweets r WHERE r.reply_to_id = t.id)`;
 
     expect(Number(wrongUsers[0]!.n)).toBe(0);
     expect(Number(wrongTweets[0]!.n)).toBe(0);

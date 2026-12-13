@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/templates/AppShell';
+import { ComposeProvider } from '@/features/tweets/ComposeProvider';
 import { LiveEventsProvider } from '@/features/live/LiveEventsProvider';
 import { AppNav } from '@/features/navigation/AppNav';
 import { ShortcutsProvider } from '@/features/navigation/shortcuts';
@@ -17,18 +18,20 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <LiveEventsProvider>
       <ShortcutsProvider>
-        <AppShell
-          nav={<AppNav />}
-          aside={
-            <>
-              <AsideSearch />
-              <TrendingPosts />
-              <WhoToFollow />
-            </>
-          }
-        >
-          {children}
-        </AppShell>
+        <ComposeProvider>
+          <AppShell
+            nav={<AppNav />}
+            aside={
+              <>
+                <AsideSearch />
+                <TrendingPosts />
+                <WhoToFollow />
+              </>
+            }
+          >
+            {children}
+          </AppShell>
+        </ComposeProvider>
       </ShortcutsProvider>
     </LiveEventsProvider>
   );

@@ -23,6 +23,8 @@ function tweet(overrides: Partial<Tweet> = {}): Tweet {
       displayName: 'Beto',
     },
     likeCount: 2,
+    replyCount: 0,
+    replyTo: null,
     likedByMe: false,
     isMine: false,
     ...overrides,

@@ -275,39 +275,33 @@
         ]
       }
     },
-    "/api/tweets": {
-      "post": {
-        "description": "JSON con `content`, o `multipart/form-data` con `content` y/o `image`. El texto es obligatorio salvo que haya imagen.",
-        "operationId": "TweetsController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateTweetForm"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateTweetForm"
-              }
+    "/api/tweets/{id}": {
+      "get": {
+        "description": "El post y los posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos).",
+        "operationId": "TweetsController_thread",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
             }
           }
-        },
+        ],
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TweetResponse"
+                  "$ref": "#/components/schemas/TweetThreadResponse"
                 }
               }
             }
           },
-          "400": {
-            "description": "`VALIDATION_ERROR` (sin texto ni imagen, o más de 280 caracteres), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)",
+          "401": {
+            "description": "Sin sesión",
             "content": {
               "application/json": {
                 "schema": {
@@ -316,8 +310,8 @@
               }
             }
           },
-          "401": {
-            "description": "Sin sesión",
+          "404": {
+            "description": "`TWEET_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -332,13 +326,11 @@
             "sid": []
           }
         ],
-        "summary": "Publicar un tweet",
+        "summary": "Un post con su conversación hacia arriba",
         "tags": [
           "tweets"
         ]
-      }
-    },
-    "/api/tweets/{id}": {
+      },
       "delete": {
         "operationId": "TweetsController_remove",
         "parameters": [
@@ -392,6 +384,155 @@
           }
         ],
         "summary": "Borrar un tweet propio",
+        "tags": [
+          "tweets"
+        ]
+      }
+    },
+    "/api/tweets/{id}/replies": {
+      "get": {
+        "description": "De la más vieja a la más nueva, paginadas por cursor `(createdAt, id)`.",
+        "operationId": "TweetsController_replies",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "El `nextCursor` de la página anterior",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TweetPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_CURSOR`: el cursor no es válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`TWEET_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Respuestas directas de un post",
+        "tags": [
+          "tweets"
+        ]
+      }
+    },
+    "/api/tweets": {
+      "post": {
+        "description": "JSON con `content`, o `multipart/form-data` con `content` y/o `image`. El texto es obligatorio salvo que haya imagen.",
+        "operationId": "TweetsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTweetForm"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTweetForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TweetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`TWEET_NOT_FOUND`: el post de `replyToId` no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Publicar un tweet",
         "tags": [
           "tweets"
         ]
@@ -1593,6 +1734,23 @@
           "avatarUrl"
         ]
       },
+      "TweetReplyToResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string",
+            "example": "beto"
+          }
+        },
+        "required": [
+          "id",
+          "username"
+        ]
+      },
       "TrendingTweetResponse": {
         "type": "object",
         "properties": {
@@ -1620,6 +1778,20 @@
           "likeCount": {
             "type": "number"
           },
+          "replyCount": {
+            "type": "number",
+            "description": "Respuestas directas"
+          },
+          "replyTo": {
+            "nullable": true,
+            "description": "Post al que responde, o null si es un post raíz",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TweetReplyToResponse"
+              }
+            ]
+          },
           "likedByMe": {
             "type": "boolean",
             "description": "Si quien pide le dio like"
@@ -1641,6 +1813,8 @@
           "imageUrl",
           "author",
           "likeCount",
+          "replyCount",
+          "replyTo",
           "likedByMe",
           "isMine",
           "recentLikes"
@@ -1659,22 +1833,6 @@
         "required": [
           "items"
         ]
-      },
-      "CreateTweetForm": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "string",
-            "example": "Shipping the timeline today.",
-            "maxLength": 280,
-            "description": "Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen."
-          },
-          "image": {
-            "type": "string",
-            "format": "binary",
-            "description": "JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart."
-          }
-        }
       },
       "TweetResponse": {
         "type": "object",
@@ -1703,6 +1861,20 @@
           "likeCount": {
             "type": "number"
           },
+          "replyCount": {
+            "type": "number",
+            "description": "Respuestas directas"
+          },
+          "replyTo": {
+            "nullable": true,
+            "description": "Post al que responde, o null si es un post raíz",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TweetReplyToResponse"
+              }
+            ]
+          },
           "likedByMe": {
             "type": "boolean",
             "description": "Si quien pide le dio like"
@@ -1719,8 +1891,29 @@
           "imageUrl",
           "author",
           "likeCount",
+          "replyCount",
+          "replyTo",
           "likedByMe",
           "isMine"
+        ]
+      },
+      "TweetThreadResponse": {
+        "type": "object",
+        "properties": {
+          "tweet": {
+            "$ref": "#/components/schemas/TweetResponse"
+          },
+          "ancestors": {
+            "description": "Posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos); vacío si es un post raíz",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TweetResponse"
+            }
+          }
+        },
+        "required": [
+          "tweet",
+          "ancestors"
         ]
       },
       "TweetPageResponse": {
@@ -1742,6 +1935,27 @@
           "items",
           "nextCursor"
         ]
+      },
+      "CreateTweetForm": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "example": "Shipping the timeline today.",
+            "maxLength": 280,
+            "description": "Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen."
+          },
+          "replyToId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Post al que responde. La respuesta no aparece en los feeds: se lee en su conversación."
+          },
+          "image": {
+            "type": "string",
+            "format": "binary",
+            "description": "JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart."
+          }
+        }
       },
       "FollowStateResponse": {
         "type": "object",

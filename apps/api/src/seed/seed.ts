@@ -37,6 +37,11 @@ const GENERATED_USERS = 14;
 /** Cuántas cuentas activas sigue el usuario demo, para que su timeline tenga contenido. */
 const DEMO_FOLLOWS = 6;
 const SEED = 42;
+/** Semilla propia de las respuestas: agregarlas no cambia los posts, follows ni likes de siempre. */
+const REPLY_SEED = 4242;
+/** Respuestas del seed; un tercio responde a otra respuesta (conversaciones de hasta 3 niveles). */
+const REPLIES = 60;
+const MAX_REPLY_DEPTH = 3;
 const DAY = 24 * 60 * 60 * 1000;
 
 const ROLES = [
@@ -67,6 +72,16 @@ const INTERESTS = [
   'Go',
   'edge computing',
 ];
+const REPLY_OPENERS = [
+  'Agreed.',
+  'Counterpoint:',
+  'This.',
+  'Same here:',
+  'Hmm, not sure.',
+  'Great point.',
+  'We hit this last week:',
+  'Wait, really?',
+];
 const OPENERS = [
   'Hot take:',
   'TIL',
@@ -85,7 +100,9 @@ export interface SeedOptions {
 
 export interface SeedSummary {
   users: number;
+  /** Posts raíz (sin contar las respuestas). */
   tweets: number;
+  replies: number;
   follows: number;
   likes: number;
 }
@@ -132,6 +149,26 @@ function postContent(faker: Faker): string {
     ? ` #${faker.helpers.arrayElement(INTERESTS).replace(/\s+/g, '')}`
     : '';
   return `${text}${tag}`.slice(0, LIMITS.tweetMaxLength);
+}
+
+/** Texto de una respuesta: a veces solo la reacción, a veces la reacción y una frase. */
+function replyContent(faker: Faker): string {
+  const opener = faker.helpers.arrayElement(REPLY_OPENERS);
+  if (faker.datatype.boolean(0.25)) return opener;
+  const phrase = faker.hacker.phrase();
+  return `${opener} ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}`.slice(
+    0,
+    LIMITS.tweetMaxLength,
+  );
+}
+
+/** Fecha al azar entre `after` (excluida) y `reference`, con resolución de segundos. */
+function dateBetween(faker: Faker, after: Date, reference: Date): Date {
+  const window = Math.floor((reference.getTime() - after.getTime()) / 1000);
+  return new Date(
+    after.getTime() +
+      faker.number.int({ min: 1, max: Math.max(window, 1) }) * 1000,
+  );
 }
 
 /** Fecha al azar entre `now - maxDaysAgo` y `now`, con resolución de segundos. */
@@ -236,6 +273,53 @@ export async function seedDatabase(
       }));
   });
 
+  // 5. Respuestas, con un faker propio: los datos de arriba quedan idénticos a los de antes de
+  // que existieran. Dos tercios responden a un post raíz de la última semana; el resto, a otra
+  // respuesta (hasta 3 niveles). Siempre de otra cuenta y después del padre.
+  const replyFaker = new Faker({ locale: [en, base] });
+  replyFaker.seed(REPLY_SEED);
+  const week = reference.getTime() - 7 * DAY;
+  const recentRoots = tweets.filter(
+    (tweet) => tweet.createdAt.getTime() > week,
+  );
+  const replies: ((typeof tweets)[number] & {
+    replyToId: string;
+    depth: number;
+  })[] = [];
+  while (replies.length < REPLIES) {
+    const nestable = replies.filter((reply) => reply.depth < MAX_REPLY_DEPTH);
+    const parent =
+      nestable.length > 0 && replyFaker.datatype.boolean(1 / 3)
+        ? replyFaker.helpers.arrayElement(nestable)
+        : { ...replyFaker.helpers.arrayElement(recentRoots), depth: 0 };
+    // Un padre a menos de 2 s del seed no deja lugar para una respuesta posterior.
+    if (reference.getTime() - parent.createdAt.getTime() < 2000) continue;
+    const author = replyFaker.helpers.arrayElement(
+      users.filter((user) => user.id !== parent.authorId),
+    );
+    replies.push({
+      id: replyFaker.string.uuid(),
+      authorId: author.id,
+      content: replyContent(replyFaker),
+      createdAt: dateBetween(replyFaker, parent.createdAt, reference),
+      replyToId: parent.id,
+      depth: parent.depth + 1,
+    });
+  }
+  // Algunos likes en las respuestas (0 a 4), también después de publicadas.
+  const replyLikes = replies.flatMap((reply) =>
+    replyFaker.helpers
+      .arrayElements(
+        users.filter((user) => user.id !== reply.authorId),
+        { min: 0, max: 4 },
+      )
+      .map((fan) => ({
+        userId: fan.id,
+        tweetId: reply.id,
+        createdAt: dateBetween(replyFaker, reply.createdAt, reference),
+      })),
+  );
+
   // Un hash por contraseña distinta (argon2 es caro a propósito).
   const hashes = new Map<string, string>();
   for (const password of new Set(users.map((user) => user.password))) {
@@ -254,8 +338,12 @@ export async function seedDatabase(
         })),
       });
       await tx.tweet.createMany({ data: tweets });
+      // En orden de creación: el padre de cada respuesta ya existe cuando se inserta.
+      await tx.tweet.createMany({
+        data: replies.map(({ depth: _depth, ...reply }) => reply),
+      });
       await tx.follow.createMany({ data: follows });
-      await tx.like.createMany({ data: likes });
+      await tx.like.createMany({ data: [...likes, ...replyLikes] });
 
       // 5. Contadores recalculados desde las filas: consistentes por construcción.
       await tx.$executeRaw`
@@ -264,7 +352,9 @@ export async function seedDatabase(
           follower_count = (SELECT count(*) FROM follows f WHERE f.following_id = u.id),
           following_count = (SELECT count(*) FROM follows f WHERE f.follower_id = u.id)`;
       await tx.$executeRaw`
-        UPDATE tweets t SET like_count = (SELECT count(*) FROM likes l WHERE l.tweet_id = t.id)`;
+        UPDATE tweets t SET
+          like_count = (SELECT count(*) FROM likes l WHERE l.tweet_id = t.id),
+          reply_count = (SELECT count(*) FROM tweets r WHERE r.reply_to_id = t.id)`;
     },
     { timeout: 30_000 },
   );
@@ -272,7 +362,8 @@ export async function seedDatabase(
   return {
     users: users.length,
     tweets: tweets.length,
+    replies: replies.length,
     follows: follows.length,
-    likes: likes.length,
+    likes: likes.length + replyLikes.length,
   };
 }

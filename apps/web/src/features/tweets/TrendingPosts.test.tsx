@@ -20,6 +20,8 @@ const viral = (n: number, overrides: Partial<Trending> = {}): Trending => ({
     avatarUrl: null,
   },
   likeCount: 20,
+  replyCount: 0,
+  replyTo: null,
   likedByMe: false,
   isMine: false,
   recentLikes: 10 - n,
@@ -60,13 +62,16 @@ describe('TrendingPosts', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('muestra hasta 3 posts virales con autor, texto, foto y likes de hoy; cada uno lleva al perfil', async () => {
+  it('muestra hasta 3 posts virales con autor, texto, foto y likes de hoy; cada uno lleva a la página del post', async () => {
     renderWithProviders(<TrendingPosts />);
 
     const box = await screen.findByRole('region', { name: 'Trending on Pulse' });
     const links = within(box).getAllByTestId('trending-post');
     expect(links).toHaveLength(3);
-    expect(links[0]).toHaveAttribute('href', '/author1');
+    expect(links[0]).toHaveAttribute(
+      'href',
+      '/author1/status/00000000-0000-4000-8000-000000000001',
+    );
     expect(links[0]).toHaveAccessibleName('Post by Author 1: Viral post 1');
     expect(links[0]).toHaveTextContent('@author1');
     expect(links[0]).toHaveTextContent('Photo');

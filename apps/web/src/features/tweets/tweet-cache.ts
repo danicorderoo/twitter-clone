@@ -2,7 +2,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import { asRecord, mapQueryData, type CacheSnapshot } from '@/lib/query-cache';
 import type { Tweet } from './timeline-cache';
 
-export type TweetPatch = Partial<Pick<Tweet, 'likeCount' | 'likedByMe'>>;
+export type TweetPatch = Partial<Pick<Tweet, 'likeCount' | 'likedByMe' | 'replyCount'>>;
+/** Cambio fijo, o calculado desde cada copia del post (p. ej. sumar 1 a lo que tenga cada caché). */
+export type TweetUpdate = TweetPatch | ((tweet: Tweet) => TweetPatch);
 
 /** Reconoce un `TweetResponse` del contrato sin fiarse del tipo declarado de la caché. */
 function isTweet(value: unknown): value is Tweet {
@@ -24,10 +26,11 @@ export interface PatchOptions {
 function withPatch(
   value: unknown,
   id: string,
-  patch: TweetPatch,
+  update: TweetUpdate,
   { recentLikesDelta = 0 }: PatchOptions = {},
 ): Tweet | undefined {
   if (!isTweet(value) || value.id !== id) return undefined;
+  const patch = typeof update === 'function' ? update(value) : update;
   const next: Tweet & { recentLikes?: number } = { ...value, ...patch };
   const recentLikes = asRecord(value)?.recentLikes;
   if (typeof recentLikes === 'number') {
@@ -37,21 +40,21 @@ function withPatch(
 }
 
 /** Lista plana de posts (p. ej. el recuadro de virales) con el post `id` actualizado. */
-function patchList(list: unknown[], id: string, patch: TweetPatch, options: PatchOptions) {
+function patchList(list: unknown[], id: string, patch: TweetUpdate, options: PatchOptions) {
   if (!list.some((item) => isTweet(item) && item.id === id)) return undefined;
   return list.map((item) => withPatch(item, id, patch, options) ?? item);
 }
 
 /**
  * Actualiza el post `id` en todas las cachés que lo contengan: un post suelto, listas planas (el
- * recuadro de virales) y páginas infinitas de TanStack Query ("Following", "For you", los posts del
- * perfil).
+ * recuadro de virales), la página de un post (`{ tweet, ancestors }`) y páginas infinitas de
+ * TanStack Query ("Following", "For you", los posts del perfil, las respuestas).
  * Devuelve el estado previo para el rollback.
  */
 export function patchTweetInCaches(
   queryClient: QueryClient,
   id: string,
-  patch: TweetPatch,
+  patch: TweetUpdate,
   options: PatchOptions = {},
 ): CacheSnapshot {
   return mapQueryData(queryClient, (data) => {
@@ -60,6 +63,12 @@ export function patchTweetInCaches(
     if (Array.isArray(data)) return patchList(data, id, patch, options);
 
     const record = asRecord(data);
+    if (record && isTweet(record.tweet) && Array.isArray(record.ancestors)) {
+      const tweet = withPatch(record.tweet, id, patch, options);
+      const ancestors = patchList(record.ancestors, id, patch, options);
+      if (!tweet && !ancestors) return undefined;
+      return { ...record, tweet: tweet ?? record.tweet, ancestors: ancestors ?? record.ancestors };
+    }
     const pages = record?.pages;
     if (!Array.isArray(pages)) return undefined;
     let changed = false;
@@ -76,4 +85,11 @@ export function patchTweetInCaches(
     });
     return changed ? { ...record, pages: nextPages } : undefined;
   });
+}
+
+/** Suma `delta` a las respuestas del post `id` en todas las cachés. Devuelve el estado previo. */
+export function bumpReplyCount(queryClient: QueryClient, id: string, delta: number): CacheSnapshot {
+  return patchTweetInCaches(queryClient, id, (tweet) => ({
+    replyCount: Math.max(0, tweet.replyCount + delta),
+  }));
 }

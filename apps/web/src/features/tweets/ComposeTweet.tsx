@@ -4,12 +4,15 @@ import { countChars, LIMITS } from '@tc/shared';
 import { useEffect, useRef, useState } from 'react';
 import { TweetComposer } from '@/components/organisms/TweetComposer';
 import { useCurrentUser } from '@/features/auth/useCurrentUser';
+import type { Tweet } from './timeline-cache';
 import { useCreateTweet } from './useTweetMutations';
 
 export interface ComposeTweetProps {
   autoFocus?: boolean;
   /** Se llama cuando la API confirmó el post (p. ej. para cerrar el modal). */
   onPosted?: () => void;
+  /** Responde a este post: "Post your reply" y "Reply". */
+  replyTo?: Tweet;
 }
 
 interface PickedImage {
@@ -39,7 +42,7 @@ function isAllowedImage(file: File): boolean {
  * Compositor conectado: cuenta caracteres como la API, adjunta una imagen opcional (con vista
  * previa) y publica de forma optimista. Con imagen, el texto puede quedar vacío.
  */
-export function ComposeTweet({ autoFocus, onPosted }: ComposeTweetProps = {}) {
+export function ComposeTweet({ autoFocus, onPosted, replyTo }: ComposeTweetProps = {}) {
   const [text, setText] = useState('');
   const [image, setImage] = useState<PickedImage | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -82,7 +85,7 @@ export function ComposeTweet({ autoFocus, onPosted }: ComposeTweetProps = {}) {
     setText('');
     setImage(null);
     create.mutate(
-      { content, image: sent?.file, previewUrl: sent?.url },
+      { content, image: sent?.file, previewUrl: sent?.url, replyTo },
       {
         onSuccess: () => {
           if (sent) URL.revokeObjectURL(sent.url);
@@ -114,6 +117,8 @@ export function ComposeTweet({ autoFocus, onPosted }: ComposeTweetProps = {}) {
       error={error}
       imagePreviewUrl={image?.url}
       onPickImage={pickImage}
+      placeholder={replyTo ? 'Post your reply' : undefined}
+      submitLabel={replyTo ? 'Reply' : undefined}
       onRemoveImage={() => {
         clearErrors();
         if (image) URL.revokeObjectURL(image.url);

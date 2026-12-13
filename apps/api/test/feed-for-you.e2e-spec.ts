@@ -121,6 +121,8 @@ describe('GET /api/feed/for-you', () => {
         'isMine',
         'likeCount',
         'likedByMe',
+        'replyCount',
+        'replyTo',
       ].sort(),
     );
   });

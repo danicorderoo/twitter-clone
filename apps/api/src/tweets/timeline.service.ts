@@ -11,11 +11,12 @@ import { toTweetResponse, tweetInclude } from './dto/tweet.response.js';
 export class TimelineService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Fan-out on read: mis tweets y los de las cuentas que sigo. */
+  /** Fan-out on read: mis posts raíz y los de las cuentas que sigo (las respuestas, en su conversación). */
   timeline(viewerId: string, cursor?: string): Promise<TweetPageResponse> {
     return this.page(
       viewerId,
       {
+        replyToId: null,
         OR: [
           { authorId: viewerId },
           { author: { followers: { some: { followerId: viewerId } } } },
@@ -32,7 +33,7 @@ export class TimelineService {
     cursor?: string,
   ): Promise<TweetPageResponse> {
     const authorId = await userIdByUsername(this.prisma, username);
-    return this.page(viewerId, { authorId }, cursor);
+    return this.page(viewerId, { authorId, replyToId: null }, cursor);
   }
 
   /**

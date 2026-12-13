@@ -7,6 +7,7 @@ const SHORTCUTS = [
   { key: 'j', label: 'Next post' },
   { key: 'k', label: 'Previous post' },
   { key: 'l', label: 'Like or unlike the focused post' },
+  { key: 'r', label: 'Reply to the focused post' },
   { key: 'n', label: 'New post' },
   { key: '/', label: 'Search' },
   { key: '?', label: 'Show keyboard shortcuts' },

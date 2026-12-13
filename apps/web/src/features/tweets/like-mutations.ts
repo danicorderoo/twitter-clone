@@ -5,7 +5,14 @@ import { PROFILE_ROOT_KEY } from '@/features/social/social-cache';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import { cancelPatchableQueries, restoreCaches } from '@/lib/query-cache';
-import { FOR_YOU_KEY, TIMELINE_KEY, TRENDING_KEY, type Tweet } from './timeline-cache';
+import {
+  FOR_YOU_KEY,
+  REPLIES_ROOT_KEY,
+  THREAD_ROOT_KEY,
+  TIMELINE_KEY,
+  TRENDING_KEY,
+  type Tweet,
+} from './timeline-cache';
 import { patchTweetInCaches } from './tweet-cache';
 
 export type LikeState = components['schemas']['LikeStateResponse'];
@@ -43,6 +50,8 @@ export function useLikeTweet(tweet: Pick<Tweet, 'id' | 'likedByMe' | 'likeCount'
         FOR_YOU_KEY,
         TRENDING_KEY,
         PROFILE_ROOT_KEY,
+        THREAD_ROOT_KEY,
+        REPLIES_ROOT_KEY,
       ]);
       const delta = next === tweet.likedByMe ? 0 : next ? 1 : -1;
       const previous = patchTweetInCaches(

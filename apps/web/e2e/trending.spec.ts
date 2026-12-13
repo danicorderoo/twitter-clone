@@ -20,7 +20,7 @@ async function accountWithViralPost(page: Page, project: string) {
   expect((await page.request.put(`/api/tweets/${tweetId}/like`)).ok()).toBe(true);
 }
 
-test('desktop: el recuadro "Trending on Pulse" lleva al perfil del autor', async ({
+test('desktop: el recuadro "Trending on Pulse" lleva a la página del post', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'la columna derecha existe desde lg');
@@ -31,11 +31,12 @@ test('desktop: el recuadro "Trending on Pulse" lleva al perfil del autor', async
   const first = box.getByTestId('trending-post').first();
   await expect(first).toContainText(/\d+ likes? today/);
   const href = await first.getAttribute('href');
-  expect(href).toMatch(/^\/[a-z0-9_]+$/);
+  expect(href).toMatch(/^\/[a-z0-9_]+\/status\/[0-9a-f-]{36}$/);
 
   await first.click();
 
   await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.getByTestId('post-detail')).toBeVisible();
 });
 
 test('mobile: /search sin escribir muestra los posts virales, y al buscar se reemplazan', async ({
