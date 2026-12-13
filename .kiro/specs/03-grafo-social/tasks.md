@@ -23,28 +23,28 @@ Implementación del grafo social: follow/unfollow y like/unlike idempotentes en 
   - [x] 4.1 Mutaciones de social en el front
     - `features/social/social-api.ts` (o equivalente sobre `openapi-fetch`) con `putFollow` / `deleteFollow`; extender `useTweetMutations.ts` (o crear `features/tweets/like-mutations.ts`) con `putLike` / `deleteLike`. Usar los tipos generados del contrato.
     - _Requisitos: 4.1, 4.2, 4.5_
-  - [-] 4.2 `LikeButton` con actualización optimista
+  - [x] 4.2 `LikeButton` con actualización optimista
     - Corazón con estado accesible (`aria-pressed`) y `data-testid="like-button"`, contador aparte con `data-testid="like-count"`. `useMutation` con `onMutate` (actualiza las entradas del tweet en el caché del timeline y del perfil), `onError` (rollback + toast en inglés) y `onSettled` (invalidate). Integrarlo en `TweetItem.tsx` (y en el detalle de tweet si existe).
     - _Requisitos: 4.2, 4.3_
   - [x] 4.3 `FollowButton` con actualización optimista
     - Botón "Follow" / "Following" con `data-testid="follow-button"`; `onMutate` ajusta `followedByMe` y `followerCount` en el caché del perfil y en las listas de seguidores/seguidos; rollback con toast ante error. Ocultarse cuando el perfil es del usuario logueado; deshabilitarse mientras `isPending` para ignorar toques repetidos.
     - _Requisitos: 4.1, 4.3_
-  - [~] 4.4 Timeline refleja nuevos seguidos
+  - [x] 4.4 Timeline refleja nuevos seguidos
     - Tras un follow exitoso, invalidar las queries del timeline para que los posts del seguido aparezcan en la próxima carga.
     - _Requisitos: 4.5_
-  - [~] 4.5 Tests de integración del front
+  - [x] 4.5 Tests de integración del front
     - Vitest + Testing Library + MSW: follow optimista con éxito; follow con error 500 hace rollback y muestra el aviso; like optimista en `TweetItem` actualiza estado y contador. Assert sobre `follow-button`, `like-button` y `like-count`.
     - _Requisitos: 4.1–4.3_
 
-- [ ] 5. Páginas de seguidores y seguidos
+- [x] 5. Páginas de seguidores y seguidos
   - _Requisitos: 4.4_
-  - [~] 5.1 Fila de usuario reutilizable
+  - [x] 5.1 Fila de usuario reutilizable
     - `UserRow` (Avatar placeholder + displayName + @username) con `data-testid="user-row"` en `features/social/` o `components/molecules/`; el nombre enlaza al perfil.
     - _Requisitos: 4.4_
-  - [~] 5.2 Enlaces desde el perfil
+  - [x] 5.2 Enlaces desde el perfil
     - Contadores de seguidores y seguidos como enlaces con `data-testid="followers-link"` / `following-link"` hacia `/:username/followers` y `/:username/following`. Si la página de perfil aún no existe (spec 04), dejar el componente listo y el enlace cubierto por su test.
     - _Requisitos: 4.4_
-  - [~] 5.3 Páginas con scroll infinito
+  - [x] 5.3 Páginas con scroll infinito
     - `app/(app)/[username]/followers/page.tsx` y `app/(app)/[username]/following/page.tsx`: Server Component carga la primera página, cliente con scroll infinito virtualizado por cursor; estado vacío en inglés y estados de carga/error. `data-testid="user-row"` en cada ítem.
     - _Requisitos: 4.4_
 
