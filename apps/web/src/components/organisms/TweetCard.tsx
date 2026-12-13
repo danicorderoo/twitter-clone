@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
-import { relativeTime } from '@/lib/format';
+import { RelativeTime } from '@/components/atoms/RelativeTime';
 
 export interface TweetCardData {
   id: string;
@@ -64,13 +64,7 @@ export function TweetCard({
           {pending ? (
             <span className="text-muted shrink-0">Posting…</span>
           ) : (
-            <time
-              dateTime={tweet.createdAt}
-              title={new Date(tweet.createdAt).toLocaleString('en-US')}
-              className="text-muted shrink-0"
-            >
-              {relativeTime(tweet.createdAt)}
-            </time>
+            <RelativeTime iso={tweet.createdAt} className="text-muted shrink-0" />
           )}
         </header>
 
@@ -92,7 +86,7 @@ export function TweetCard({
             // Ya llega en su tamaño y con caché larga desde /api/media: sin optimizador.
             unoptimized
             loading="lazy"
-            className="mt-2 block h-auto max-h-[510px] w-auto max-w-full border border-border object-contain"
+            className="block mt-2 border border-border w-auto max-w-full h-auto max-h-[510px] object-contain"
           />
         )}
 
