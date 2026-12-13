@@ -6,7 +6,7 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - `likeLabel(liked, count)` y `aria-label` del like con acción y contador; contador visible `aria-hidden`; `decoding="async"` en la imagen del post. Actualizar los tests que buscan el botón por nombre.
   - _Requisitos: 1.1, 1.2_
 
-- [ ] 2. Skip link, h2 del timeline y safe area
+- [x] 2. Skip link, h2 del timeline y safe area
   - Link "Skip to content" en `AppShell` y `main` enfocable; `h2` `sr-only` "Your timeline"; `viewportFit: 'cover'`, token `--spacing-safe-bottom` en la barra inferior, el `main` y el botón flotante. Tests de `AppShell` y `Timeline`; e2e de navegación sigue en verde.
   - _Requisitos: 2.1, 2.2, 3.1, 3.2_
 

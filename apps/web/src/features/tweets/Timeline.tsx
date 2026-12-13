@@ -114,6 +114,8 @@ export function Timeline() {
 
   return (
     <div>
+      {/* Para navegar por encabezados: el h1 es "Home" y la lista no tenía título propio. */}
+      <h2 className="sr-only">Your timeline</h2>
       <div
         ref={listRef}
         role="feed"

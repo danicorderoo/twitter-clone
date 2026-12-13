@@ -74,6 +74,10 @@
   --spacing-nav-compact: 88px;
   --spacing-aside: 350px;
   --spacing-bottom-nav: 56px;
+  /* Margen del indicador de inicio en pantallas con notch (0 en el resto; requiere viewport-fit=cover). */
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Barra inferior más ese margen: lo que reservan la barra, el contenido y el botón flotante. */
+  --spacing-bottom-nav-safe: calc(var(--spacing-bottom-nav) + var(--spacing-safe-bottom));
   --container-timeline: 600px;
 }
 
