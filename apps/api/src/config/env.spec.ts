@@ -11,6 +11,7 @@ describe('validateEnv', () => {
       COOKIE_SECURE: false,
       UPLOADS_DIR: './uploads',
       TRUST_PROXY: 'loopback',
+      STORAGE_DRIVER: 'disk',
     });
   });
 
@@ -23,6 +24,7 @@ describe('validateEnv', () => {
       COOKIE_SECURE: 'true',
       UPLOADS_DIR: '/data/uploads',
       API_HOST: '127.0.0.1',
+      STORAGE_DRIVER: 'db',
     });
     expect(env).toMatchObject({
       DATABASE_URL_TEST: 'postgres://u:p@localhost:5432/twitter_test',
@@ -31,6 +33,7 @@ describe('validateEnv', () => {
       COOKIE_SECURE: true,
       UPLOADS_DIR: '/data/uploads',
       API_HOST: '127.0.0.1',
+      STORAGE_DRIVER: 'db',
     });
   });
 
@@ -51,8 +54,9 @@ describe('validateEnv', () => {
         DATABASE_URL_TEST: 'mysql://x',
       }),
     ).toThrow(/API_PORT.*COOKIE_SECURE|COOKIE_SECURE.*API_PORT/);
-    expect(() => validateEnv({ ...minimal, API_HOST: '' })).toThrow(
-      /API_HOST/,
+    expect(() => validateEnv({ ...minimal, API_HOST: '' })).toThrow(/API_HOST/);
+    expect(() => validateEnv({ ...minimal, STORAGE_DRIVER: 's3' })).toThrow(
+      'STORAGE_DRIVER: debe ser disk o db',
     );
     expect(() => validateEnv({ DATABASE_URL: 'http://localhost' })).toThrow(
       /DATABASE_URL/,

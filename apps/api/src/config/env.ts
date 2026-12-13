@@ -24,6 +24,13 @@ export const envSchema = z.object({
   COOKIE_SECURE: booleanText.default(false),
   UPLOADS_DIR: z.string().min(1).default('./uploads'),
   /**
+   * Dónde se guardan las imágenes: `disk` (carpeta `UPLOADS_DIR`) o `db` (tabla `stored_files`,
+   * para hosts sin disco persistente como el plan gratuito de Render).
+   */
+  STORAGE_DRIVER: z
+    .enum(['disk', 'db'], { error: 'debe ser disk o db' })
+    .default('disk'),
+  /**
    * Desde dónde se confía en `X-Forwarded-For` para saber la IP real del cliente (rate limit por
    * IP): valor de `trust proxy` de Express. `loopback` = Next en la misma máquina (desarrollo);
    * en Docker, Next llega desde la red interna del compose.

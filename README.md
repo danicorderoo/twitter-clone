@@ -76,6 +76,7 @@ Todas están en [`.env.example`](.env.example), con descripción y valores que f
 | `SESSION_TTL_DAYS`  | Duración de la sesión en días                                               | `7`                                                        |
 | `COOKIE_SECURE`     | Marca la cookie de sesión como `Secure` (solo detrás de HTTPS)              | `false`                                                    |
 | `UPLOADS_DIR`       | Carpeta de las imágenes de los posts (relativa a `apps/api`)                | `./uploads`                                                |
+| `STORAGE_DRIVER`    | Dónde se guardan las imágenes: `disk` (`UPLOADS_DIR`) o `db` (Postgres)     | `disk`                                                     |
 | `TRUST_PROXY`       | De dónde se acepta `X-Forwarded-For` para la IP real (rate limit del login) | `loopback`                                                 |
 | `API_URL`           | URL de la API a la que Next reenvía `/api/*`                                | `http://localhost:3001`                                    |
 

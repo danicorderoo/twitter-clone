@@ -38,7 +38,7 @@ Cada sección referencia los requisitos que cubre. No cambia ningún endpoint ni
 
 ## 3. Imágenes en Postgres (req. 3)
 
-- Modelo `StoredFile { name String @id (uuid.ext); mime String; data Bytes; createdAt }`, tabla `stored_files`, migración `stored_files`.
+- Modelo `StoredFile { name String @id (uuid.ext); data Bytes; createdAt }`, tabla `stored_files`, migración `stored_files`. El tipo MIME no se guarda: sale de la extensión del nombre, igual que con disco.
 - `DbStorage extends StorageService`: `save` inserta, `remove` borra con `deleteMany` (idempotente), `open` devuelve `Readable.from(data)` o `null`. Valida el nombre con `mediaFileExt`, igual que `LocalDiskStorage`.
 - `StorageService.open` pasa a devolver `Readable` (de `node:stream`) en lugar de `ReadStream`; el controller ya hace pipe y no cambia.
 - `media.module.ts` elige el provider por `STORAGE_DRIVER` (`disk` | `db`, zod, por defecto `disk`).
