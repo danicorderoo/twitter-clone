@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, 'spec/**', 'chore/**']
+    branches: [main, 'spec/**', 'chore/**', 'fix/**']
   pull_request:
 
 jobs:
@@ -42,3 +42,7 @@ jobs:
       # Unitarios + integración en una sola corrida, con el umbral de cobertura
       - run: pnpm --filter api test:cov
       - run: pnpm --filter web test
+      # Build de producción: con cacheComponents, Next valida el prerender recién acá
+      # (p. ej. params o cookies leídos fuera de un <Suspense> rompen el build, no los tests).
+      - run: pnpm --filter api build
+      - run: pnpm --filter web build
