@@ -33,9 +33,13 @@ import {
   ImageUploadInterceptor,
   type UploadedImage,
 } from '../media/image-upload.interceptor.js';
+import { PageQueryDto } from './dto/page-query.dto.js';
 import { TrendingQuery } from './dto/trending.query.js';
 import { TrendingResponse } from './dto/trending.response.js';
+import { TweetPageResponse } from './dto/tweet-page.response.js';
+import { TweetThreadResponse } from './dto/tweet-thread.response.js';
 import { TweetResponse } from './dto/tweet.response.js';
+import { MAX_ANCESTORS, ThreadService } from './thread.service.js';
 import { tweetIdPipe } from './tweet-id.js';
 import { TrendingService } from './trending.service.js';
 import { TweetsService } from './tweets.service.js';
@@ -48,6 +52,7 @@ export class TweetsController {
   constructor(
     private readonly tweets: TweetsService,
     private readonly trendingPosts: TrendingService,
+    private readonly threads: ThreadService,
   ) {}
 
   @Get('trending')
@@ -67,6 +72,46 @@ export class TweetsController {
     @CurrentUser() user: AuthUser,
   ): Promise<TrendingResponse> {
     return this.trendingPosts.trending(user.id, query.limit);
+  }
+
+  @Get(':id')
+  @ApiOperation({
+    summary: 'Un post con su conversación hacia arriba',
+    description: `El post y los posts a los que responde, del más lejano al más cercano (hasta los ${MAX_ANCESTORS} más cercanos).`,
+  })
+  @ApiOkResponse({ type: TweetThreadResponse })
+  @ApiNotFoundResponse({
+    type: ErrorResponse,
+    description: '`TWEET_NOT_FOUND`',
+  })
+  thread(
+    @CurrentUser() user: AuthUser,
+    @Param('id', tweetIdPipe) id: string,
+  ): Promise<TweetThreadResponse> {
+    return this.threads.thread(user.id, id);
+  }
+
+  @Get(':id/replies')
+  @ApiOperation({
+    summary: 'Respuestas directas de un post',
+    description:
+      'De la más vieja a la más nueva, paginadas por cursor `(createdAt, id)`.',
+  })
+  @ApiOkResponse({ type: TweetPageResponse })
+  @ApiNotFoundResponse({
+    type: ErrorResponse,
+    description: '`TWEET_NOT_FOUND`',
+  })
+  @ApiBadRequestResponse({
+    type: ErrorResponse,
+    description: '`INVALID_CURSOR`: el cursor no es válido',
+  })
+  replies(
+    @CurrentUser() user: AuthUser,
+    @Param('id', tweetIdPipe) id: string,
+    @Query() query: PageQueryDto,
+  ): Promise<TweetPageResponse> {
+    return this.threads.replies(user.id, id, query.cursor);
   }
 
   @Post()

@@ -109,6 +109,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tweets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Un post con su conversación hacia arriba
+         * @description El post y los posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos).
+         */
+        get: operations["TweetsController_thread"];
+        put?: never;
+        post?: never;
+        /** Borrar un tweet propio */
+        delete: operations["TweetsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tweets/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Respuestas directas de un post
+         * @description De la más vieja a la más nueva, paginadas por cursor `(createdAt, id)`.
+         */
+        get: operations["TweetsController_replies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tweets": {
         parameters: {
             query?: never;
@@ -124,23 +165,6 @@ export interface paths {
          */
         post: operations["TweetsController_create"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tweets/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Borrar un tweet propio */
-        delete: operations["TweetsController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -527,23 +551,6 @@ export interface components {
         TrendingResponse: {
             items: components["schemas"]["TrendingTweetResponse"][];
         };
-        CreateTweetForm: {
-            /**
-             * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.
-             * @example Shipping the timeline today.
-             */
-            content?: string;
-            /**
-             * Format: uuid
-             * @description Post al que responde. La respuesta no aparece en los feeds: se lee en su conversación.
-             */
-            replyToId?: string;
-            /**
-             * Format: binary
-             * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
-             */
-            image?: string;
-        };
         TweetResponse: {
             /** Format: uuid */
             id: string;
@@ -567,10 +574,32 @@ export interface components {
             /** @description Si quien pide es el autor (puede borrarlo) */
             isMine: boolean;
         };
+        TweetThreadResponse: {
+            tweet: components["schemas"]["TweetResponse"];
+            /** @description Posts a los que responde, del más lejano al más cercano (hasta los 20 más cercanos); vacío si es un post raíz */
+            ancestors: components["schemas"]["TweetResponse"][];
+        };
         TweetPageResponse: {
             items: components["schemas"]["TweetResponse"][];
             /** @description Cursor opaco para la página siguiente; `null` si no hay más */
             nextCursor: string | null;
+        };
+        CreateTweetForm: {
+            /**
+             * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.
+             * @example Shipping the timeline today.
+             */
+            content?: string;
+            /**
+             * Format: uuid
+             * @description Post al que responde. La respuesta no aparece en los feeds: se lee en su conversación.
+             */
+            replyToId?: string;
+            /**
+             * Format: binary
+             * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
+             */
+            image?: string;
         };
         FollowStateResponse: {
             /** @description Si quien pide sigue ahora a la cuenta */
@@ -884,35 +913,23 @@ export interface operations {
             };
         };
     };
-    TweetsController_create: {
+    TweetsController_thread: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTweetForm"];
-                "multipart/form-data": components["schemas"]["CreateTweetForm"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TweetResponse"];
-                };
-            };
-            /** @description `VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["TweetThreadResponse"];
                 };
             };
             /** @description Sin sesión */
@@ -924,7 +941,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `TWEET_NOT_FOUND`: el post de `replyToId` no existe */
+            /** @description `TWEET_NOT_FOUND` */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -972,6 +989,108 @@ export interface operations {
                 };
             };
             /** @description `TWEET_NOT_FOUND` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    TweetsController_replies: {
+        parameters: {
+            query?: {
+                /** @description El `nextCursor` de la página anterior */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TweetPageResponse"];
+                };
+            };
+            /** @description `INVALID_CURSOR`: el cursor no es válido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `TWEET_NOT_FOUND` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    TweetsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTweetForm"];
+                "multipart/form-data": components["schemas"]["CreateTweetForm"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TweetResponse"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `TWEET_NOT_FOUND`: el post de `replyToId` no existe */
             404: {
                 headers: {
                     [name: string]: unknown;

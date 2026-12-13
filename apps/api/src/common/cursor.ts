@@ -49,3 +49,13 @@ export function keysetBefore({ createdAt, id }: CursorPosition) {
     OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
   };
 }
+
+/**
+ * La condición inversa, para listas en orden `createdAt ASC, id ASC` (las respuestas de un post):
+ * los elementos estrictamente posteriores al cursor, con el mismo desempate por `id`.
+ */
+export function keysetAfter({ createdAt, id }: CursorPosition) {
+  return {
+    OR: [{ createdAt: { gt: createdAt } }, { createdAt, id: { gt: id } }],
+  };
+}
