@@ -22,7 +22,7 @@ Rama `spec/09-para-vos-y-virales`, un commit por tarea (código + tests + esta l
   - `TrendingPosts` en la columna derecha (desktop) y en `/search` vacío; link al perfil. Tests de integración; E2E en desktop y mobile.
   - _Requisitos: 4.1–4.5_
 
-- [ ] 6. Coherencia entre pestañas y recuadro
+- [x] 6. Coherencia entre pestañas y recuadro
   - Like, borrado y follow aplicados a `TIMELINE_KEY`, `FOR_YOU_KEY` y `TRENDING_KEY` (con `recentLikes`), con rollback. Tests de integración.
   - _Requisitos: 5.1_
 

@@ -16,23 +16,48 @@ function isTweet(value: unknown): value is Tweet {
   );
 }
 
-function withPatch(value: unknown, id: string, patch: TweetPatch): Tweet | undefined {
-  return isTweet(value) && value.id === id ? { ...value, ...patch } : undefined;
+export interface PatchOptions {
+  /** Suma a `recentLikes` (posts del recuadro "Trending on Pulse"): +1 al dar like, -1 al quitarlo. */
+  recentLikesDelta?: number;
+}
+
+function withPatch(
+  value: unknown,
+  id: string,
+  patch: TweetPatch,
+  { recentLikesDelta = 0 }: PatchOptions = {},
+): Tweet | undefined {
+  if (!isTweet(value) || value.id !== id) return undefined;
+  const next: Tweet & { recentLikes?: number } = { ...value, ...patch };
+  const recentLikes = asRecord(value)?.recentLikes;
+  if (typeof recentLikes === 'number') {
+    next.recentLikes = Math.max(0, recentLikes + recentLikesDelta);
+  }
+  return next;
+}
+
+/** Lista plana de posts (p. ej. el recuadro de virales) con el post `id` actualizado. */
+function patchList(list: unknown[], id: string, patch: TweetPatch, options: PatchOptions) {
+  if (!list.some((item) => isTweet(item) && item.id === id)) return undefined;
+  return list.map((item) => withPatch(item, id, patch, options) ?? item);
 }
 
 /**
- * Actualiza el post `id` en todas las cachés que lo contengan: el timeline y cualquier otra
- * lista de posts (p. ej. los tweets del perfil) guardada como páginas infinitas de TanStack Query.
+ * Actualiza el post `id` en todas las cachés que lo contengan: un post suelto, listas planas (el
+ * recuadro de virales) y páginas infinitas de TanStack Query ("Following", "For you", los posts del
+ * perfil).
  * Devuelve el estado previo para el rollback.
  */
 export function patchTweetInCaches(
   queryClient: QueryClient,
   id: string,
   patch: TweetPatch,
+  options: PatchOptions = {},
 ): CacheSnapshot {
   return mapQueryData(queryClient, (data) => {
-    const single = withPatch(data, id, patch);
+    const single = withPatch(data, id, patch, options);
     if (single) return single;
+    if (Array.isArray(data)) return patchList(data, id, patch, options);
 
     const record = asRecord(data);
     const pages = record?.pages;
@@ -46,7 +71,7 @@ export function patchTweetInCaches(
       changed = true;
       return {
         ...asRecord(page),
-        items: items.map((item) => withPatch(item, id, patch) ?? item),
+        items: items.map((item) => withPatch(item, id, patch, options) ?? item),
       };
     });
     return changed ? { ...record, pages: nextPages } : undefined;

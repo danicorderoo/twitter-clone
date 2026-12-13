@@ -13,12 +13,14 @@ import {
   HOME_FEED_KEYS,
   TIMELINE_KEY,
   FOR_YOU_KEY,
+  TRENDING_KEY,
   type TimelineData,
   type Tweet,
 } from './timeline-cache';
 import { cancelPatchableQueries } from '@/lib/query-cache';
 
 type CurrentUser = components['schemas']['CurrentUserResponse'];
+type TrendingTweet = components['schemas']['TrendingTweetResponse'];
 
 /** Estado de los dos feeds de /home, para volver atrás si la API falla. */
 function snapshot(queryClient: QueryClient) {
@@ -144,17 +146,28 @@ export function useDeleteTweet(id: string) {
       if (error) throw error;
     },
     onMutate: async () => {
-      await cancelPatchableQueries(queryClient, [...HOME_FEED_KEYS]);
+      await cancelPatchableQueries(queryClient, [...HOME_FEED_KEYS, TRENDING_KEY]);
       const previous = snapshot(queryClient);
+      const trending = queryClient.getQueryData<TrendingTweet[]>(TRENDING_KEY);
       updateHomeFeeds(queryClient, (data) => removeTweet(data, id));
-      return { previous };
+      queryClient.setQueryData<TrendingTweet[]>(TRENDING_KEY, (list) =>
+        list?.filter((item) => item.id !== id),
+      );
+      return { previous, trending };
     },
     // En las opciones de la mutación (no en `mutate`): corre aunque la tarjeta ya se haya
     // desmontado por el borrado optimista.
     onSuccess: () => announce('Post deleted.'),
     onError: (_error, _vars, context) => {
-      if (context) restore(queryClient, context.previous);
+      if (!context) return;
+      restore(queryClient, context.previous);
+      queryClient.setQueryData(TRENDING_KEY, context.trending);
     },
-    onSettled: () => refetchHomeFeeds(queryClient, (data) => !hasTweet(data, id)),
+    onSettled: () =>
+      Promise.all([
+        refetchHomeFeeds(queryClient, (data) => !hasTweet(data, id)),
+        // El recuadro se completa con el siguiente post viral.
+        queryClient.invalidateQueries({ queryKey: TRENDING_KEY }),
+      ]),
   });
 }

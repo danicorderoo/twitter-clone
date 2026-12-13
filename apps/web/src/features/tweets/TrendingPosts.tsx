@@ -10,9 +10,9 @@ import { InlineAlert } from '@/components/atoms/InlineAlert';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
+import { TRENDING_KEY } from './timeline-cache';
 
 export type TrendingTweet = components['schemas']['TrendingTweetResponse'];
-export const TRENDING_KEY = ['tweets', 'trending'] as const;
 const LIMIT = 3;
 
 async function getTrending(): Promise<TrendingTweet[]> {

@@ -56,9 +56,9 @@ Depende de la spec 07 (PR #16): columna derecha con `WhoToFollow`, `useMediaQuer
 
 ## 5. Coherencia de cachés (req. 5.1)
 
-- Like: los helpers que hoy actualizan `likedByMe`/`likeCount` en las páginas del timeline también recorren `FOR_YOU_KEY` y la lista de `TRENDING_KEY` (un array, no páginas); en el recuadro, el like también suma o resta 1 a `recentLikes`. El rollback restaura las tres.
-- Borrado: `removeTweet` se aplica a las tres cachés.
-- Follow: `useFollow` ya invalida `TIMELINE_KEY`; además invalida `FOR_YOU_KEY` (cambia `author.followedByMe` si se muestra) sin refetch de la pestaña oculta hasta que se vuelva a ver.
+- Like: `patchTweetInCaches` ya recorría todas las páginas en caché ("Following", "For you", perfil); ahora también listas planas como `TRENDING_KEY`, donde el like suma o resta 1 a `recentLikes`. Se cancelan los fetch de las cuatro antes de parchear y el rollback restaura todas. Al terminar se recargan el timeline, el perfil y el recuadro (corrige `recentLikes` si se quitó un like de hace más de 24 horas); "For you" no, para no reordenarla bajo el cursor.
+- Borrado: se quita de las dos pestañas y del recuadro, con rollback de las tres; al terminar el recuadro se recarga y se completa con el siguiente post viral.
+- Follow: `useFollow` ya invalida `TIMELINE_KEY` (la pestaña oculta se recarga al volver a verla). "For you" y el recuadro no dependen de a quién se sigue (incluyen a toda Pulse y los posts no traen `followedByMe`), así que no cambian.
 
 ## 6. Seed (req. 6)
 

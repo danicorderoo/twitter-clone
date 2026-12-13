@@ -9,6 +9,8 @@ export type TimelineData = InfiniteData<TweetPage, string | null>;
 export const TIMELINE_KEY = ['timeline'] as const;
 /** Feed "For you" (`GET /api/feed/for-you`): mismas páginas que el timeline. */
 export const FOR_YOU_KEY = ['feed', 'for-you'] as const;
+/** Recuadro "Trending on Pulse": una lista corta (`TrendingTweet[]`), no páginas. */
+export const TRENDING_KEY = ['tweets', 'trending'] as const;
 /** Los dos feeds de `/home`: lo que se publica o se borra ahí se refleja en ambos. */
 export const HOME_FEED_KEYS = [TIMELINE_KEY, FOR_YOU_KEY] as const;
 
