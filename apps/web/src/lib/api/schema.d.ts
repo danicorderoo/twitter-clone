@@ -177,6 +177,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/feed/for-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * "For you": posts de los últimos 7 días de cualquier cuenta, por interés, de a 20
+         * @description Puntaje (likes + 1) / (horas + 2)^1.5, descendente, y luego id. El cursor fija el instante de la primera página: el orden no cambia entre páginas y lo publicado después no entra en esa recorrida.
+         */
+        get: operations["FeedController_forYou"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{username}/follow": {
         parameters: {
             query?: never;
@@ -943,6 +963,46 @@ export interface operations {
             };
             /** @description `MEDIA_NOT_FOUND` */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    FeedController_forYou: {
+        parameters: {
+            query?: {
+                /** @description El `nextCursor` de la página anterior */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TweetPageResponse"];
+                };
+            };
+            /** @description `INVALID_CURSOR` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

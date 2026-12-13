@@ -24,7 +24,7 @@ Depende de la spec 07 (PR #16): columna derecha con `WhoToFollow`, `useMediaQuer
      ```
 
   2. `prisma.tweet.findMany({ where: { id: { in: ids } }, include: tweetInclude(viewerId) })`, reordenado según el paso 1 y mapeado con `toTweetResponse`.
-- Cursor propio, base64url de `{ asOf, score, id }`, validado al decodificar (fecha válida, número finito, uuid); inválido → 400 `VALIDATION_ERROR`. La primera página fija `asOf = now()`.
+- Cursor propio, base64url de `{ asOf, score, id }`, validado al decodificar (fecha válida, número finito no negativo, uuid); inválido → 400 `INVALID_CURSOR`, como el cursor del timeline. La primera página fija `asOf = now()`.
 - La ventana de 7 días usa el índice `tweets(created_at DESC, id)` que ya existe. El puntaje se calcula por request sobre esa ventana: alcanza para el volumen del challenge; a escala se materializaría (columna o tabla recalculada cada pocos minutos). Va como trade-off al README.
 - Como `like_count` puede cambiar entre páginas, un post puede subir o bajar de página. El cliente descarta los ids repetidos al aplanar las páginas (req. 5.2); que alguno se saltee es el costo aceptado, documentado.
 

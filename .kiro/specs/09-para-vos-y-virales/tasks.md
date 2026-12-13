@@ -6,7 +6,7 @@ Rama `spec/09-para-vos-y-virales`, un commit por tarea (código + tests + esta l
   - Fechas de los likes entre la publicación y el seed; `seed.e2e-spec.ts` al día.
   - _Requisitos: 6.1_
 
-- [ ] 2. Feed "For you": API
+- [x] 2. Feed "For you": API
   - Módulo `feed`, `GET /api/feed/for-you`, puntaje en SQL, cursor `{ asOf, score, id }` con su codec, Swagger y contrato regenerado. Tests de integración y unitario del cursor.
   - _Requisitos: 1.1–1.4_
 

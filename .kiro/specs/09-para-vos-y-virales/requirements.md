@@ -24,7 +24,7 @@ El texto visible va en inglés (Pulse es un producto anglo parlante); esta docum
 1. WHEN un usuario autenticado pide `GET /api/feed/for-you` THE SYSTEM SHALL responder los posts de los últimos 7 días de cualquier cuenta (incluidas la propia y las seguidas), ordenados por puntaje "For you" descendente y luego por `id`, en páginas del tamaño estándar.
 2. THE SYSTEM SHALL paginar por cursor con el puntaje calculado contra el instante de referencia de la primera página; los posts publicados después de ese instante no aparecen en esa recorrida.
 3. THE SYSTEM SHALL responder cada post con el mismo formato del timeline (`likedByMe`, `isMine`, autor con `avatarUrl`).
-4. IF el cursor no es válido THEN THE SYSTEM SHALL responder 400 con código `VALIDATION_ERROR`.
+4. IF el cursor no es válido THEN THE SYSTEM SHALL responder 400 con código `INVALID_CURSOR`, como el resto de los listados paginados.
 
 ### 2. Posts virales (API)
 

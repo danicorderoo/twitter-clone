@@ -528,6 +528,64 @@
         ]
       }
     },
+    "/api/feed/for-you": {
+      "get": {
+        "description": "Puntaje (likes + 1) / (horas + 2)^1.5, descendente, y luego id. El cursor fija el instante de la primera página: el orden no cambia entre páginas y lo publicado después no entra en esa recorrida.",
+        "operationId": "FeedController_forYou",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "El `nextCursor` de la página anterior",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TweetPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_CURSOR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "\"For you\": posts de los últimos 7 días de cualquier cuenta, por interés, de a 20",
+        "tags": [
+          "feed"
+        ]
+      }
+    },
     "/api/users/{username}/follow": {
       "put": {
         "operationId": "FollowsController_follow",
