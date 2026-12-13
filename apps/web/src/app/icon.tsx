@@ -4,8 +4,8 @@ export const size = { width: 32, height: 32 };
 export const contentType = 'image/png';
 
 /**
- * Favicon estático: pixel gris grafito. FaviconPulse.tsx lo anima en el cliente
- * una vez que JS carga; este PNG es el fallback de primer paint.
+ * Favicon estático: pixel azul ultramar. FaviconPulse.tsx lo anima en el cliente
+ * (gris en reposo → azul en el pico); este PNG azul es el fallback de primer paint.
  */
 export default function Icon() {
   return new ImageResponse(
@@ -13,7 +13,7 @@ export default function Icon() {
       style={{
         width: '100%',
         height: '100%',
-        background: '#595c63',
+        background: '#0047ff',
         display: 'flex',
       }}
     />,

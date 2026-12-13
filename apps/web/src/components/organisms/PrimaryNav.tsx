@@ -23,7 +23,7 @@ export function PrimaryNav({ items, action, footer }: PrimaryNavProps) {
         data-testid="nav-logo"
         className="hidden sm:flex sm:justify-center lg:justify-start sm:items-center hover:bg-hover lg:px-4 focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:-outline-offset-2 sm:size-14 text-foreground"
       >
-        <PulsePixel size={12} />
+        <PulsePixel size={20} />
       </Link>
       <ul className="flex sm:flex-col flex-1 sm:flex-none sm:items-center lg:items-stretch sm:gap-1">
         {items.map((item) => (
