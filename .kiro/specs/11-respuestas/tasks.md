@@ -22,6 +22,6 @@ Rama `spec/11-respuestas`, un commit por tarea (código + tests + esta lista mar
   - `ReplyButton`, modal en modo respuesta, compositor de la página, contadores coherentes en todas las cachés al responder y al borrar, atajo `r` (y en la ayuda). Tests de integración; E2E de responder y borrar en mobile y desktop.
   - _Requisitos: 6.1–6.5_
 
-- [ ] 6. Documentación
+- [x] 6. Documentación
   - README: decisión (respuestas como posts, cascada, feeds sin respuestas, tope de 20 ancestros), trade-offs, conteos de tests y del seed. Catálogo de componentes. Escenarios Gherkin `@11-*`.
   - _Requisitos: todos_

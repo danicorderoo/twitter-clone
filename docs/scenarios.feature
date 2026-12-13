@@ -427,3 +427,93 @@ Característica: For you, Following y posts virales (09)
     Dado que corrí "pnpm db:setup"
     Cuando inicio sesión como "demo"
     Entonces "Trending on Pulse" tiene posts
+
+Característica: Respuestas en hilo (11)
+
+  @11-1.1 @11-1.2 @11-6.1 @11-6.2 @11-6.3
+  Escenario: Responder desde una tarjeta
+    Dado que inicié sesión y veo el post de "ana" en su perfil con 0 respuestas
+    Cuando toco el botón de respuesta del post
+    Entonces se abre el modal con el post de "ana" y "Replying to @ana"
+    Cuando escribo "Agreed!" y toco "Reply"
+    Entonces el modal se cierra y el botón dice "Reply, 1 reply"
+    Y la respuesta no aparece en el perfil ni en mis feeds
+
+  @11-1.3 @11-1.4
+  Escenario: Responder a un post que ya no existe
+    Dado que inicié sesión
+    Cuando creo un post con un replyToId que no existe
+    Entonces la API responde 404 "TWEET_NOT_FOUND" y no se crea nada
+    Cuando el replyToId no es un uuid
+    Entonces la API responde 400 "VALIDATION_ERROR"
+
+  @11-3.1 @11-5.1 @11-6.3
+  Escenario: Responder desde la página del post
+    Dado que abro "/ana/status/<id>" de un post que ya tiene una respuesta
+    Entonces veo el post destacado con fecha y hora completas, el compositor "Post your reply" y la respuesta
+    Cuando escribo "Me too" en el compositor de la página y toco "Reply"
+    Entonces "Me too" aparece al final de las respuestas y el contador dice "Reply, 2 replies"
+
+  @11-2.1 @11-6.4
+  Escenario: Borrar una respuesta propia
+    Dado que respondí al post de "ana" y estoy en su página
+    Cuando borro mi respuesta y confirmo
+    Entonces sale de la lista y el contador del post baja 1, también al recargar
+
+  @11-2.2 @11-4.3
+  Escenario: Borrar un post borra su conversación
+    Dado que publiqué un post y "beto" le respondió, y "ana" respondió a "beto"
+    Cuando borro mi post
+    Entonces las dos respuestas también se borran y el contador de posts de "beto" y de "ana" baja 1
+
+  @11-3.1 @11-5.4
+  Escenario: La página muestra los ancestros unidos por una línea
+    Dado que "beto" respondió al post de "ana" y yo respondí a "beto"
+    Cuando abro la página de mi respuesta
+    Entonces veo arriba el post de "ana" y el de "beto", unidos por una línea, y debajo mi respuesta destacada
+
+  @11-5.2
+  Escenario: Un post que no existe y una URL con otro username
+    Cuando abro la página de un post que no existe
+    Entonces veo "This post doesn't exist" y un link a la home
+    Cuando abro "/otro/status/<id>" de un post de "ana"
+    Entonces la URL se corrige a "/ana/status/<id>" sin recargar
+
+  @11-3.2 @11-3.3
+  Escenario: Las respuestas se leen de la más vieja a la más nueva
+    Dado que un post tiene 25 respuestas
+    Cuando abro su página y bajo hasta el final
+    Entonces veo las 25 en orden de llegada, en dos páginas
+    Y un cursor inválido en "/api/tweets/<id>/replies" responde 400 "INVALID_CURSOR"
+
+  @11-5.6
+  Escenario: Borrar el post destacado vuelve atrás
+    Dado que abrí la página de mi post desde mi perfil
+    Cuando lo borro y confirmo
+    Entonces vuelvo a mi perfil y el post ya no está
+
+  @11-5.3 @11-5.5
+  Escenario: Abrir un post desde su tarjeta o desde "Trending on Pulse"
+    Dado que inicié sesión en una pantalla de 1280 px de ancho
+    Cuando toco un post de "Trending on Pulse"
+    Entonces estoy en la página de ese post
+    Cuando vuelvo y toco el texto de una tarjeta del timeline
+    Entonces estoy en la página de ese post
+
+  @11-6.5
+  Escenario: Responder con el teclado
+    Dado que inicié sesión y enfoqué un post con "j"
+    Cuando presiono "r"
+    Entonces se abre el modal en modo respuesta para ese post
+    Y "?" lista "Reply to the focused post"
+
+  @11-4.1 @11-4.2
+  Escenario: Las respuestas no entran a los feeds ni al aviso en vivo
+    Dado que sigo a "ana" y tengo abierta la pestaña "Following"
+    Cuando "ana" responde a un post
+    Entonces no aparece el botón "Show 1 post" y la respuesta no está en "Following", "For you" ni en su perfil
+
+  @11-7.1
+  Escenario: Hay conversaciones apenas se corre el seed
+    Dado que corrí "pnpm db:setup"
+    Entonces hay 60 respuestas y algunas conversaciones tienen más de un nivel
