@@ -33,7 +33,7 @@ Implementación de la vista de perfil, la edición del perfil propio, el avatar 
     - Vitest + Testing Library + MSW: edición de perfil actualiza la cabecera sin recargar; error 400 mantiene el diálogo abierto con mensaje propio en inglés.
     - _Requisitos: 5.2_
 
-- [ ] 5. Página de búsqueda
+- [x] 5. Página de búsqueda
   - `/search` con debounce y estados; test de integración del front con MSW.
   - _Requisitos: 5.3_
 
