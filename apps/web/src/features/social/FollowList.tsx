@@ -11,6 +11,9 @@ import { FOLLOW_LIST_COPY, type FollowListKind } from './follow-list';
 import { getFollowersPage, getFollowingPage } from './social-api';
 import { followListKey, type FollowListData, type UserPage } from './social-cache';
 
+/** Alto de ventana supuesto antes de poder medirla (SSR e hidratación). */
+const INITIAL_RECT = { width: 0, height: 900 };
+
 /** Cuántas filas antes del final se pide la página siguiente. */
 const PREFETCH_AHEAD = 5;
 
@@ -82,6 +85,9 @@ export function FollowList({ username, kind, initialPage }: FollowListProps) {
     count: users.length,
     estimateSize: () => 72,
     overscan: 6,
+    // En el servidor no hay ventana que medir: sin un alto inicial el HTML llega sin filas y solo
+    // con "That's everyone." hasta hidratar. Con este alto ya trae las primeras.
+    initialRect: INITIAL_RECT,
     scrollMargin,
     getItemKey: (index) => users[index]?.id ?? index,
   });
