@@ -1,4 +1,5 @@
 import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { EventsService } from '../events/events.service.js';
 import { invalidImage } from '../media/image-upload.interceptor.js';
 import { detectImageType } from '../media/image-type.js';
 import { StorageService } from '../media/storage.service.js';
@@ -17,11 +18,14 @@ export class TweetsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly events: EventsService,
   ) {}
 
   /**
    * Crea el tweet y suma el `tweetCount` del autor en la misma transacción. Si trae imagen, se
-   * valida su tipo real y se guarda antes; si la transacción falla, el archivo se borra.
+   * valida su tipo real y se guarda antes; si la transacción falla, el archivo se borra. Ya
+   * confirmado, avisa en vivo a los seguidores conectados (sin esperar: un error al avisar no
+   * cambia la respuesta).
    */
   async create(
     authorId: string,
@@ -46,6 +50,9 @@ export class TweetsService {
           data: { tweetCount: { increment: 1 } },
         });
         return created;
+      });
+      this.events.postCreated(authorId, tweet.id).catch((error: unknown) => {
+        this.logger.error('No se pudo avisar el post nuevo en vivo', error);
       });
       return toTweetResponse(tweet, authorId);
     } catch (error) {
