@@ -14,7 +14,7 @@ Implementación de la vista de perfil, la edición del perfil propio, el avatar 
   - `PATCH /api/users/me`; tests de integración (válido, inválido, propiedades prohibidas).
   - _Requisitos: 2.1–2.3_
 
-- [ ] 3. Búsqueda
+- [x] 3. Búsqueda
   - Migración `search_trigram`; `GET /api/users/search`; tests de orden, acentos, validación y `followedByMe`.
   - _Requisitos: 4.1–4.4_
 

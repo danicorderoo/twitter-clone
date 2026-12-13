@@ -852,6 +852,72 @@
         ]
       }
     },
+    "/api/users/search": {
+      "get": {
+        "operationId": "UsersController_searchUsers",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Texto de búsqueda (mínimo 1 carácter no espacio)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor de paginación opaco",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR: q vacío o solo espacios; INVALID_CURSOR: cursor inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Buscar usuarios por username o displayName (parcial, sin acentos ni mayúsculas)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/users/{username}": {
       "get": {
         "operationId": "UsersController_getProfile",
@@ -1334,6 +1400,24 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "UserSearchResponse": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSummaryResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Cursor opaco para la siguiente página; ausente si no hay más resultados"
+          }
+        },
+        "required": [
+          "users"
         ]
       },
       "UserProfileResponse": {

@@ -227,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buscar usuarios por username o displayName (parcial, sin acentos ni mayúsculas) */
+        get: operations["UsersController_searchUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{username}": {
         parameters: {
             query?: never;
@@ -396,6 +413,11 @@ export interface components {
             items: components["schemas"]["UserSummaryResponse"][];
             /** @description Cursor opaco para la página siguiente; `null` si no hay más */
             nextCursor: string | null;
+        };
+        UserSearchResponse: {
+            users: components["schemas"]["UserSummaryResponse"][];
+            /** @description Cursor opaco para la siguiente página; ausente si no hay más resultados */
+            nextCursor?: string;
         };
         UserProfileResponse: {
             /** Format: uuid */
@@ -1059,6 +1081,48 @@ export interface operations {
             };
             /** @description `USER_NOT_FOUND` */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    UsersController_searchUsers: {
+        parameters: {
+            query: {
+                /** @description Texto de búsqueda (mínimo 1 carácter no espacio) */
+                q: string;
+                /** @description Cursor de paginación opaco */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSearchResponse"];
+                };
+            };
+            /** @description VALIDATION_ERROR: q vacío o solo espacios; INVALID_CURSOR: cursor inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
