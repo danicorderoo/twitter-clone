@@ -74,8 +74,10 @@ test('buscar → seguir → su post aparece en el timeline → like → persiste
   await expect(page.getByTestId('followers-link')).toContainText('1');
   await page.getByTestId('followers-link').click();
   await expect(page).toHaveURL(new RegExp(`/${author}/followers$`));
-  await expect(page.getByTestId('user-row')).toHaveCount(1);
-  await expect(page.getByTestId('user-row')).toContainText(`@${reader}`);
+  // En desktop la columna derecha ("Who to follow") también tiene filas: se mira la lista.
+  const main = page.getByTestId('app-shell-main');
+  await expect(main.getByTestId('user-row')).toHaveCount(1);
+  await expect(main.getByTestId('user-row')).toContainText(`@${reader}`);
 
   // Dejar de seguir desde el perfil: su post sale del timeline.
   await page.goto(`/${author}`);
@@ -83,8 +85,9 @@ test('buscar → seguir → su post aparece en el timeline → like → persiste
     (res) =>
       res.request().method() === 'DELETE' && res.url().endsWith(`/api/users/${author}/follow`),
   );
-  await page.getByTestId('follow-button').click();
-  await expect(page.getByTestId('follow-button')).toHaveAttribute('aria-pressed', 'false');
+  const profileFollow = main.getByTestId('follow-button');
+  await profileFollow.click();
+  await expect(profileFollow).toHaveAttribute('aria-pressed', 'false');
   expect((await unfollowed).ok()).toBe(true);
   await page.goto('/home');
   await expect(page.getByTestId('timeline-empty')).toBeVisible();

@@ -22,7 +22,7 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - `GET /api/users/suggestions?limit=` antes de `:username`, `SuggestionsQueryDto`, `UsersService.suggestions`; Swagger y contrato regenerado (`contrato-api`). Tests de integración (exclusiones, orden, límites, 400, 401). Cobertura ≥ 85 %.
   - _Requisitos: 5.1–5.3_
 
-- [ ] 6. Sugerencias: módulo "Who to follow"
+- [x] 6. Sugerencias: módulo "Who to follow"
   - `WhoToFollow` en la columna derecha con query propia, esqueleto, error con Retry, oculto si está vacío y follow optimista. Tests con MSW; registrar en el catálogo y `check:ui`.
   - _Requisitos: 5.4–5.6_
 

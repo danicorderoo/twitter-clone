@@ -45,3 +45,14 @@ export async function getFollowingPage(
   if (error) throw error;
   return data;
 }
+
+export type UserSummary = components['schemas']['UserSummaryResponse'];
+
+/** Cuentas sugeridas para seguir (`GET /api/users/suggestions`): un top N corto, sin cursor. */
+export async function getSuggestions(limit: number): Promise<UserSummary[]> {
+  const { data, error } = await api.GET('/api/users/suggestions', {
+    params: { query: { limit } },
+  });
+  if (error) throw error;
+  return data.users;
+}
