@@ -39,6 +39,8 @@ jobs:
       - run: pnpm --filter api exec prisma generate
       - run: pnpm typecheck
       - run: pnpm lint
+      # Arranque del contenedor de Render (docker/render-start.mjs)
+      - run: pnpm test:docker
       # Unitarios + integración en una sola corrida, con el umbral de cobertura
       - run: pnpm --filter api test:cov
       - run: pnpm --filter web test

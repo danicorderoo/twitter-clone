@@ -14,7 +14,7 @@ Rama `spec/10-despliegue-render`, un commit por tarea (código + tests + esta li
   - `seed-if-empty.ts` reutilizando la función del seed; tests con base vacía y con usuarios.
   - _Requisitos: 2.2_
 
-- [ ] 4. Contenedor único
+- [x] 4. Contenedor único
   - `docker/render.Dockerfile` y `docker/render-start.mjs` (migraciones, seed inicial, dos procesos, señales). Tests del launcher; build y run local; suite E2E contra el contenedor; medir memoria.
   - _Requisitos: 1.1–1.4, 2.1, 2.3, 5.1_
 
