@@ -1,10 +1,18 @@
 import { NotFoundException } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
+import type { EventsService } from '../events/events.service.js';
 import type { StorageService } from '../media/storage.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { TweetsService } from './tweets.service.js';
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
 const IMAGE = '0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png';
+
+function fakeEvents(postCreated = vi.fn().mockResolvedValue(undefined)) {
+  return { postCreated } as unknown as EventsService & {
+    postCreated: typeof postCreated;
+  };
+}
 
 function fakeStorage() {
   return {
@@ -31,10 +39,11 @@ describe('TweetsService.remove', () => {
     const storage = fakeStorage();
 
     await expect(
-      new TweetsService(prisma, storage as unknown as StorageService).remove(
-        'ana',
-        'tweet-1',
-      ),
+      new TweetsService(
+        prisma,
+        storage as unknown as StorageService,
+        fakeEvents(),
+      ).remove('ana', 'tweet-1'),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(deleteMany).toHaveBeenCalledWith({
       where: { id: 'tweet-1', authorId: 'ana' },
@@ -62,10 +71,11 @@ describe('TweetsService.remove', () => {
     storage.remove.mockRejectedValue(new Error('EBUSY'));
 
     await expect(
-      new TweetsService(prisma, storage as unknown as StorageService).remove(
-        'ana',
-        'tweet-1',
-      ),
+      new TweetsService(
+        prisma,
+        storage as unknown as StorageService,
+        fakeEvents(),
+      ).remove('ana', 'tweet-1'),
     ).resolves.toBeUndefined();
     expect(storage.remove).toHaveBeenCalledWith(IMAGE);
   });
@@ -80,13 +90,92 @@ describe('TweetsService.create', () => {
     const storage = fakeStorage();
 
     await expect(
-      new TweetsService(prisma, storage as unknown as StorageService).create(
-        'ana',
-        '',
-        PNG,
-      ),
+      new TweetsService(
+        prisma,
+        storage as unknown as StorageService,
+        fakeEvents(),
+      ).create('ana', '', PNG),
     ).rejects.toBe(failure);
     expect(storage.save).toHaveBeenCalledWith(PNG, 'png');
     expect(storage.remove).toHaveBeenCalledWith(IMAGE);
+  });
+
+  /** Transacción que crea el tweet `p1` de `ana` (el include no importa en este test). */
+  function okPrisma() {
+    const created = {
+      id: 'p1',
+      authorId: 'ana',
+      content: 'hi',
+      imagePath: null,
+      createdAt: new Date(),
+      likeCount: 0,
+      author: {
+        id: 'ana',
+        username: 'ana',
+        displayName: 'Ana',
+        avatarPath: null,
+      },
+      likes: [],
+    };
+    const tx = {
+      tweet: { create: vi.fn().mockResolvedValue(created) },
+      user: { update: vi.fn() },
+    };
+    return {
+      $transaction: vi.fn((work: (client: typeof tx) => Promise<unknown>) =>
+        work(tx),
+      ),
+    } as unknown as PrismaService;
+  }
+
+  it('después de confirmar, avisa en vivo del post nuevo', async () => {
+    const events = fakeEvents();
+
+    const tweet = await new TweetsService(
+      okPrisma(),
+      fakeStorage() as unknown as StorageService,
+      events,
+    ).create('ana', 'hi');
+
+    expect(tweet.id).toBe('p1');
+    expect(events.postCreated).toHaveBeenCalledWith('ana', 'p1');
+  });
+
+  it('si avisar en vivo falla, el post se crea igual y el error queda en el log', async () => {
+    const failure = new Error('stream down');
+    const events = fakeEvents(vi.fn().mockRejectedValue(failure));
+    const log = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
+
+    const tweet = await new TweetsService(
+      okPrisma(),
+      fakeStorage() as unknown as StorageService,
+      events,
+    ).create('ana', 'hi');
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(tweet.id).toBe('p1');
+    expect(log).toHaveBeenCalledWith(
+      'No se pudo avisar el post nuevo en vivo',
+      failure,
+    );
+    log.mockRestore();
+  });
+
+  it('si la transacción falla, no avisa nada', async () => {
+    const events = fakeEvents();
+    const prisma = {
+      $transaction: vi.fn().mockRejectedValue(new Error('db down')),
+    } as unknown as PrismaService;
+
+    await expect(
+      new TweetsService(
+        prisma,
+        fakeStorage() as unknown as StorageService,
+        events,
+      ).create('ana', 'hi'),
+    ).rejects.toThrow('db down');
+    expect(events.postCreated).not.toHaveBeenCalled();
   });
 });
