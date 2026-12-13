@@ -45,7 +45,7 @@ Depende de la spec 07 (PR #16): columna derecha con `WhoToFollow`, `useMediaQuer
   - Debajo: `ComposeTweet` y el `div role="tabpanel"` con el feed elegido. Solo se monta el feed elegido; el otro conserva su caché de TanStack Query, así volver es instantáneo.
   - Al cambiar, `window.scrollTo({ top: 0 })`.
 - Persistencia: `localStorage['pulse.homeFeed']` (`'for-you' | 'following'`) leído con `useSyncExternalStore` (servidor y primer render: `'for-you'`). Un valor desconocido vale `'for-you'`.
-- `useCreateTweet` agrega el post optimista arriba de las dos cachés (`TIMELINE_KEY` y `FOR_YOU_KEY`) y lo reemplaza o lo quita en las dos. En "For you" el post propio nuevo tiene puntaje alto (0 likes, 0 horas), así que al recargar queda arriba igual.
+- `useCreateTweet` agrega el post optimista arriba de las dos cachés (`TIMELINE_KEY` y `FOR_YOU_KEY`) y lo reemplaza o lo quita en las dos. Al terminar se vuelve a pedir solo el timeline: "For you" ya tiene el post confirmado y recargarla lo reordenaría (un post de minutos con un like le gana a uno de 0 likes), así que el recién publicado saltaría fuera de la vista. Si "For you" no quedó al día (se publicó mientras cargaba la primera página), se cancela esa carga y se pide de nuevo. Lo mismo al borrar.
 
 ## 4. Recuadro "Trending on Pulse" (req. 4)
 

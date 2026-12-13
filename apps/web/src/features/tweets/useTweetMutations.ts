@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAnnounce } from '@/components/atoms/LiveAnnouncer';
 import { CURRENT_USER_KEY } from '@/features/auth/useCurrentUser';
 import { api } from '@/lib/api/client';
@@ -10,13 +10,57 @@ import {
   prependTweet,
   removeTweet,
   replaceTweet,
+  HOME_FEED_KEYS,
   TIMELINE_KEY,
+  FOR_YOU_KEY,
   type TimelineData,
   type Tweet,
 } from './timeline-cache';
 import { cancelPatchableQueries } from '@/lib/query-cache';
 
 type CurrentUser = components['schemas']['CurrentUserResponse'];
+
+/** Estado de los dos feeds de /home, para volver atrás si la API falla. */
+function snapshot(queryClient: QueryClient) {
+  return HOME_FEED_KEYS.map((key) => [key, queryClient.getQueryData<TimelineData>(key)] as const);
+}
+
+function restore(queryClient: QueryClient, previous: ReturnType<typeof snapshot>) {
+  for (const [key, data] of previous) queryClient.setQueryData(key, data);
+}
+
+function updateHomeFeeds(
+  queryClient: QueryClient,
+  update: (data: TimelineData | undefined) => TimelineData | undefined,
+) {
+  for (const key of HOME_FEED_KEYS) queryClient.setQueryData<TimelineData>(key, update);
+}
+
+/**
+ * Después de publicar o borrar se vuelve a pedir el timeline (cronológico: el post queda donde se lo
+ * puso). "For you" solo si su caché no quedó al día (p. ej. se publicó mientras cargaba la primera
+ * página): si ya tiene el post confirmado, recargarla lo reordenaría por
+ * puntaje y el post recién publicado podría saltar fuera de la vista.
+ */
+function refetchHomeFeeds(queryClient: QueryClient, upToDate: (data: TimelineData) => boolean) {
+  const forYou = queryClient.getQueryData<TimelineData>(FOR_YOU_KEY);
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: TIMELINE_KEY }),
+    forYou && upToDate(forYou) ? undefined : refetchForYou(queryClient),
+  ]);
+}
+
+/**
+ * Sin datos todavía, `invalidateQueries` se sumaría a la primera carga en curso (salió antes de
+ * publicar y no trae el post): se la cancela y se pide de nuevo.
+ */
+async function refetchForYou(queryClient: QueryClient) {
+  await queryClient.cancelQueries({ queryKey: FOR_YOU_KEY });
+  return queryClient.invalidateQueries({ queryKey: FOR_YOU_KEY });
+}
+
+const hasTweet = (data: TimelineData, id: string) =>
+  data.pages.some((page) => page.items.some((item) => item.id === id));
 
 export interface NewPost {
   content: string;
@@ -51,8 +95,8 @@ export function useCreateTweet() {
       return data;
     },
     onMutate: async ({ content, previewUrl }) => {
-      await cancelPatchableQueries(queryClient, [TIMELINE_KEY]);
-      const previous = queryClient.getQueryData<TimelineData>(TIMELINE_KEY);
+      await cancelPatchableQueries(queryClient, [...HOME_FEED_KEYS]);
+      const previous = snapshot(queryClient);
       const me = queryClient.getQueryData<CurrentUser>(CURRENT_USER_KEY);
       const pendingId = `${PENDING_PREFIX}${crypto.randomUUID()}`;
       if (me) {
@@ -71,22 +115,22 @@ export function useCreateTweet() {
           likedByMe: false,
           isMine: true,
         };
-        queryClient.setQueryData<TimelineData>(TIMELINE_KEY, (data) =>
-          prependTweet(data, optimistic),
-        );
+        // Arriba de los dos feeds de /home: aparece en la pestaña que esté abierta.
+        updateHomeFeeds(queryClient, (data) => prependTweet(data, optimistic));
       }
       return { previous, pendingId, inserted: Boolean(me) };
     },
     onSuccess: (tweet, _post, context) => {
       announce('Your post was sent.');
-      queryClient.setQueryData<TimelineData>(TIMELINE_KEY, (data) =>
+      updateHomeFeeds(queryClient, (data) =>
         context.inserted ? replaceTweet(data, context.pendingId, tweet) : prependTweet(data, tweet),
       );
     },
     onError: (_error, _post, context) => {
-      if (context) queryClient.setQueryData(TIMELINE_KEY, context.previous);
+      if (context) restore(queryClient, context.previous);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: TIMELINE_KEY }),
+    onSettled: (tweet) =>
+      refetchHomeFeeds(queryClient, (data) => Boolean(tweet && hasTweet(data, tweet.id))),
   });
 }
 
@@ -100,17 +144,17 @@ export function useDeleteTweet(id: string) {
       if (error) throw error;
     },
     onMutate: async () => {
-      await cancelPatchableQueries(queryClient, [TIMELINE_KEY]);
-      const previous = queryClient.getQueryData<TimelineData>(TIMELINE_KEY);
-      queryClient.setQueryData<TimelineData>(TIMELINE_KEY, (data) => removeTweet(data, id));
+      await cancelPatchableQueries(queryClient, [...HOME_FEED_KEYS]);
+      const previous = snapshot(queryClient);
+      updateHomeFeeds(queryClient, (data) => removeTweet(data, id));
       return { previous };
     },
     // En las opciones de la mutación (no en `mutate`): corre aunque la tarjeta ya se haya
     // desmontado por el borrado optimista.
     onSuccess: () => announce('Post deleted.'),
     onError: (_error, _vars, context) => {
-      if (context) queryClient.setQueryData(TIMELINE_KEY, context.previous);
+      if (context) restore(queryClient, context.previous);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: TIMELINE_KEY }),
+    onSettled: () => refetchHomeFeeds(queryClient, (data) => !hasTweet(data, id)),
   });
 }

@@ -18,6 +18,8 @@ test('subir una foto de perfil → se ve en la cabecera sin recargar y en mis po
   await page.getByTestId('register-email').fill(`${id}@pulse.test`);
   await page.getByTestId('register-password').fill('correct-horse-42');
   await page.getByTestId('register-submit').click();
+  // "For you" abre por defecto: el timeline propio está en "Following".
+  await page.getByTestId('tab-following').click();
   await expect(page.getByTestId('timeline-empty')).toBeVisible();
 
   // Un post propio, para ver después la foto en la tarjeta.

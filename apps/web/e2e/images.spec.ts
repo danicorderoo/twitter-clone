@@ -20,6 +20,8 @@ test('adjuntar una imagen → vista previa → publicar → se ve en el timeline
   await expect(page).toHaveURL(/\/home$/);
   // La URL cambia antes de que termine el refresh del registro: se espera al timeline cargado
   // para no adjuntar mientras el compositor todavía puede re-montarse.
+  // "For you" abre por defecto: el timeline propio está en "Following".
+  await page.getByTestId('tab-following').click();
   await expect(page.getByTestId('timeline-empty')).toBeVisible();
 
   // Con imagen y sin texto, "Post" se habilita.

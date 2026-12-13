@@ -22,6 +22,8 @@ test.describe('Posts y timeline', () => {
     await page.getByTestId('register-submit').click();
     await expect(page).toHaveURL(/\/home$/);
 
+    // "For you" abre por defecto: el timeline propio está en "Following".
+    await page.getByTestId('tab-following').click();
     await expect(page.getByTestId('timeline-empty')).toBeVisible();
 
     const input = page.getByTestId('tweet-composer-input');

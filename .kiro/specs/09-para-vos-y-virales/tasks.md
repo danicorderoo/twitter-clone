@@ -14,7 +14,7 @@ Rama `spec/09-para-vos-y-virales`, un commit por tarea (código + tests + esta l
   - `GET /api/tweets/trending`, `TrendingQuery`, `recentLikes`, migración `likes_created_at_index`, Swagger y contrato. Tests de integración.
   - _Requisitos: 2.1–2.3_
 
-- [ ] 4. `TweetFeed` y pestañas en `/home`
+- [x] 4. `TweetFeed` y pestañas en `/home`
   - Generalizar `Timeline` en `TweetFeed`; `ForYouFeed`; `HomeTabs` con tablist, flechas, persistencia y scroll al principio; post nuevo en las dos cachés; ids repetidos descartados. Tests de integración; E2E de pestañas.
   - _Requisitos: 3.1–3.6, 5.2_
 
