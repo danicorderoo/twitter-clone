@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CURRENT_USER_KEY } from '@/features/auth/useCurrentUser';
-import { asRecord, mapQueryData, restoreCaches } from '@/lib/query-cache';
+import { asRecord, mapQueryData, restoreCaches, cancelPatchableQueries } from '@/lib/query-cache';
 import { profileKey, PROFILE_ROOT_KEY } from '@/features/social/social-cache';
 import { patchMe, type UpdateMeBody, type UserProfile } from './profiles-api';
 
@@ -38,8 +38,7 @@ export function useUpdateProfile(username: string) {
     mutationFn: patchMe,
     onMutate: async (body: UpdateMeBody) => {
       // Cancelar queries en vuelo para no pisar el optimista.
-      await queryClient.cancelQueries({ queryKey: profileKey(username) });
-      await queryClient.cancelQueries({ queryKey: CURRENT_USER_KEY });
+      await cancelPatchableQueries(queryClient, [profileKey(username), CURRENT_USER_KEY]);
 
       // Obtener displayName actual para el optimista (bio puede llegar como undefined).
       const current = queryClient.getQueryData<UserProfile>(profileKey(username));

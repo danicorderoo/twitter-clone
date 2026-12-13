@@ -13,6 +13,7 @@ import {
   type TimelineData,
   type Tweet,
 } from './timeline-cache';
+import { cancelPatchableQueries } from '@/lib/query-cache';
 
 type CurrentUser = components['schemas']['CurrentUserResponse'];
 
@@ -29,7 +30,7 @@ export function useCreateTweet() {
       return data;
     },
     onMutate: async (content) => {
-      await queryClient.cancelQueries({ queryKey: TIMELINE_KEY });
+      await cancelPatchableQueries(queryClient, [TIMELINE_KEY]);
       const previous = queryClient.getQueryData<TimelineData>(TIMELINE_KEY);
       const me = queryClient.getQueryData<CurrentUser>(CURRENT_USER_KEY);
       const pendingId = `${PENDING_PREFIX}${crypto.randomUUID()}`;
@@ -70,7 +71,7 @@ export function useDeleteTweet(id: string) {
       if (error) throw error;
     },
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: TIMELINE_KEY });
+      await cancelPatchableQueries(queryClient, [TIMELINE_KEY]);
       const previous = queryClient.getQueryData<TimelineData>(TIMELINE_KEY);
       queryClient.setQueryData<TimelineData>(TIMELINE_KEY, (data) => removeTweet(data, id));
       return { previous };

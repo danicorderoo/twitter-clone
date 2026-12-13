@@ -33,3 +33,21 @@ export function restoreCaches(queryClient: QueryClient, snapshot: CacheSnapshot 
   if (!snapshot) return;
   for (const { queryKey, data } of snapshot) queryClient.setQueryData(queryKey, data);
 }
+
+/**
+ * Antes de una actualización optimista, cancela los fetch en curso que podrían pisarla: solo
+ * los de las queries bajo `roots` que ya tienen datos (las únicas que `mapQueryData` toca).
+ * Cancelar una query que carga por primera vez la deja "pendiente" sin fetch, colgada hasta que
+ * algo la vuelva a pedir; por eso nunca se cancela todo el cliente. Las mutaciones invalidan
+ * esas mismas `roots` al terminar, así lo cancelado se vuelve a pedir.
+ */
+export function cancelPatchableQueries(
+  queryClient: QueryClient,
+  roots: readonly QueryKey[],
+): Promise<void> {
+  return queryClient.cancelQueries({
+    predicate: (query) =>
+      query.state.data !== undefined &&
+      roots.some((root) => root.every((part, index) => query.queryKey[index] === part)),
+  });
+}
