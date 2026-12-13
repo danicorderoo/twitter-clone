@@ -12,6 +12,6 @@
   - README completo según el diseño; tabla de variables; credenciales; decisiones y trade-offs; sección de uso de IA.
   - _Requisitos: 3.1, 3.3_
 
-- [ ] 4. Prueba del Runbook desde cero
+- [x] 4. Prueba del Runbook desde cero
   - Clonar el repo en otra carpeta, seguir el Runbook literalmente, corregir cualquier paso implícito.
   - _Requisitos: 3.2_

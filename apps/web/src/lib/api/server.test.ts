@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '@/test/server';
+import { API_URL } from './config';
 
 const cookieStore = { toString: vi.fn(() => '') };
 vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(cookieStore) }));
@@ -13,7 +14,8 @@ describe('cliente de la API (Server Components)', () => {
   beforeEach(() => {
     cookieHeader = null;
     server.use(
-      http.get('http://localhost:3001/api/health', ({ request }) => {
+      // Misma URL que usa el cliente (API_URL del entorno): el test no depende del puerto por defecto.
+      http.get(`${API_URL}/api/health`, ({ request }) => {
         cookieHeader = request.headers.get('cookie');
         return HttpResponse.json({ status: 'ok', db: 'ok' });
       }),
