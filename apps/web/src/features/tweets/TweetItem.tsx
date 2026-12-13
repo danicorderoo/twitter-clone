@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { TweetCard } from '@/components/organisms/TweetCard';
 import { LikeButton } from './LikeButton';
+import { ReplyButton } from './ReplyButton';
 import { isPending, type Tweet } from './timeline-cache';
 import { useDeleteTweet } from './useTweetMutations';
 
@@ -27,7 +28,7 @@ export function TweetItem({
   tweet: Tweet;
   context?: TweetItemContext;
 }) {
-  const remove = useDeleteTweet(tweet.id);
+  const remove = useDeleteTweet(tweet.id, tweet.replyTo?.id);
   const router = useRouter();
   const pending = isPending(tweet);
   const href = pending ? undefined : postPath(tweet);
@@ -36,6 +37,7 @@ export function TweetItem({
       tweet={tweet}
       pending={pending}
       like={pending ? undefined : <LikeButton tweet={tweet} />}
+      reply={pending ? undefined : <ReplyButton tweet={tweet} />}
       onDelete={tweet.isMine ? () => remove.mutate() : undefined}
       deleting={remove.isPending}
       error={remove.isError ? DELETE_ERROR : undefined}

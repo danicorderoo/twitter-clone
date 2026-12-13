@@ -2,7 +2,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import { asRecord, mapQueryData, type CacheSnapshot } from '@/lib/query-cache';
 import type { Tweet } from './timeline-cache';
 
-export type TweetPatch = Partial<Pick<Tweet, 'likeCount' | 'likedByMe'>>;
+export type TweetPatch = Partial<Pick<Tweet, 'likeCount' | 'likedByMe' | 'replyCount'>>;
+/** Cambio fijo, o calculado desde cada copia del post (p. ej. sumar 1 a lo que tenga cada caché). */
+export type TweetUpdate = TweetPatch | ((tweet: Tweet) => TweetPatch);
 
 /** Reconoce un `TweetResponse` del contrato sin fiarse del tipo declarado de la caché. */
 function isTweet(value: unknown): value is Tweet {
@@ -24,10 +26,11 @@ export interface PatchOptions {
 function withPatch(
   value: unknown,
   id: string,
-  patch: TweetPatch,
+  update: TweetUpdate,
   { recentLikesDelta = 0 }: PatchOptions = {},
 ): Tweet | undefined {
   if (!isTweet(value) || value.id !== id) return undefined;
+  const patch = typeof update === 'function' ? update(value) : update;
   const next: Tweet & { recentLikes?: number } = { ...value, ...patch };
   const recentLikes = asRecord(value)?.recentLikes;
   if (typeof recentLikes === 'number') {
@@ -37,7 +40,7 @@ function withPatch(
 }
 
 /** Lista plana de posts (p. ej. el recuadro de virales) con el post `id` actualizado. */
-function patchList(list: unknown[], id: string, patch: TweetPatch, options: PatchOptions) {
+function patchList(list: unknown[], id: string, patch: TweetUpdate, options: PatchOptions) {
   if (!list.some((item) => isTweet(item) && item.id === id)) return undefined;
   return list.map((item) => withPatch(item, id, patch, options) ?? item);
 }
@@ -51,7 +54,7 @@ function patchList(list: unknown[], id: string, patch: TweetPatch, options: Patc
 export function patchTweetInCaches(
   queryClient: QueryClient,
   id: string,
-  patch: TweetPatch,
+  patch: TweetUpdate,
   options: PatchOptions = {},
 ): CacheSnapshot {
   return mapQueryData(queryClient, (data) => {
@@ -82,4 +85,11 @@ export function patchTweetInCaches(
     });
     return changed ? { ...record, pages: nextPages } : undefined;
   });
+}
+
+/** Suma `delta` a las respuestas del post `id` en todas las cachés. Devuelve el estado previo. */
+export function bumpReplyCount(queryClient: QueryClient, id: string, delta: number): CacheSnapshot {
+  return patchTweetInCaches(queryClient, id, (tweet) => ({
+    replyCount: Math.max(0, tweet.replyCount + delta),
+  }));
 }

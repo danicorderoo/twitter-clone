@@ -11,10 +11,26 @@ export const TIMELINE_KEY = ['timeline'] as const;
 export const FOR_YOU_KEY = ['feed', 'for-you'] as const;
 /** Recuadro "Trending on Pulse": una lista corta (`TrendingTweet[]`), no páginas. */
 export const TRENDING_KEY = ['tweets', 'trending'] as const;
-/** Página de un post (`GET /api/tweets/:id`): `{ tweet, ancestors }`. */
-export const threadKey = (id: string) => ['tweet', id] as const;
+/** Páginas de posts (`GET /api/tweets/:id`): `{ tweet, ancestors }`. */
+export const THREAD_ROOT_KEY = ['tweet'] as const;
+export const threadKey = (id: string) => [...THREAD_ROOT_KEY, id] as const;
 /** Respuestas directas de un post (`GET /api/tweets/:id/replies`): páginas como el timeline. */
-export const repliesKey = (id: string) => ['replies', id] as const;
+export const REPLIES_ROOT_KEY = ['replies'] as const;
+export const repliesKey = (id: string) => [...REPLIES_ROOT_KEY, id] as const;
+
+/** Agrega el post al final de la última página, solo si ya están todas cargadas (si no, llega al pedir la que falta). */
+export function appendTweet(
+  data: TimelineData | undefined,
+  tweet: Tweet,
+): TimelineData | undefined {
+  const last = data?.pages.at(-1);
+  if (!data || !last || last.nextCursor !== null) return data;
+  if (last.items.some((item) => item.id === tweet.id)) return data;
+  return {
+    ...data,
+    pages: [...data.pages.slice(0, -1), { ...last, items: [...last.items, tweet] }],
+  };
+}
 /** Los dos feeds de `/home`: lo que se publica o se borra ahí se refleja en ambos. */
 export const HOME_FEED_KEYS = [TIMELINE_KEY, FOR_YOU_KEY] as const;
 

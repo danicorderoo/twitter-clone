@@ -116,7 +116,12 @@ export function PostThread({ id, username }: { id: string; username: string }) {
           ))}
         </section>
       )}
-      <PostDetail ref={detailRef} tweet={query.data.tweet} onDeleted={onDeleted} />
+      <PostDetail
+        ref={detailRef}
+        tweet={query.data.tweet}
+        onDeleted={onDeleted}
+        connectedAbove={hasAncestors}
+      />
       <TweetFeed
         queryKey={repliesKey(id)}
         fetchPage={async (cursor): Promise<TweetPage> => {

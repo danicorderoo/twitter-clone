@@ -6,8 +6,12 @@ import { CURRENT_USER_KEY } from '@/features/auth/useCurrentUser';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import {
+  appendTweet,
   PENDING_PREFIX,
   prependTweet,
+  repliesKey,
+  REPLIES_ROOT_KEY,
+  THREAD_ROOT_KEY,
   removeTweet,
   replaceTweet,
   HOME_FEED_KEYS,
@@ -17,7 +21,9 @@ import {
   type TimelineData,
   type Tweet,
 } from './timeline-cache';
-import { cancelPatchableQueries } from '@/lib/query-cache';
+import { cancelPatchableQueries, restoreCaches } from '@/lib/query-cache';
+import { PROFILE_ROOT_KEY } from '@/features/social/social-cache';
+import { bumpReplyCount } from './tweet-cache';
 
 type CurrentUser = components['schemas']['CurrentUserResponse'];
 type TrendingTweet = components['schemas']['TrendingTweetResponse'];
@@ -69,6 +75,27 @@ export interface NewPost {
   image?: File;
   /** URL local de la imagen, para mostrarla en el post optimista. */
   previewUrl?: string;
+  /** Post al que responde: la respuesta no entra a los feeds, se suma a su conversación. */
+  replyTo?: Pick<Tweet, 'id'>;
+}
+
+/** Cachés donde puede estar un post (para sumar o restar sus respuestas). */
+const POST_CACHE_ROOTS = [
+  ...HOME_FEED_KEYS,
+  TRENDING_KEY,
+  PROFILE_ROOT_KEY,
+  THREAD_ROOT_KEY,
+  REPLIES_ROOT_KEY,
+] as const;
+
+/**
+ * Responder: no hay post optimista (la respuesta va al final de su conversación, que puede no
+ * estar a la vista), pero el contador del padre sube al instante en todas las vistas y vuelve si la
+ * API falla. Confirmada, la respuesta se agrega a la lista de respuestas del padre si está entera.
+ */
+async function startReply(queryClient: QueryClient, parentId: string) {
+  await cancelPatchableQueries(queryClient, [...POST_CACHE_ROOTS]);
+  return { replyCounts: bumpReplyCount(queryClient, parentId, 1) };
 }
 
 /**
@@ -80,14 +107,15 @@ export function useCreateTweet() {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
   return useMutation({
-    mutationFn: async ({ content, image }: NewPost) => {
+    mutationFn: async ({ content, image, replyTo }: NewPost) => {
       const { data, error } = await api.POST('/api/tweets', {
-        body: { content },
+        body: { content, ...(replyTo && { replyToId: replyTo.id }) },
         ...(image && {
           // openapi-fetch quita el Content-Type con FormData: el navegador pone el boundary.
           bodySerializer: () => {
             const form = new FormData();
             form.append('content', content);
+            if (replyTo) form.append('replyToId', replyTo.id);
             form.append('image', image);
             return form;
           },
@@ -96,7 +124,8 @@ export function useCreateTweet() {
       if (error) throw error;
       return data;
     },
-    onMutate: async ({ content, previewUrl }) => {
+    onMutate: async ({ content, previewUrl, replyTo }) => {
+      if (replyTo) return { reply: await startReply(queryClient, replyTo.id) };
       await cancelPatchableQueries(queryClient, [...HOME_FEED_KEYS]);
       const previous = snapshot(queryClient);
       const me = queryClient.getQueryData<CurrentUser>(CURRENT_USER_KEY);
@@ -122,24 +151,40 @@ export function useCreateTweet() {
         // Arriba de los dos feeds de /home: aparece en la pestaña que esté abierta.
         updateHomeFeeds(queryClient, (data) => prependTweet(data, optimistic));
       }
-      return { previous, pendingId, inserted: Boolean(me) };
+      return { home: { previous, pendingId, inserted: Boolean(me) } };
     },
-    onSuccess: (tweet, _post, context) => {
+    onSuccess: (tweet, { replyTo }, { home }) => {
+      if (replyTo || !home) {
+        announce('Your reply was sent.');
+        if (replyTo) {
+          queryClient.setQueryData<TimelineData>(repliesKey(replyTo.id), (data) =>
+            appendTweet(data, tweet),
+          );
+        }
+        return;
+      }
       announce('Your post was sent.');
+      const context = home;
       updateHomeFeeds(queryClient, (data) =>
         context.inserted ? replaceTweet(data, context.pendingId, tweet) : prependTweet(data, tweet),
       );
     },
     onError: (_error, _post, context) => {
-      if (context) restore(queryClient, context.previous);
+      if (context?.home) restore(queryClient, context.home.previous);
+      if (context?.reply) restoreCaches(queryClient, context.reply.replyCounts);
     },
-    onSettled: (tweet) =>
-      refetchHomeFeeds(queryClient, (data) => Boolean(tweet && hasTweet(data, tweet.id))),
+    onSettled: (tweet, _error, { replyTo }) =>
+      replyTo
+        ? undefined
+        : refetchHomeFeeds(queryClient, (data) => Boolean(tweet && hasTweet(data, tweet.id))),
   });
 }
 
-/** Borra un post propio: se quita de la lista al instante y vuelve si la API falla. */
-export function useDeleteTweet(id: string) {
+/**
+ * Borra un post propio: se quita de la lista al instante y vuelve si la API falla. Si es una
+ * respuesta (`parentId`), también sale de las respuestas del padre y su contador baja 1.
+ */
+export function useDeleteTweet(id: string, parentId?: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
   return useMutation({
@@ -155,7 +200,12 @@ export function useDeleteTweet(id: string) {
       queryClient.setQueryData<TrendingTweet[]>(TRENDING_KEY, (list) =>
         list?.filter((item) => item.id !== id),
       );
-      return { previous, trending };
+      if (!parentId) return { previous, trending };
+      await cancelPatchableQueries(queryClient, [...POST_CACHE_ROOTS]);
+      const replies = queryClient.getQueryData<TimelineData>(repliesKey(parentId));
+      queryClient.setQueryData<TimelineData>(repliesKey(parentId), (data) => removeTweet(data, id));
+      const replyCounts = bumpReplyCount(queryClient, parentId, -1);
+      return { previous, trending, parent: { replies, replyCounts } };
     },
     // En las opciones de la mutación (no en `mutate`): corre aunque la tarjeta ya se haya
     // desmontado por el borrado optimista.
@@ -164,6 +214,10 @@ export function useDeleteTweet(id: string) {
       if (!context) return;
       restore(queryClient, context.previous);
       queryClient.setQueryData(TRENDING_KEY, context.trending);
+      if (context.parent && parentId) {
+        queryClient.setQueryData(repliesKey(parentId), context.parent.replies);
+        restoreCaches(queryClient, context.parent.replyCounts);
+      }
     },
     onSettled: () =>
       Promise.all([

@@ -8,7 +8,9 @@ import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
 import { fullDateTime } from '@/lib/format';
+import { ComposeTweet } from './ComposeTweet';
 import { LikeButton } from './LikeButton';
+import { ReplyButton } from './ReplyButton';
 import type { Tweet } from './timeline-cache';
 import { useDeleteTweet } from './useTweetMutations';
 
@@ -32,6 +34,8 @@ export interface PostDetailProps {
   tweet: Tweet;
   /** Después de borrarlo (confirmado por la API). */
   onDeleted: () => void;
+  /** Tiene ancestros arriba: la línea que los une llega hasta su avatar. */
+  connectedAbove?: boolean;
 }
 
 /**
@@ -40,10 +44,10 @@ export interface PostDetailProps {
  * lo lleva a la vista debajo de sus ancestros.
  */
 export const PostDetail = forwardRef<HTMLElement, PostDetailProps>(function PostDetail(
-  { tweet, onDeleted },
+  { tweet, onDeleted, connectedAbove = false },
   ref,
 ) {
-  const remove = useDeleteTweet(tweet.id);
+  const remove = useDeleteTweet(tweet.id, tweet.replyTo?.id);
   const [confirming, setConfirming] = useState(false);
   const { author } = tweet;
 
@@ -53,8 +57,12 @@ export const PostDetail = forwardRef<HTMLElement, PostDetailProps>(function Post
       data-testid="post-detail"
       aria-label={`Post by ${author.displayName}`}
       aria-busy={remove.isPending || undefined}
-      className="flex scroll-mt-14 flex-col gap-3 border-b border-border px-4 pt-3 pb-1"
+      className={`flex scroll-mt-14 flex-col gap-3 px-4 ${connectedAbove ? '' : 'pt-3'}`}
     >
+      {connectedAbove && (
+        // Termina la línea de los ancestros: centrada sobre el avatar (40 px).
+        <span aria-hidden="true" className="-mb-3 ml-[19px] block h-3 w-0.5 bg-border" />
+      )}
       <Link
         href={`/${author.username}`}
         className="flex min-w-0 items-center gap-3 self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
@@ -117,6 +125,7 @@ export const PostDetail = forwardRef<HTMLElement, PostDetailProps>(function Post
         </div>
       ) : (
         <footer className="-ml-2 flex items-center gap-6 border-t border-border py-1 text-sm text-muted">
+          <ReplyButton tweet={tweet} />
           <LikeButton tweet={tweet} />
           {tweet.isMine && (
             <button
@@ -132,6 +141,9 @@ export const PostDetail = forwardRef<HTMLElement, PostDetailProps>(function Post
           )}
         </footer>
       )}
+      <div data-testid="post-reply-composer" className="-mx-4 border-t border-border">
+        <ComposeTweet replyTo={tweet} />
+      </div>
     </article>
   );
 });

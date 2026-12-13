@@ -61,7 +61,8 @@ test('atajos: j/k recorren posts, l da like, n, / y ? abren lo suyo', async ({
   await page.keyboard.press('Shift+Slash');
   const help = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
   await expect(help).toBeVisible();
-  await expect(help.locator('kbd')).toHaveCount(6);
+  await expect(help.locator('kbd')).toHaveCount(7);
+  await expect(help).toContainText('Reply to the focused post');
   await page.keyboard.press('Escape');
   await expect(help).toBeHidden();
 

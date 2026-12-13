@@ -18,7 +18,7 @@ Rama `spec/11-respuestas`, un commit por tarea (código + tests + esta lista mar
   - Ruta `/[username]/status/[id]`, `PostThread`, `PostDetail`, línea entre ancestros, respuestas con `TweetFeed`, 404, URL canónica, abrir un post desde la tarjeta (click y `Enter`) y desde la fecha, "Replying to @…", virales → página del post, volver al borrar el destacado. Tests de integración; E2E de abrir un post.
   - _Requisitos: 5.1–5.6_
 
-- [ ] 5. Responder: web
+- [x] 5. Responder: web
   - `ReplyButton`, modal en modo respuesta, compositor de la página, contadores coherentes en todas las cachés al responder y al borrar, atajo `r` (y en la ayuda). Tests de integración; E2E de responder y borrar en mobile y desktop.
   - _Requisitos: 6.1–6.5_
 

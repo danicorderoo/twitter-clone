@@ -30,6 +30,8 @@ export interface TweetCardProps {
   deleting?: boolean;
   /** Control de likes conectado (corazón + contador); sin él se muestra el contador estático. */
   like?: ReactNode;
+  /** Control de respuestas conectado (globo + contador), antes del like. */
+  reply?: ReactNode;
   error?: string;
   /** Página del post: la hora relativa es un link a ella. */
   href?: string;
@@ -51,6 +53,7 @@ export function TweetCard({
   onDelete,
   deleting = false,
   like,
+  reply,
   error,
   href,
   onOpen,
@@ -187,6 +190,7 @@ export function TweetCard({
           </div>
         ) : (
           <footer className="flex items-center gap-6 mt-1 -ml-2 text-muted text-sm">
+            {reply}
             {like ?? (
               <span
                 className="inline-flex items-center gap-1.5 px-2 min-h-11 sm:min-h-9"
