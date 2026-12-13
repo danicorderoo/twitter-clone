@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Avatar } from '@/components/atoms/Avatar';
 import { FollowStats } from '@/components/molecules/FollowStats';
-import { AppShell } from '@/components/templates/AppShell';
 import { LogoutButton } from '@/features/auth/LogoutButton';
 import { EditProfileDialog } from '@/features/profiles/EditProfileDialog';
 import { FollowButton } from '@/features/social/FollowButton';
@@ -33,11 +32,17 @@ function ProfileHeader({ profile }: { profile: UserProfile }) {
       <div className="flex justify-between items-start gap-4">
         <Avatar id={profile.id} name={profile.displayName} size="lg" />
         {profile.isMe ? (
-          <EditProfileDialog
-            username={profile.username}
-            initialDisplayName={profile.displayName}
-            initialBio={profile.bio}
-          />
+          <div className="flex items-center gap-2">
+            <EditProfileDialog
+              username={profile.username}
+              initialDisplayName={profile.displayName}
+              initialBio={profile.bio}
+            />
+            {/* Sin barra lateral en mobile, cerrar sesión vive en el perfil propio. */}
+            <div className="sm:hidden">
+              <LogoutButton />
+            </div>
+          </div>
         ) : (
           <FollowButton
             username={profile.username}
@@ -163,14 +168,13 @@ async function ProfileContent({ params }: { params: ProfileParams }) {
  */
 export default function ProfilePage({ params }: { params: ProfileParams }) {
   return (
-    <AppShell>
+    <>
       <header className="top-0 z-10 sticky flex justify-between items-center bg-background px-4 py-2 border-border border-b">
         <h1 className="font-bold font-stretch-expanded text-xl tracking-[-0.01em]">
           <Suspense fallback="Profile">
             <ProfileTitle params={params} />
           </Suspense>
         </h1>
-        <LogoutButton />
       </header>
 
       <Suspense
@@ -183,6 +187,6 @@ export default function ProfilePage({ params }: { params: ProfileParams }) {
       >
         <ProfileContent params={params} />
       </Suspense>
-    </AppShell>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useDeferredValue, useState } from 'react';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
 import { TextInput } from '@/components/atoms/TextInput';
@@ -26,7 +27,9 @@ function UserRowSkeleton() {
  * la lista muestra esqueletos; cuando no hay resultados muestra un estado vacío con texto en inglés.
  */
 export function SearchPage() {
-  const [inputValue, setInputValue] = useState('');
+  // La búsqueda de la columna derecha llega con `?q=`.
+  const initialQuery = useSearchParams().get('q') ?? '';
+  const [inputValue, setInputValue] = useState(initialQuery);
   // `useDeferredValue` difiere la actualización del término de búsqueda hasta que React tenga
   // tiempo libre, lo que actúa como debounce orgánico en transiciones urgentes vs. diferidas.
   const deferredQuery = useDeferredValue(inputValue);
@@ -83,16 +86,11 @@ export function SearchPage() {
 
       {/* Estado: vacío */}
       {hasQuery && !isPending && !isStale && !isError && users.length === 0 && (
-        <section
-          data-testid="search-empty"
-          className="flex flex-col items-start gap-3 px-4 py-10"
-        >
+        <section data-testid="search-empty" className="flex flex-col items-start gap-3 px-4 py-10">
           <h2 className="font-bold font-stretch-expanded text-xl tracking-[-0.01em]">
             No results for &ldquo;{deferredQuery}&rdquo;
           </h2>
-          <p className="max-w-[44ch] text-muted text-base">
-            Try a different name or username.
-          </p>
+          <p className="max-w-[44ch] text-muted text-base">Try a different name or username.</p>
         </section>
       )}
 

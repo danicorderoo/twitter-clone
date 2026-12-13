@@ -1,11 +1,17 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CurrentUser } from '@/features/auth/useCurrentUser';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import type { UserSummary } from './search-api';
 import { SearchPage } from './SearchPage';
+
+const url = vi.hoisted(() => ({ search: '' }));
+vi.mock('next/navigation', async () => ({
+  ...(await import('@/test/router')).mockNavigation(),
+  useSearchParams: () => new URLSearchParams(url.search),
+}));
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────
 
@@ -38,6 +44,28 @@ function setupSession() {
 // ─── Tests ──────────────────────────────────────────────────────────────────
 
 describe('SearchPage', () => {
+  beforeEach(() => {
+    url.search = '';
+  });
+
+  it('con ?q= (búsqueda de la columna derecha) arranca con ese término y sus resultados', async () => {
+    setupSession();
+    url.search = '?q=beto';
+    server.use(
+      http.get('/api/users/search', ({ request }) =>
+        HttpResponse.json({
+          users: new URL(request.url).searchParams.get('q') === 'beto' ? [makeUser(1, 'beto')] : [],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(<SearchPage />);
+
+    expect(screen.getByTestId('search-input')).toHaveValue('beto');
+    expect(await screen.findAllByTestId('search-result')).toHaveLength(1);
+  });
+
   it('muestra el estado inicial sin resultados cuando el input está vacío', async () => {
     setupSession();
 

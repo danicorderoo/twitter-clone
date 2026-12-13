@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import { type FormEvent, useId } from 'react';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
 import { CharCounter } from '@/components/atoms/CharCounter';
@@ -16,6 +16,8 @@ export interface TweetComposerProps {
   /** Autor, para el avatar; sin él se omite. */
   author?: { id: string; displayName: string };
   error?: string;
+  /** Enfoca el texto al montarse (p. ej. dentro del modal de nuevo post). */
+  autoFocus?: boolean;
 }
 
 /** Compositor de posts: texto que crece con el contenido, contador y acción "Post". */
@@ -27,7 +29,9 @@ export function TweetComposer({
   canSubmit,
   author,
   error,
+  autoFocus = false,
 }: TweetComposerProps) {
+  const inputId = useId();
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (canSubmit) onSubmit();
@@ -45,11 +49,12 @@ export function TweetComposer({
         <span className="size-10 shrink-0" />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <label htmlFor="tweet-composer" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           Post text
         </label>
         <textarea
-          id="tweet-composer"
+          id={inputId}
+          autoFocus={autoFocus}
           data-testid="tweet-composer-input"
           value={value}
           onChange={(event) => onChange(event.target.value)}
