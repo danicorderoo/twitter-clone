@@ -182,3 +182,71 @@ Característica: Imágenes en posts (06)
     Dado que publiqué un post con imagen
     Cuando lo borro
     Entonces su imagen ya no está en "/api/media"
+
+Característica: Pulido inspirado en X (07)
+
+  @07-1.1
+  Escenario: El like se anuncia con su contador
+    Dado que veo un post con 2 likes que no likeé
+    Entonces su botón de like se llama "Like post, 2 likes"
+    Cuando le doy like
+    Entonces el botón se llama "Unlike post, 3 likes"
+
+  @07-2.1
+  Escenario: Saltar al contenido con el teclado
+    Dado que inicié sesión y estoy en "/home"
+    Cuando presiono Tab por primera vez
+    Entonces veo el link "Skip to content"
+    Cuando lo activo
+    Entonces el foco queda en el contenido principal
+
+  @07-4.2 @07-4.4
+  Escenario: Las acciones confirmadas se anuncian sin mover el foco
+    Dado que uso un lector de pantalla
+    Cuando publico un post y la API lo confirma
+    Entonces se anuncia "Your post was sent."
+    Cuando sigo a "@ana" y la API lo confirma
+    Entonces se anuncia "You followed @ana."
+
+  @07-5.1 @07-5.4
+  Escenario: Sugerencias de cuentas para seguir
+    Dado que inicié sesión en una pantalla de 1280 px de ancho
+    Y no sigo a "@ana", que es la cuenta con más seguidores
+    Entonces la columna derecha muestra "Who to follow" con "@ana" primera
+    Y no me muestra a mí ni a cuentas que ya sigo
+    Cuando toco "Follow" en "@ana"
+    Entonces su fila muestra "Following" y sus posts llegan a mi timeline
+
+  @07-5.5
+  Escenario: Si fallan las sugerencias, el resto de la pantalla sigue andando
+    Dado que la API de sugerencias responde con error
+    Entonces el módulo "Who to follow" muestra un error con "Retry"
+    Y el timeline y la búsqueda funcionan normalmente
+
+  @07-6.1 @07-6.2
+  Escenario: Recorrer el timeline con el teclado
+    Dado que estoy en "/home" con posts en el timeline
+    Cuando presiono "j" dos veces
+    Entonces el segundo post tiene el foco y está a la vista
+    Cuando presiono "l"
+    Entonces ese post queda con like
+
+  @07-6.5 @07-6.6
+  Escenario: Ayuda de atajos y atajos ignorados al escribir
+    Dado que estoy en "/home"
+    Cuando presiono "?"
+    Entonces se abre el diálogo "Keyboard shortcuts"
+    Cuando lo cierro y escribo "j" en el compositor
+    Entonces el compositor contiene "j" y el foco no se mueve
+
+  @07-7.1
+  Escenario: Pulse se puede instalar
+    Cuando pido "/manifest.webmanifest"
+    Entonces responde con nombre "Pulse", start_url "/home" e íconos de 192 y 512 px
+
+  @07-8.1 @07-8.2
+  Escenario: No se puede registrar un username reservado
+    Dado que estoy en "/register"
+    Cuando completo el formulario con el username "Search"
+    Entonces veo "This username is reserved." junto al campo username
+    Y no se crea la cuenta
