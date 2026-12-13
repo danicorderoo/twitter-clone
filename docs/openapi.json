@@ -1096,6 +1096,53 @@
           "users"
         ]
       }
+    },
+    "/api/users/me/avatar": {
+      "patch": {
+        "operationId": "UsersController_updateAvatar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_IMAGE: archivo ausente o tipo no admitido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Subir o reemplazar el avatar del perfil propio",
+        "tags": [
+          "users"
+        ]
+      }
     }
   },
   "info": {
@@ -1533,6 +1580,11 @@
           "followedByMe": {
             "type": "boolean",
             "description": "Si quien pide sigue a esta cuenta"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "description": "URL del avatar subido por el usuario",
+            "nullable": true
           }
         },
         "required": [

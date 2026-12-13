@@ -62,6 +62,7 @@ function setup(profile: UserProfile = baseProfile) {
       username={profile.username}
       initialDisplayName={profile.displayName}
       initialBio={profile.bio}
+      userId={profile.id}
     />,
   );
   // Precarga el perfil en caché para que la actualización optimista lo encuentre.

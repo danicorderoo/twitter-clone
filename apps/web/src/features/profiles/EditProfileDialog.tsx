@@ -2,6 +2,7 @@
 
 import { LIMITS } from '@tc/shared';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
 import { CharCounter } from '@/components/atoms/CharCounter';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
@@ -18,7 +19,6 @@ interface FieldErrors {
   bio?: string;
 }
 
-/** Mapea errores de la API a textos propios en inglés. La UI nunca muestra el `message` de la API. */
 function apiErrorToFields(error: unknown): FieldErrors {
   if (!error || typeof error !== 'object') {
     return { form: 'Something went wrong. Please try again.' };
@@ -39,63 +39,109 @@ function apiErrorToFields(error: unknown): FieldErrors {
 
 export interface EditProfileDialogProps {
   username: string;
-  /** Valores actuales del perfil para pre-rellenar el formulario. */
   initialDisplayName: string;
   initialBio: string;
+  initialAvatarUrl?: string | null;
+  userId: string;
 }
 
-/**
- * Modal de edición del perfil propio.
- *
- * - Pantalla completa en mobile, centrado en desktop (`sm:`).
- * - Mutación `PATCH /api/users/me` con actualización optimista y rollback.
- * - Error 400: mantiene el diálogo abierto con mensaje en inglés.
- * - `data-testid="edit-profile-button"` en el trigger.
- */
 export function EditProfileDialog({
   username,
   initialDisplayName,
   initialBio,
+  initialAvatarUrl,
+  userId,
 }: EditProfileDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   const mutation = useUpdateProfile(username);
 
-  // Formulario controlado local — se reinicia cada vez que se abre.
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [bio, setBio] = useState(initialBio);
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  /** Abre el diálogo y sincroniza los valores con los actuales del perfil. */
+  // Avatar local: archivo elegido + preview URL.
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+
   function openDialog() {
     setDisplayName(initialDisplayName);
     setBio(initialBio);
     setErrors({});
+    setAvatarFile(null);
+    setAvatarPreview(null);
+    setAvatarError(null);
     mutation.reset();
     dialogRef.current?.showModal();
   }
 
-  /** Cierra el diálogo y cancela cualquier mutación pendiente (no revierte: ya se aplicó el optimista). */
   function closeDialog() {
     dialogRef.current?.close();
   }
 
-  // Cerrar con Escape (el `<dialog>` nativo ya lo hace, pero reseteamos el estado).
   useEffect(() => {
     const el = dialogRef.current;
     if (!el) return;
-    const onClose = () => {
-      setErrors({});
-    };
+    const onClose = () => setErrors({});
     el.addEventListener('close', onClose);
     return () => el.removeEventListener('close', onClose);
   }, []);
 
-  // Cierre al hacer click en el backdrop (fuera del panel).
+  // Libera el object URL cuando cambia o al desmontar.
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
+
   function onBackdropClick(event: React.MouseEvent<HTMLDialogElement>) {
     if (event.target === dialogRef.current) closeDialog();
   }
 
-  // ---- validación local --------------------------------------------------
+  // ---- avatar picker ------------------------------------------------------
+
+  function onAvatarChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > LIMITS.imageMaxBytes) {
+      setAvatarError('Image must be under 5 MB.');
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      setAvatarError('Please choose an image file.');
+      return;
+    }
+    setAvatarError(null);
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  }
+
+  async function uploadAvatar(): Promise<boolean> {
+    if (!avatarFile) return true;
+    setAvatarUploading(true);
+    try {
+      const form = new FormData();
+      form.append('avatar', avatarFile);
+      const res = await fetch('/api/users/me/avatar', {
+        method: 'PATCH',
+        body: form,
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        setAvatarError('Could not upload avatar. Please try again.');
+        return false;
+      }
+      return true;
+    } finally {
+      setAvatarUploading(false);
+    }
+  }
+
+  // ---- validation ---------------------------------------------------------
 
   function validate(): FieldErrors {
     const result: FieldErrors = {};
@@ -108,7 +154,7 @@ export function EditProfileDialog({
     return result;
   }
 
-  // ---- submit ------------------------------------------------------------
+  // ---- submit -------------------------------------------------------------
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -118,6 +164,11 @@ export function EditProfileDialog({
       return;
     }
     setErrors({});
+
+    // Sube el avatar primero si hay uno nuevo; aborta si falla.
+    const avatarOk = await uploadAvatar();
+    if (!avatarOk) return;
+
     try {
       await mutation.mutateAsync({ displayName: displayName.trim(), bio: bio.trim() });
       closeDialog();
@@ -125,8 +176,6 @@ export function EditProfileDialog({
       setErrors(apiErrorToFields(error));
     }
   }
-
-  // ---- field helpers ------------------------------------------------------
 
   function onFieldChange(setter: (v: string) => void, field: Field) {
     return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -137,12 +186,12 @@ export function EditProfileDialog({
 
   const bioRemaining = LIMITS.bioMaxLength - bio.length;
   const nameRemaining = LIMITS.displayNameMaxLength - displayName.trim().length;
+  const isPending = mutation.isPending || avatarUploading;
 
   // ---- render -------------------------------------------------------------
 
   return (
     <>
-      {/* Trigger */}
       <button
         type="button"
         data-testid="edit-profile-button"
@@ -152,7 +201,6 @@ export function EditProfileDialog({
         Edit profile
       </button>
 
-      {/* Modal */}
       <dialog
         ref={dialogRef}
         onClick={onBackdropClick}
@@ -161,26 +209,21 @@ export function EditProfileDialog({
         className={[
           // Pantalla completa en mobile, centrado en desktop.
           'fixed inset-0 m-0 h-full w-full max-h-full max-w-full',
-          'sm:inset-auto sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:w-full sm:max-w-[480px]',
-          // Fondo y borde.
+          'sm:inset-0 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:w-full sm:max-w-[480px]',
           'bg-background text-foreground border-0 sm:border sm:border-border',
-          // Eliminar estilos nativos del dialog.
           'p-0 overflow-hidden',
-          // Backdrop oscuro.
           'backdrop:bg-black/50',
         ].join(' ')}
       >
-        {/* Panel del diálogo */}
         <div className="flex flex-col h-full sm:h-auto overflow-y-auto">
           {/* Cabecera */}
-          <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-border shrink-0">
+          <div className="flex justify-between items-center gap-4 px-4 py-3 border-border border-b shrink-0">
             <button
               type="button"
               onClick={closeDialog}
               aria-label="Close"
-              className="hover:bg-hover p-2 -ml-2 focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:outline-offset-2 transition-colors duration-150"
+              className="hover:bg-hover -ml-2 p-2 focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:outline-offset-2 transition-colors duration-150"
             >
-              {/* × */}
               <svg
                 aria-hidden="true"
                 width="20"
@@ -194,17 +237,17 @@ export function EditProfileDialog({
                 <path d="M4 4l12 12M16 4L4 16" />
               </svg>
             </button>
-            <h2 className="font-bold font-stretch-expanded text-lg leading-tight tracking-[-0.01em] flex-1">
+            <h2 className="flex-1 font-bold font-stretch-expanded text-lg leading-tight tracking-[-0.01em]">
               Edit profile
             </h2>
             <Button
               type="submit"
               form="edit-profile-form"
               size="md"
-              disabled={mutation.isPending}
+              disabled={isPending}
               data-testid="edit-profile-submit"
             >
-              {mutation.isPending ? 'Saving…' : 'Save'}
+              {isPending ? 'Saving…' : 'Save'}
             </Button>
           </div>
 
@@ -213,11 +256,43 @@ export function EditProfileDialog({
             id="edit-profile-form"
             noValidate
             onSubmit={onSubmit}
-            className="flex flex-col gap-5 px-4 py-5 flex-1"
+            className="flex flex-col flex-1 gap-5 px-4 py-5"
           >
             {errors.form && (
               <InlineAlert data-testid="edit-profile-form-error">{errors.form}</InlineAlert>
             )}
+
+            {/* Avatar */}
+            <div className="flex flex-col gap-3">
+              <span className="font-semibold text-foreground text-sm">Photo</span>
+              <div className="flex items-center gap-4">
+                <Avatar
+                  id={userId}
+                  name={displayName || initialDisplayName}
+                  size="lg"
+                  avatarUrl={avatarPreview ?? initialAvatarUrl}
+                />
+                <div className="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => avatarInputRef.current?.click()}
+                    className="hover:bg-hover px-3 border border-border focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:outline-offset-2 min-h-9 font-semibold text-sm text-left transition-colors duration-150"
+                  >
+                    {avatarPreview ? 'Change photo' : 'Upload photo'}
+                  </button>
+                  <span className="text-muted text-xs">JPEG, PNG, GIF or WebP · max 5 MB</span>
+                </div>
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  className="sr-only"
+                  aria-label="Upload avatar"
+                  onChange={onAvatarChange}
+                />
+              </div>
+              {avatarError && <p className="text-danger text-sm">{avatarError}</p>}
+            </div>
 
             {/* Nombre */}
             <div className="flex flex-col gap-1.5">
@@ -236,9 +311,9 @@ export function EditProfileDialog({
               </div>
             </div>
 
-            {/* Bio — textarea: FormField solo acepta <input>, lo montamos a mano. */}
+            {/* Bio */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="edit-bio" className="text-sm font-semibold text-foreground">
+              <label htmlFor="edit-bio" className="font-semibold text-foreground text-sm">
                 Bio
               </label>
               <textarea
@@ -247,7 +322,7 @@ export function EditProfileDialog({
                 aria-invalid={errors.bio ? true : undefined}
                 aria-describedby={errors.bio ? 'edit-bio-error' : undefined}
                 rows={3}
-                maxLength={LIMITS.bioMaxLength + 20 /* superar da error local, no cortar */}
+                maxLength={LIMITS.bioMaxLength + 20}
                 value={bio}
                 onChange={onFieldChange(setBio, 'bio')}
                 className={[
@@ -261,11 +336,7 @@ export function EditProfileDialog({
                 placeholder="Tell the world about yourself"
               />
               {errors.bio && (
-                <p
-                  id="edit-bio-error"
-                  data-testid="edit-bio-error"
-                  className="text-sm text-danger"
-                >
+                <p id="edit-bio-error" data-testid="edit-bio-error" className="text-danger text-sm">
                   {errors.bio}
                 </p>
               )}

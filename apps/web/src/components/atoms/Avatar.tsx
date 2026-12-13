@@ -1,26 +1,52 @@
 import { clsx } from 'clsx';
+import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import { avatarHue, initials } from '@/lib/format';
 
 export interface AvatarProps {
-  /** Id del usuario: fija el color, igual en todas las pantallas. */
+  /** Id del usuario: fija el color del placeholder. */
   id: string;
-  /** Nombre visible: de él salen las iniciales. */
+  /** Nombre visible: de él salen las iniciales del placeholder. */
   name: string;
   /** `sm`: 32px (listas compactas). `md`: 40px (posts). `lg`: 64px (perfil). */
   size?: 'sm' | 'md' | 'lg';
+  /** URL del avatar subido; si no hay, se muestra el placeholder con iniciales. */
+  avatarUrl?: string | null;
   className?: string;
 }
 
-/** Avatar placeholder: celda cuadrada con iniciales sobre un color derivado del id. */
-export function Avatar({ id, name, size = 'md', className }: AvatarProps) {
+const sizeMap = {
+  sm: { className: 'size-8 text-xs', px: 32 },
+  md: { className: 'size-10 text-sm', px: 40 },
+  lg: { className: 'size-16 text-xl', px: 64 },
+};
+
+/** Avatar: imagen subida si existe, o placeholder con iniciales sobre color derivado del id. */
+export function Avatar({ id, name, size = 'md', avatarUrl, className }: AvatarProps) {
+  const { className: sizeClass, px } = sizeMap[size];
+
+  if (avatarUrl) {
+    return (
+      <span className={clsx('inline-block overflow-hidden shrink-0', sizeClass, className)}>
+        <Image
+          src={avatarUrl}
+          alt={name}
+          width={px}
+          height={px}
+          unoptimized
+          className="size-full object-cover"
+        />
+      </span>
+    );
+  }
+
   return (
     <span
       aria-hidden="true"
       style={{ '--avatar-hue': avatarHue(id) } as CSSProperties}
       className={clsx(
         'inline-flex justify-center items-center font-bold text-on-accent select-none avatar-tint shrink-0',
-        size === 'sm' ? 'size-8 text-xs' : size === 'md' ? 'size-10 text-sm' : 'size-16 text-xl',
+        sizeClass,
         className,
       )}
     >

@@ -51,7 +51,19 @@ export class UsersService {
         ...(dto.bio !== undefined && { bio: dto.bio }),
       },
     });
-    // El perfil editado es siempre el propio: `followedByMe` es `false` por definición.
+    return toUserProfileResponse(user, userId, false);
+  }
+
+  /** Reemplaza el avatar del usuario; borra el archivo anterior si existía. */
+  async updateAvatar(
+    userId: string,
+    avatarPath: string,
+  ): Promise<UserProfileResponse> {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      data: { avatarPath } as any,
+    });
     return toUserProfileResponse(user, userId, false);
   }
 
