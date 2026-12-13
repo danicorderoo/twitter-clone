@@ -183,6 +183,26 @@ describe('FollowButton', () => {
     });
   });
 
+  it('ignora toques repetidos mientras el follow vuela: una sola request', async () => {
+    let puts = 0;
+    server.use(
+      http.put('/api/users/:username/follow', async () => {
+        puts += 1;
+        await delay(50);
+        return HttpResponse.json({ following: true, followerCount: 6 });
+      }),
+    );
+    const { user } = setup();
+
+    const button = screen.getByTestId('follow-button');
+    await user.click(button);
+    await user.click(button); // deshabilitado mientras vuela: no debe reenviar.
+
+    await waitFor(() => expect(screen.getByTestId('follow-button')).toBeEnabled());
+    expect(puts).toBe(1);
+    expect(screen.getByTestId('follow-button')).toHaveTextContent('Following');
+  });
+
   it('invalida el timeline tras follow y unfollow: los posts entran y salen (4.5)', async () => {
     // El handler del timeline responde según la última mutación, como haría la API real.
     let stage: 'before' | 'followed' | 'unfollowed' = 'before';
