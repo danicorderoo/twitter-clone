@@ -18,18 +18,18 @@ Implementación de la vista de perfil, la edición del perfil propio, el avatar 
   - Migración `search_trigram`; `GET /api/users/search`; tests de orden, acentos, validación y `followedByMe`.
   - _Requisitos: 4.1–4.4_
 
-- [ ] 4. Avatar y página de perfil
+- [x] 4. Avatar y página de perfil
   - _Requisitos: 3.1, 5.1, 5.2_
-  - [ ] 4.1 `Avatar` determinístico
+  - [x] 4.1 `Avatar` determinístico
     - `components/Avatar.tsx` con iniciales (hasta 2) y color derivado del `id`, tamaños `sm|md|lg`; test unitario de determinismo. Integrarlo en compositor, tarjetas y listas en lugar del placeholder de `02`/`03`.
     - _Requisitos: 3.1_
-  - [ ] 4.2 Página `/:username`
+  - [x] 4.2 Página `/:username`
     - Cabecera SSR (`profile-header`, `profile-username`, `profile-bio`) con contadores enlazados a las listas de `03` y botón Follow o Editar perfil según `isMe`; lista de tweets del usuario con scroll infinito sobre el endpoint de `02`. Mobile-first.
     - _Requisitos: 5.1_
-  - [ ] 4.3 Diálogo de edición
+  - [x] 4.3 Diálogo de edición
     - `features/profiles/EditProfileDialog.tsx` con mutación `PATCH /api/users/me`, actualización de caché del perfil y rollback ante error; el cambio se refleja sin recargar la página. `data-testid="edit-profile-button"`.
     - _Requisitos: 5.2_
-  - [ ] 4.4 Tests de integración del front
+  - [x] 4.4 Tests de integración del front
     - Vitest + Testing Library + MSW: edición de perfil actualiza la cabecera sin recargar; error 400 mantiene el diálogo abierto con mensaje propio en inglés.
     - _Requisitos: 5.2_
 
