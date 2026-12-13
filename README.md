@@ -1,7 +1,7 @@
 # Pulse
 
 **Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, home con dos pestañas ("For you", con posts de toda Pulse ordenados por likes y antigüedad, y "Following", el timeline cronológico) con scroll infinito, posts virales del día, follows, likes, respuestas en hilo con página de cada post, notificaciones de likes, respuestas y follows, posts nuevos en vivo (SSE), perfiles editables con foto, búsqueda de usuarios, sugerencias de cuentas para seguir y diseño mobile-first. Se usa también con teclado y lector de pantalla, y se puede instalar como app.
-Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
+Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**. Responde al enunciado del challenge técnico de The Flock, que está (en inglés) en [docs/challenge.md](docs/challenge.md).
 
 **Demo pública:** https://pulse-7ik4.onrender.com (cuenta demo en [Credenciales de ejemplo](#credenciales-de-ejemplo)). Corre en el plan gratuito de Render: si nadie la usó en los últimos 15 minutos, la primera carga tarda cerca de un minuto. Cómo está desplegada: [Despliegue en Render](#despliegue-en-render).
 
