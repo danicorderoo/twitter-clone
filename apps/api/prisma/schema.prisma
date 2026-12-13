@@ -18,6 +18,8 @@ model User {
   username       String    @unique
   displayName    String    @map("display_name")
   bio            String    @default("")
+  /// Nombre de archivo del avatar en el almacenamiento (`uuid.ext`); null si no tiene.
+  avatarPath     String?   @map("avatar_path")
   passwordHash   String    @map("password_hash")
   followerCount  Int       @default(0) @map("follower_count")
   followingCount Int       @default(0) @map("following_count")

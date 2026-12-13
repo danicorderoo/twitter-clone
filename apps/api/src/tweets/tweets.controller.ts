@@ -29,7 +29,7 @@ import { CreateTweetDto, CreateTweetForm } from './dto/create-tweet.dto.js';
 import {
   ImageUploadInterceptor,
   type UploadedImage,
-} from './image-upload.interceptor.js';
+} from '../media/image-upload.interceptor.js';
 import { TweetResponse } from './dto/tweet.response.js';
 import { tweetIdPipe } from './tweet-id.js';
 import { TweetsService } from './tweets.service.js';

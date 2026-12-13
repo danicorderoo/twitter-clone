@@ -30,13 +30,20 @@ function ProfileHeader({ profile }: { profile: UserProfile }) {
     >
       {/* Primera fila: avatar + acción principal */}
       <div className="flex justify-between items-start gap-4">
-        <Avatar id={profile.id} name={profile.displayName} size="lg" />
+        <Avatar
+          id={profile.id}
+          name={profile.displayName}
+          size="lg"
+          avatarUrl={profile.avatarUrl}
+        />
         {profile.isMe ? (
           <div className="flex items-center gap-2">
             <EditProfileDialog
               username={profile.username}
               initialDisplayName={profile.displayName}
               initialBio={profile.bio}
+              initialAvatarUrl={profile.avatarUrl}
+              userId={profile.id}
             />
             {/* Sin barra lateral en mobile, cerrar sesión vive en el perfil propio. */}
             <div className="sm:hidden">

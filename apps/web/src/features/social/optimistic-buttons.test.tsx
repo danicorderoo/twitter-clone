@@ -16,13 +16,19 @@ const post: Tweet = {
   content: 'A post',
   createdAt: new Date().toISOString(),
   imageUrl: null,
-  author: { id: 'b0b0b0b0-0000-4000-8000-000000000002', username: 'beto', displayName: 'Beto' },
+  author: {
+    avatarUrl: null,
+    id: 'b0b0b0b0-0000-4000-8000-000000000002',
+    username: 'beto',
+    displayName: 'Beto',
+  },
   likeCount: 2,
   likedByMe: false,
   isMine: false,
 };
 
 const me: CurrentUser = {
+  avatarUrl: null,
   id: '6f1c0e4a-1111-4222-8333-944445555666',
   email: 'ana@pulse.test',
   username: 'ana',

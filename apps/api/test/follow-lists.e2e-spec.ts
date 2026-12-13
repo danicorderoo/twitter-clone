@@ -87,7 +87,15 @@ describe('Listas de seguidores y seguidos', () => {
     ]);
     expect(res.body.nextCursor).toBeNull();
     expect(Object.keys(res.body.items[0]).sort()).toEqual(
-      ['bio', 'displayName', 'followedByMe', 'id', 'isMe', 'username'].sort(),
+      [
+        'avatarUrl',
+        'bio',
+        'displayName',
+        'followedByMe',
+        'id',
+        'isMe',
+        'username',
+      ].sort(),
     ); // nada de email ni hash
   });
 

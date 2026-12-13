@@ -8,6 +8,7 @@ import { FollowList } from './FollowList';
 import type { UserSummary } from './social-cache';
 
 const me: CurrentUser = {
+  avatarUrl: null,
   id: '6f1c0e4a-1111-4222-8333-944445555666',
   email: 'ana@pulse.test',
   username: 'ana',
@@ -20,6 +21,7 @@ const me: CurrentUser = {
 };
 
 const makeUser = (n: number, username = `user${n}`): UserSummary => ({
+  avatarUrl: null,
   id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
   username,
   displayName: `User ${n}`,

@@ -1,7 +1,19 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Query,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
+  ApiBody,
+  ApiConsumes,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -10,7 +22,12 @@ import {
 } from '@nestjs/swagger';
 import { type AuthUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ErrorResponse } from '../common/dto/error.response.js';
+import {
+  createImageUploadInterceptor,
+  type UploadedImage,
+} from '../media/image-upload.interceptor.js';
 import { SearchUsersQuery } from './dto/search-users.query.js';
+import { UpdateAvatarForm } from './dto/update-avatar.form.js';
 import { UpdateMeDto } from './dto/update-me.dto.js';
 import { UserProfileResponse } from './dto/user-profile.response.js';
 import { UserSearchResponse } from './dto/user-summary.response.js';
@@ -72,5 +89,33 @@ export class UsersController {
     @Body() dto: UpdateMeDto,
   ): Promise<UserProfileResponse> {
     return this.users.updateMe(user.id, dto);
+  }
+
+  @Patch('me/avatar')
+  @UseInterceptors(createImageUploadInterceptor('avatar'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateAvatarForm })
+  @ApiOperation({
+    summary: 'Subir o reemplazar el avatar del perfil propio',
+    description:
+      'Reemplaza el avatar anterior (su archivo se borra). La respuesta es el perfil actualizado.',
+  })
+  @ApiOkResponse({ type: UserProfileResponse })
+  @ApiBadRequestResponse({
+    type: ErrorResponse,
+    description:
+      '`INVALID_IMAGE` (sin archivo, o no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)',
+  })
+  updateAvatar(
+    @CurrentUser() user: AuthUser,
+    @UploadedFile() file: UploadedImage | undefined,
+  ): Promise<UserProfileResponse> {
+    if (!file) {
+      throw new BadRequestException({
+        code: 'INVALID_IMAGE',
+        message: 'Falta el archivo del avatar (campo `avatar`)',
+      });
+    }
+    return this.users.updateAvatar(user.id, file.buffer);
   }
 }

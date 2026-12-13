@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { LIMITS } from '@tc/shared';
 import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { userIdByUsername } from '../common/user-lookup.js';
+import { mediaUrl } from '../media/media-url.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UserPageResponse } from './dto/user-summary.response.js';
 
@@ -12,6 +13,7 @@ const summary = {
   username: true,
   displayName: true,
   bio: true,
+  avatarPath: true,
 } as const;
 
 @Injectable()
@@ -67,8 +69,9 @@ export class FollowListsService {
 
     const last = page.at(-1);
     return {
-      items: page.map(({ user }) => ({
+      items: page.map(({ user: { avatarPath, ...user } }) => ({
         ...user,
+        avatarUrl: mediaUrl(avatarPath),
         followedByMe: followed.has(user.id),
         isMe: user.id === viewerId,
       })),

@@ -12,6 +12,7 @@ type Tweet = components['schemas']['TweetResponse'];
 type CurrentUser = components['schemas']['CurrentUserResponse'];
 
 const me: CurrentUser = {
+  avatarUrl: null,
   id: '6f1c0e4a-1111-4222-8333-944445555666',
   email: 'ana@pulse.test',
   username: 'ana',
@@ -29,7 +30,12 @@ function tweet(overrides: Partial<Tweet> = {}): Tweet {
     content: 'An older post',
     createdAt: new Date(Date.now() - 3 * 60_000).toISOString(),
     imageUrl: null,
-    author: { id: 'b0b0b0b0-0000-4000-8000-000000000002', username: 'beto', displayName: 'Beto' },
+    author: {
+      avatarUrl: null,
+      id: 'b0b0b0b0-0000-4000-8000-000000000002',
+      username: 'beto',
+      displayName: 'Beto',
+    },
     likeCount: 2,
     likedByMe: false,
     isMine: false,
@@ -85,7 +91,7 @@ describe('Componer un post', () => {
       content: 'Hello Pulse',
       createdAt: new Date().toISOString(),
       imageUrl: null,
-      author: { id: me.id, username: me.username, displayName: me.displayName },
+      author: { avatarUrl: null, id: me.id, username: me.username, displayName: me.displayName },
       likeCount: 0,
       isMine: true,
     });

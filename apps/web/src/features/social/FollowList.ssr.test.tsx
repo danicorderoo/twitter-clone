@@ -10,6 +10,7 @@ const page: UserPage = {
     username: `user${n}`,
     displayName: `User ${n}`,
     bio: '',
+    avatarUrl: null,
     followedByMe: false,
     isMe: false,
   })),

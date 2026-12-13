@@ -110,3 +110,31 @@ describe('<Avatar />', () => {
     expect(hue1).toBe(hue2);
   });
 });
+
+describe('<Avatar /> con foto subida', () => {
+  const id = '550e8400-e29b-41d4-a716-446655440000';
+  const avatarUrl = '/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png';
+
+  it('muestra la foto en lugar de las iniciales, con el mismo tamaño', () => {
+    const { container } = render(
+      <Avatar id={id} name="Ana García" size="lg" avatarUrl={avatarUrl} />,
+    );
+    const img = container.querySelector('img');
+    expect(img).toHaveAttribute('src', avatarUrl);
+    expect(screen.queryByText('AG')).not.toBeInTheDocument();
+    expect(container.firstElementChild).toHaveClass('size-16');
+  });
+
+  it('es decorativa: alt vacío y fuera del árbol accesible (el nombre ya está al lado)', () => {
+    const { container } = render(<Avatar id={id} name="Ana García" avatarUrl={avatarUrl} />);
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('con avatarUrl null vuelve al placeholder con iniciales', () => {
+    const { container } = render(<Avatar id={id} name="Ana García" avatarUrl={null} />);
+    expect(screen.getByText('AG')).toBeInTheDocument();
+    expect(container.querySelector('img')).toBeNull();
+  });
+});
