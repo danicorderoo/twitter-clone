@@ -1,4 +1,9 @@
-import { createFollow, createLike, createTweet, createUser } from './factories.js';
+import {
+  createFollow,
+  createLike,
+  createTweet,
+  createUser,
+} from './factories.js';
 import { disconnectTestDb, resetDb, testPrisma } from './helpers/db.js';
 
 describe('modelo de dominio (tweets, follows, likes)', () => {
@@ -10,7 +15,9 @@ describe('modelo de dominio (tweets, follows, likes)', () => {
     await createFollow(ana, beto);
 
     await expect(
-      testPrisma().follow.create({ data: { followerId: ana.id, followingId: beto.id } }),
+      testPrisma().follow.create({
+        data: { followerId: ana.id, followingId: beto.id },
+      }),
     ).rejects.toMatchObject({ code: 'P2002' });
   });
 
@@ -50,7 +57,11 @@ describe('modelo de dominio (tweets, follows, likes)', () => {
       testPrisma().user.findUniqueOrThrow({ where: { id: beto.id } }),
       testPrisma().tweet.findUniqueOrThrow({ where: { id: tweet.id } }),
     ]);
-    expect(anaDb).toMatchObject({ tweetCount: 1, followerCount: 1, followingCount: 0 });
+    expect(anaDb).toMatchObject({
+      tweetCount: 1,
+      followerCount: 1,
+      followingCount: 0,
+    });
     expect(betoDb).toMatchObject({ followingCount: 1 });
     expect(tweetDb.likeCount).toBe(1);
   });

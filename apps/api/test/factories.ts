@@ -1,6 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { hash } from '@node-rs/argon2';
-import type { Follow, Like, Session, Tweet, User } from '../src/generated/prisma/client.js';
+import type {
+  Follow,
+  Like,
+  Session,
+  Tweet,
+  User,
+} from '../src/generated/prisma/client.js';
 import { testPrisma } from './helpers/db.js';
 
 /** Contraseña de todos los usuarios de test (cumple los límites de `@tc/shared`). */
@@ -58,7 +64,10 @@ interface TweetOverrides {
 }
 
 /** Crea un tweet del autor y suma su `tweetCount`, como lo haría la API. */
-export async function createTweet(author: User, overrides: TweetOverrides = {}): Promise<Tweet> {
+export async function createTweet(
+  author: User,
+  overrides: TweetOverrides = {},
+): Promise<Tweet> {
   sequence += 1;
   const [tweet] = await testPrisma().$transaction([
     testPrisma().tweet.create({
@@ -69,17 +78,31 @@ export async function createTweet(author: User, overrides: TweetOverrides = {}):
         ...(overrides.createdAt && { createdAt: overrides.createdAt }),
       },
     }),
-    testPrisma().user.update({ where: { id: author.id }, data: { tweetCount: { increment: 1 } } }),
+    testPrisma().user.update({
+      where: { id: author.id },
+      data: { tweetCount: { increment: 1 } },
+    }),
   ]);
   return tweet;
 }
 
 /** `follower` sigue a `following`; actualiza ambos contadores. */
-export async function createFollow(follower: User, following: User): Promise<Follow> {
+export async function createFollow(
+  follower: User,
+  following: User,
+): Promise<Follow> {
   const [follow] = await testPrisma().$transaction([
-    testPrisma().follow.create({ data: { followerId: follower.id, followingId: following.id } }),
-    testPrisma().user.update({ where: { id: follower.id }, data: { followingCount: { increment: 1 } } }),
-    testPrisma().user.update({ where: { id: following.id }, data: { followerCount: { increment: 1 } } }),
+    testPrisma().follow.create({
+      data: { followerId: follower.id, followingId: following.id },
+    }),
+    testPrisma().user.update({
+      where: { id: follower.id },
+      data: { followingCount: { increment: 1 } },
+    }),
+    testPrisma().user.update({
+      where: { id: following.id },
+      data: { followerCount: { increment: 1 } },
+    }),
   ]);
   return follow;
 }
@@ -88,7 +111,10 @@ export async function createFollow(follower: User, following: User): Promise<Fol
 export async function createLike(user: User, tweet: Tweet): Promise<Like> {
   const [like] = await testPrisma().$transaction([
     testPrisma().like.create({ data: { userId: user.id, tweetId: tweet.id } }),
-    testPrisma().tweet.update({ where: { id: tweet.id }, data: { likeCount: { increment: 1 } } }),
+    testPrisma().tweet.update({
+      where: { id: tweet.id },
+      data: { likeCount: { increment: 1 } },
+    }),
   ]);
   return like;
 }
