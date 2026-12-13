@@ -13,7 +13,12 @@ const post = (n: number): Tweet => ({
   content: `Post number ${n}`,
   createdAt: new Date(Date.now() - n * 60_000).toISOString(),
   imageUrl: null,
-  author: { id: 'b0b0b0b0-0000-4000-8000-000000000002', username: 'beto', displayName: 'Beto' },
+  author: {
+    avatarUrl: null,
+    id: 'b0b0b0b0-0000-4000-8000-000000000002',
+    username: 'beto',
+    displayName: 'Beto',
+  },
   likeCount: 0,
   likedByMe: false,
   isMine: false,
@@ -32,6 +37,28 @@ describe('Timeline', () => {
     expect(await screen.findByText('Post number 1')).toBeInTheDocument();
     expect(screen.getAllByTestId('tweet-card')).toHaveLength(2);
     expect(screen.getByTestId('timeline-end')).toBeInTheDocument();
+  });
+
+  it('muestra la foto del autor si la subió, y las iniciales si no', async () => {
+    const withPhoto: Tweet = {
+      ...post(1),
+      author: {
+        ...post(1).author,
+        avatarUrl: '/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png',
+      },
+    };
+    server.use(
+      http.get('/api/timeline', () =>
+        HttpResponse.json({ items: [withPhoto, post(2)], nextCursor: null }),
+      ),
+    );
+
+    renderWithProviders(<Timeline />);
+
+    const [first, second] = await screen.findAllByTestId('tweet-card');
+    expect(first!.querySelector('img')).toHaveAttribute('src', withPhoto.author.avatarUrl);
+    expect(second!.querySelector('img')).toBeNull();
+    expect(second).toHaveTextContent('B');
   });
 
   it('sin posts muestra el estado vacío con un enlace a la búsqueda', async () => {

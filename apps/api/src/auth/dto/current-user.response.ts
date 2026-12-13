@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type { User } from '../../generated/prisma/client.js';
+import { mediaUrl } from '../../media/media-url.js';
 
 /** La cuenta de quien tiene la sesión. Nunca incluye el hash de la contraseña. */
 export class CurrentUserResponse {
@@ -17,6 +18,14 @@ export class CurrentUserResponse {
 
   @ApiProperty({ example: '' })
   bio!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png',
+    description: 'URL del avatar subido, o null si usa el de iniciales',
+  })
+  avatarUrl!: string | null;
 
   @ApiProperty()
   followerCount!: number;
@@ -38,6 +47,7 @@ export function toCurrentUserResponse(user: User): CurrentUserResponse {
     username: user.username,
     displayName: user.displayName,
     bio: user.bio,
+    avatarUrl: mediaUrl(user.avatarPath),
     followerCount: user.followerCount,
     followingCount: user.followingCount,
     tweetCount: user.tweetCount,

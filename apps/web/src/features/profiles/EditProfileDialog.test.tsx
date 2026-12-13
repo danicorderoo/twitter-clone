@@ -13,12 +13,14 @@
 
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { components } from '@/lib/api/schema';
 import { profileKey } from '@/features/social/social-cache';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { EditProfileDialog } from './EditProfileDialog';
+
+vi.mock('next/navigation', async () => (await import('@/test/router')).mockNavigation());
 
 /**
  * jsdom no implementa `HTMLDialogElement.showModal()` ni `.close()`.
@@ -43,6 +45,7 @@ type UserProfile = components['schemas']['UserProfileResponse'];
 
 /** Perfil por defecto del usuario de sesión. */
 const baseProfile: UserProfile = {
+  avatarUrl: null,
   id: '6f1c0e4a-1111-4222-8333-944445555666',
   username: 'ana',
   displayName: 'Ana Bello',
@@ -62,6 +65,7 @@ function setup(profile: UserProfile = baseProfile) {
       username={profile.username}
       initialDisplayName={profile.displayName}
       initialBio={profile.bio}
+      userId={profile.id}
     />,
   );
   // Precarga el perfil en caché para que la actualización optimista lo encuentre.

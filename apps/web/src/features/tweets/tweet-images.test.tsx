@@ -14,6 +14,7 @@ type Tweet = components['schemas']['TweetResponse'];
 type CurrentUser = components['schemas']['CurrentUserResponse'];
 
 const me: CurrentUser = {
+  avatarUrl: null,
   id: '6f1c0e4a-1111-4222-8333-944445555666',
   email: 'ana@pulse.test',
   username: 'ana',
@@ -33,7 +34,7 @@ function created(overrides: Partial<Tweet> = {}): Tweet {
     content: '',
     createdAt: new Date().toISOString(),
     imageUrl: MEDIA_URL,
-    author: { id: me.id, username: me.username, displayName: me.displayName },
+    author: { avatarUrl: null, id: me.id, username: me.username, displayName: me.displayName },
     likeCount: 0,
     likedByMe: false,
     isMine: true,

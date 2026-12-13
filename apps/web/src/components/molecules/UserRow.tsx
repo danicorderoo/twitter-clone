@@ -6,6 +6,8 @@ export interface UserRowData {
   id: string;
   username: string;
   displayName: string;
+  /** Foto subida; sin ella se muestran las iniciales. */
+  avatarUrl?: string | null;
 }
 
 export interface UserRowProps {
@@ -22,7 +24,7 @@ export function UserRow({ user, children }: UserRowProps) {
       data-testid="user-row"
       className="flex items-center gap-3 hover:bg-hover px-4 py-3 border-border border-b transition-colors duration-150"
     >
-      <Avatar id={user.id} name={user.displayName} />
+      <Avatar id={user.id} name={user.displayName} avatarUrl={user.avatarUrl} />
       <div className="flex-1 min-w-0">
         <Link
           href={href}

@@ -67,6 +67,7 @@ describe('PATCH /api/users/me', () => {
       tweetCount: 0,
       isMe: true,
       followedByMe: false,
+      avatarUrl: null,
     });
     expect(await stored(ana)).toMatchObject({
       displayName: 'Ana Editada',
@@ -93,10 +94,7 @@ describe('PATCH /api/users/me', () => {
   it('cuerpo vacío responde 200 sin cambiar nada', async () => {
     const { ana, sid } = await setup();
 
-    const res = await http()
-      .patch('/api/users/me')
-      .set('Cookie', sid)
-      .send({});
+    const res = await http().patch('/api/users/me').set('Cookie', sid).send({});
 
     expect(res.status).toBe(200);
     expect(res.body.displayName).toBe('Ana Original');

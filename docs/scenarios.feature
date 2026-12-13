@@ -250,3 +250,31 @@ Característica: Pulido inspirado en X (07)
     Cuando completo el formulario con el username "Search"
     Entonces veo "This username is reserved." junto al campo username
     Y no se crea la cuenta
+
+Característica: Foto de perfil (08)
+
+  @08-1.1 @08-2.1 @08-2.5
+  Escenario: Subir una foto de perfil
+    Dado que estoy en mi perfil
+    Cuando abro "Edit profile", elijo una foto PNG y guardo
+    Entonces veo mi foto en la cabecera del perfil sin recargar
+    Y mis posts muestran la foto en lugar de las iniciales
+
+  @08-1.4
+  Escenario: Reemplazar la foto borra la anterior
+    Dado que ya tengo una foto de perfil
+    Cuando subo otra
+    Entonces la anterior ya no está en "/api/media"
+
+  @08-2.2
+  Escenario: Una foto inválida se avisa antes de subir
+    Dado que abrí "Edit profile"
+    Cuando elijo un archivo SVG
+    Entonces veo "Choose a JPEG, PNG, GIF or WebP image."
+    Y no se sube nada
+
+  @08-2.4
+  Escenario: Reintentar después de un error no vuelve a subir la foto
+    Dado que elegí una foto y el guardado del nombre falló
+    Cuando vuelvo a tocar "Save"
+    Entonces se guarda el nombre y la foto se subió una sola vez

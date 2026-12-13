@@ -45,6 +45,7 @@ describe('POST /api/auth/register', () => {
       username: 'ana_b',
       displayName: 'Ana Bello',
       bio: '',
+      avatarUrl: null,
       followerCount: 0,
       followingCount: 0,
       tweetCount: 0,

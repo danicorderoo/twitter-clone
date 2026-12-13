@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-// Archivo variable con eje de ancho, autoalojada (sin depender de Google Fonts en el build).
 import '@fontsource-variable/archivo/wdth.css';
 import './globals.css';
+import { FaviconPulse } from '@/components/atoms/FaviconPulse';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
@@ -21,7 +21,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en">
-      <body className="min-h-dvh bg-background font-sans text-base text-foreground antialiased">
+      <body className="bg-background min-h-dvh font-sans text-foreground text-base antialiased">
+        <FaviconPulse />
         <Providers>{children}</Providers>
       </body>
     </html>
