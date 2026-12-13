@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Plano ultramar -->
-  <rect width="32" height="32" fill="#0047ff"/>
-  <!-- Grilla 4×4: líneas blancas al 16% (--accent-grid) -->
-  <!-- Verticales: x = 8, 16, 24 -->
-  <line x1="8"  y1="0" x2="8"  y2="32" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-  <line x1="16" y1="0" x2="16" y2="32" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-  <line x1="24" y1="0" x2="24" y2="32" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-  <!-- Horizontales: y = 8, 16, 24 -->
-  <line x1="0" y1="8"  x2="32" y2="8"  stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-  <line x1="0" y1="16" x2="32" y2="16" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-  <line x1="0" y1="24" x2="32" y2="24" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <!-- Fondo: papel en claro, casi negro de noche -->
+  <style>
+    rect.bg   { fill: #ffffff; }
+    rect.dot  { fill: #0047ff; }
+    @media (prefers-color-scheme: dark) {
+      rect.bg  { fill: #0b0b0c; }
+    }
+  </style>
+  <rect class="bg"  width="32" height="32"/>
+  <!-- Cuadrado ultramar centrado: 12×12 en el centro de 32×32 → offset 10 -->
+  <rect class="dot" x="10" y="10" width="12" height="12"/>
 </svg>
