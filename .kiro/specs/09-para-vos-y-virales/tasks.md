@@ -10,7 +10,7 @@ Rama `spec/09-para-vos-y-virales`, un commit por tarea (código + tests + esta l
   - Módulo `feed`, `GET /api/feed/for-you`, puntaje en SQL, cursor `{ asOf, score, id }` con su codec, Swagger y contrato regenerado. Tests de integración y unitario del cursor.
   - _Requisitos: 1.1–1.4_
 
-- [ ] 3. Posts virales: API
+- [x] 3. Posts virales: API
   - `GET /api/tweets/trending`, `TrendingQuery`, `recentLikes`, migración `likes_created_at_index`, Swagger y contrato. Tests de integración.
   - _Requisitos: 2.1–2.3_
 

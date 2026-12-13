@@ -214,6 +214,67 @@
         ]
       }
     },
+    "/api/tweets/trending": {
+      "get": {
+        "description": "Por likes de las últimas 24 horas, luego por likes totales y luego por el más nuevo. Solo posts con al menos un like en esa ventana; sin cursor.",
+        "operationId": "TweetsController_trending",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cuántos posts virales traer",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10,
+              "default": 3,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR: limit no es un entero entre 1 y 10",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Posts virales: los que más likes recibieron en las últimas 24 horas",
+        "tags": [
+          "tweets"
+        ]
+      }
+    },
     "/api/tweets": {
       "post": {
         "description": "JSON con `content`, o `multipart/form-data` con `content` y/o `image`. El texto es obligatorio salvo que haya imagen.",
@@ -1465,22 +1526,6 @@
           "password"
         ]
       },
-      "CreateTweetForm": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "string",
-            "example": "Shipping the timeline today.",
-            "maxLength": 280,
-            "description": "Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen."
-          },
-          "image": {
-            "type": "string",
-            "format": "binary",
-            "description": "JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart."
-          }
-        }
-      },
       "TweetAuthorResponse": {
         "type": "object",
         "properties": {
@@ -1509,6 +1554,89 @@
           "displayName",
           "avatarUrl"
         ]
+      },
+      "TrendingTweetResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "content": {
+            "type": "string",
+            "example": "Shipping the timeline today."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp",
+            "description": "URL de la imagen adjunta, o null si no tiene"
+          },
+          "author": {
+            "$ref": "#/components/schemas/TweetAuthorResponse"
+          },
+          "likeCount": {
+            "type": "number"
+          },
+          "likedByMe": {
+            "type": "boolean",
+            "description": "Si quien pide le dio like"
+          },
+          "isMine": {
+            "type": "boolean",
+            "description": "Si quien pide es el autor (puede borrarlo)"
+          },
+          "recentLikes": {
+            "type": "number",
+            "example": 12,
+            "description": "Likes recibidos en las últimas 24 horas"
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "createdAt",
+          "imageUrl",
+          "author",
+          "likeCount",
+          "likedByMe",
+          "isMine",
+          "recentLikes"
+        ]
+      },
+      "TrendingResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendingTweetResponse"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateTweetForm": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "example": "Shipping the timeline today.",
+            "maxLength": 280,
+            "description": "Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen."
+          },
+          "image": {
+            "type": "string",
+            "format": "binary",
+            "description": "JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart."
+          }
+        }
       },
       "TweetResponse": {
         "type": "object",

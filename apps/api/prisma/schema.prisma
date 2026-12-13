@@ -88,5 +88,7 @@ model Like {
 
   @@id([userId, tweetId])
   @@index([tweetId])
+  // "Trending on Pulse": likes de las últimas 24 horas.
+  @@index([createdAt])
   @@map("likes")
 }
