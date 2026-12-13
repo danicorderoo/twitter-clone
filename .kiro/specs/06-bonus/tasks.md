@@ -12,7 +12,7 @@
   - Dockerfiles multi-stage y servicios `api` y `web` en `docker-compose.yml`; probar `docker compose up --build` desde un clon limpio; documentar en el README.
   - _Requisitos: 1.1, 1.2_
 
-- [ ] 4. (Opcional) Eventos en vivo: API
+- [x] 4. (Opcional) Eventos en vivo: API
   - Módulo `events` (`EventsService`, `GET /api/events` con latido), aviso desde `TweetsService.create` después de la transacción, Swagger y contrato. Unitarios e integración por HTTP real.
   - _Requisitos: 3.1, 3.2, 3.6_
 

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { EventsModule } from '../events/events.module.js';
 import { MediaModule } from '../media/media.module.js';
 import { TimelineController } from './timeline.controller.js';
 import { TimelineService } from './timeline.service.js';
@@ -7,7 +8,7 @@ import { TweetsController } from './tweets.controller.js';
 import { TweetsService } from './tweets.service.js';
 
 @Module({
-  imports: [MediaModule],
+  imports: [MediaModule, EventsModule],
   controllers: [TweetsController, TimelineController],
   providers: [TweetsService, TimelineService, TrendingService],
   exports: [TweetsService],

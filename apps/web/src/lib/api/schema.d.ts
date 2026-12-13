@@ -197,6 +197,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Eventos en vivo de mi sesión (Server-Sent Events)
+         * @description Stream que no termina. Eventos: `post` (`{ id, authorId }`, post nuevo de una cuenta que sigo) y `ping` (latido cada 25 s, sin datos útiles). Los eventos ocurridos mientras no había conexión no se reenvían.
+         */
+        get: operations["EventsController_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/feed/for-you": {
         parameters: {
             query?: never;
@@ -1050,6 +1070,35 @@ export interface operations {
             };
             /** @description `MEDIA_NOT_FOUND` */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EventsController_stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stream `text/event-stream` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Sin sesión */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

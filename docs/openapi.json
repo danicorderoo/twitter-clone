@@ -589,6 +589,44 @@
         ]
       }
     },
+    "/api/events": {
+      "get": {
+        "description": "Stream que no termina. Eventos: `post` (`{ id, authorId }`, post nuevo de una cuenta que sigo) y `ping` (latido cada 25 s, sin datos útiles). Los eventos ocurridos mientras no había conexión no se reenvían.",
+        "operationId": "EventsController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stream `text/event-stream`",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Eventos en vivo de mi sesión (Server-Sent Events)",
+        "tags": [
+          "events"
+        ]
+      }
+    },
     "/api/feed/for-you": {
       "get": {
         "description": "Puntaje (likes + 1) / (horas + 2)^1.5, descendente, y luego id. El cursor fija el instante de la primera página: el orden no cambia entre páginas y lo publicado después no entra en esa recorrida.",
