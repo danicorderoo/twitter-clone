@@ -768,6 +768,130 @@
         ]
       }
     },
+    "/api/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "El `nextCursor` de la página anterior",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_CURSOR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Mis notificaciones, de la más nueva a la más vieja, de a 20",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/unread-count": {
+      "get": {
+        "operationId": "NotificationsController_unreadCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Cuántas notificaciones no leí",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "operationId": "NotificationsController_markRead",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Marcadas"
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Marcar todas mis notificaciones como leídas hasta ahora",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/feed/for-you": {
       "get": {
         "description": "Puntaje (likes + 1) / (horas + 2)^1.5, descendente, y luego id. El cursor fija el instante de la primera página: el orden no cambia entre páginas y lo publicado después no entra en esa recorrida.",
@@ -1956,6 +2080,113 @@
             "description": "JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart."
           }
         }
+      },
+      "NotificationType": {
+        "type": "string",
+        "enum": [
+          "like",
+          "reply",
+          "follow"
+        ]
+      },
+      "NotificationTweetResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "content": {
+            "type": "string",
+            "example": "Shipping the timeline today."
+          }
+        },
+        "required": [
+          "id",
+          "content"
+        ]
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationType"
+              }
+            ]
+          },
+          "actor": {
+            "description": "Quién dio el like, respondió o siguió",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TweetAuthorResponse"
+              }
+            ]
+          },
+          "tweet": {
+            "nullable": true,
+            "description": "`like`: el post que recibió el like; `reply`: la respuesta; `follow`: null",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationTweetResponse"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": "boolean",
+            "description": "false si llegó después de la última vez que se marcaron leídas"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "actor",
+          "tweet",
+          "createdAt",
+          "read"
+        ]
+      },
+      "NotificationPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor opaco para la página siguiente; `null` si no hay más"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "UnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "count"
+        ]
       },
       "FollowStateResponse": {
         "type": "object",

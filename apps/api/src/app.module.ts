@@ -6,6 +6,7 @@ import { EventsModule } from './events/events.module.js';
 import { envFilePaths, validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { SocialModule } from './social/social.module.js';
 import { TweetsModule } from './tweets/tweets.module.js';
 import { MediaModule } from './media/media.module.js';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module.js';
     EventsModule,
     MediaModule,
     SocialModule,
+    NotificationsModule,
     UsersModule,
   ],
 })

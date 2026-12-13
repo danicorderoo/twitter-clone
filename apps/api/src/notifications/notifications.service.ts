@@ -1,11 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { LIMITS } from '@tc/shared';
+import { decodeCursor, encodeCursor, keysetBefore } from '../common/cursor.js';
 import { EventsService } from '../events/events.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { mediaUrl } from '../media/media-url.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type {
+  NotificationPageResponse,
+  UnreadCountResponse,
+} from './dto/notification.response.js';
 
 type Tx = Prisma.TransactionClient;
 
 /**
- * Crea y borra notificaciones dentro de la transacción de lo que las origina (like, respuesta,
+ * Lee, crea y borra notificaciones. Las escrituras van dentro de la transacción de lo que las origina (like, respuesta,
  * follow), y avisa en vivo después de confirmarla. Nunca notifica lo propio; la unicidad la
  * garantiza el índice `notifications_once` (`ON CONFLICT DO NOTHING`).
  */
@@ -13,7 +21,83 @@ type Tx = Prisma.TransactionClient;
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
-  constructor(private readonly events: EventsService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: EventsService,
+  ) {}
+
+  /**
+   * Notificaciones de `userId` por `(createdAt DESC, id DESC)` con cursor, como el timeline.
+   * "Leída" se calcula contra su `notificationsReadAt`, leído una vez por pedido.
+   */
+  async list(
+    userId: string,
+    cursor?: string,
+  ): Promise<NotificationPageResponse> {
+    const after = cursor === undefined ? undefined : decodeCursor(cursor);
+    const where: Prisma.NotificationWhereInput = { recipientId: userId };
+    const [{ notificationsReadAt }, rows] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { notificationsReadAt: true },
+      }),
+      this.prisma.notification.findMany({
+        where: after ? { AND: [where, keysetBefore(after)] } : where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: LIMITS.pageSize + 1,
+        include: {
+          actor: {
+            select: {
+              id: true,
+              username: true,
+              displayName: true,
+              avatarPath: true,
+            },
+          },
+          tweet: { select: { id: true, content: true } },
+        },
+      }),
+    ]);
+    const items = rows.slice(0, LIMITS.pageSize);
+    const last = items.at(-1);
+    return {
+      items: items.map(({ id, type, actor, tweet, createdAt }) => ({
+        id,
+        type,
+        actor: {
+          id: actor.id,
+          username: actor.username,
+          displayName: actor.displayName,
+          avatarUrl: mediaUrl(actor.avatarPath),
+        },
+        tweet,
+        createdAt: createdAt.toISOString(),
+        read: createdAt <= notificationsReadAt,
+      })),
+      nextCursor:
+        rows.length > LIMITS.pageSize && last ? encodeCursor(last) : null,
+    };
+  }
+
+  /** No leídas: las posteriores a la última lectura (usa el índice por destinataria y fecha). */
+  async unreadCount(userId: string): Promise<UnreadCountResponse> {
+    const { notificationsReadAt } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { notificationsReadAt: true },
+    });
+    const count = await this.prisma.notification.count({
+      where: { recipientId: userId, createdAt: { gt: notificationsReadAt } },
+    });
+    return { count };
+  }
+
+  /** Todas leídas hasta ahora: una fila, sin tocar las notificaciones. */
+  async markRead(userId: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { notificationsReadAt: new Date() },
+    });
+  }
 
   /** Like de `actorId` a `tweetId`: avisa a su autora. Devuelve a quién (o null si es propio o ya existía). */
   async liked(

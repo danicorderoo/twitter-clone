@@ -10,7 +10,7 @@ Rama `spec/12-notificaciones`, un commit por tarea (código + tests + esta lista
   - `NotificationsService` (crear y borrar dentro del `tx`), llamado desde likes, follows y respuestas; sin propias; `EventsService.notify` después de confirmar y solo si se creó. Tests unitarios e integración.
   - _Requisitos: 1.1–1.6, 3.1–3.2_
 
-- [ ] 3. Leer notificaciones: API
+- [x] 3. Leer notificaciones: API
   - `GET /api/notifications` (cursor), `GET /api/notifications/unread-count` y `POST /api/notifications/read`, con Swagger. Contrato regenerado. Tests de integración.
   - _Requisitos: 2.1–2.4_
 

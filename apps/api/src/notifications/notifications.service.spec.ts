@@ -1,5 +1,6 @@
 import type { EventsService } from '../events/events.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
 import { NotificationsService } from './notifications.service.js';
 
 function setup() {
@@ -11,7 +12,10 @@ function setup() {
       deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
   };
-  const service = new NotificationsService(events as unknown as EventsService);
+  const service = new NotificationsService(
+    {} as PrismaService,
+    events as unknown as EventsService,
+  );
   return {
     events,
     tx,
