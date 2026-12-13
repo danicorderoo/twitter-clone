@@ -200,15 +200,23 @@ Característica: Pulido inspirado en X (07)
     Cuando lo activo
     Entonces el foco queda en el contenido principal
 
-  @07-4.2 @07-4.4
+  @07-3.2
+  Escenario: En mobile con notch la navegación no queda debajo del indicador de inicio
+    Dado que uso Pulse en un teléfono con notch
+    Entonces la barra inferior y el botón de publicar se separan del borde por la safe area
+    Y el contenido termina por encima de la barra
+
+  @07-4.2 @07-4.3 @07-4.4
   Escenario: Las acciones confirmadas se anuncian sin mover el foco
     Dado que uso un lector de pantalla
     Cuando publico un post y la API lo confirma
     Entonces se anuncia "Your post was sent."
+    Cuando lo borro y la API lo confirma
+    Entonces se anuncia "Post deleted."
     Cuando sigo a "@ana" y la API lo confirma
     Entonces se anuncia "You followed @ana."
 
-  @07-5.1 @07-5.4
+  @07-5.1 @07-5.4 @07-5.6
   Escenario: Sugerencias de cuentas para seguir
     Dado que inicié sesión en una pantalla de 1280 px de ancho
     Y no sigo a "@ana", que es la cuenta con más seguidores
@@ -216,6 +224,11 @@ Característica: Pulido inspirado en X (07)
     Y no me muestra a mí ni a cuentas que ya sigo
     Cuando toco "Follow" en "@ana"
     Entonces su fila muestra "Following" y sus posts llegan a mi timeline
+
+  @07-5.3
+  Escenario: Un límite de sugerencias inválido se rechaza
+    Cuando pido "/api/users/suggestions?limit=11"
+    Entonces responde 400 con código "VALIDATION_ERROR" en el campo "limit"
 
   @07-5.5
   Escenario: Si fallan las sugerencias, el resto de la pantalla sigue andando
@@ -231,6 +244,14 @@ Característica: Pulido inspirado en X (07)
     Cuando presiono "l"
     Entonces ese post queda con like
 
+  @07-6.3 @07-6.4
+  Escenario: Publicar y buscar con el teclado
+    Dado que estoy en "/home" en una pantalla de 1280 px de ancho
+    Cuando presiono "n"
+    Entonces se abre el diálogo "New post"
+    Cuando lo cierro y presiono "/"
+    Entonces el foco queda en la búsqueda de la columna derecha
+
   @07-6.5 @07-6.6
   Escenario: Ayuda de atajos y atajos ignorados al escribir
     Dado que estoy en "/home"
@@ -243,6 +264,11 @@ Característica: Pulido inspirado en X (07)
   Escenario: Pulse se puede instalar
     Cuando pido "/manifest.webmanifest"
     Entonces responde con nombre "Pulse", start_url "/home" e íconos de 192 y 512 px
+
+  @07-7.2
+  Escenario: Pulse no registra un Service Worker
+    Dado que abrí Pulse en el navegador
+    Entonces no hay ningún Service Worker registrado
 
   @07-8.1 @07-8.2
   Escenario: No se puede registrar un username reservado

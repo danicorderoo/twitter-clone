@@ -34,6 +34,6 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - `app/manifest.ts`, `scripts/generate-icons.mjs` e íconos 192/512/maskable en `public/icons/`, `apple-touch-icon`. E2E del manifest y sus íconos.
   - _Requisitos: 7.1, 7.2_
 
-- [ ] 9. Documentación
+- [x] 9. Documentación
   - README: decisiones (anunciador, atajos, sugerencias sin cursor, safe area), atajos de teclado para quien evalúa, trade-offs (sin Service Worker; respuestas, reposts, bookmarks y notificaciones fuera de alcance). Escenarios Gherkin al día.
   - _Requisitos: todos_

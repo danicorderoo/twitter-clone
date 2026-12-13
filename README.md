@@ -1,6 +1,6 @@
 # Pulse
 
-**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, timeline con scroll infinito, follows, likes, perfiles editables, búsqueda de usuarios y diseño mobile-first.
+**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, timeline con scroll infinito, follows, likes, perfiles editables con foto, búsqueda de usuarios, sugerencias de cuentas para seguir y diseño mobile-first. Se usa también con teclado y lector de pantalla, y se puede instalar como app.
 Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
 
 ## Runbook
@@ -59,7 +59,7 @@ pnpm test:e2e                # E2E con Playwright, en viewport mobile (Pixel 7) 
 
 - `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración truncan `twitter_test` entre tests; nunca tocan la base de desarrollo.
 - `pnpm test:e2e` levanta la API compilada y el build de producción de la web (o reusa las que ya corren con `pnpm dev`) contra la base de **desarrollo**: cada corrida registra usuarios nuevos con nombre único. No lo corras dos veces a la vez: las dos corridas reconstruyen las mismas carpetas y usan los mismos puertos.
-- **Resultado actual**: API con 251 tests (unitarios + integración contra Postgres) y cobertura de **99.1 % de statements, 97.0 % de branches, 100 % de funciones y 99.8 % de líneas**; web con 147 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 5; y 19 E2E de Playwright en mobile y desktop: auth, rutas protegidas, proxy de la API, posts, imágenes, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir) y navegación responsive.
+- **Resultado actual**: API con 276 tests (unitarios + integración contra Postgres) y cobertura de **99.35 % de statements, 97.5 % de branches, 100 % de funciones y 100 % de líneas**; web con 184 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 9; y 14 E2E de Playwright (24 ejecuciones entre mobile y desktop; algunos son de un solo viewport): auth, rutas protegidas, proxy de la API, posts, imágenes, foto de perfil, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir), navegación responsive con skip link, atajos de teclado y el manifest de la PWA.
 - Calidad: `pnpm typecheck && pnpm lint`. La CI (GitHub Actions) corre en cada PR typecheck, lint, todos los tests, el build de producción de la API y la web y, en un job paralelo con su propio Postgres, los E2E de Playwright.
 
 ### Variables de entorno
@@ -87,6 +87,20 @@ Todas están en [`.env.example`](.env.example), con descripción y valores que f
 | Resto de las cuentas | `<username>@pulse.test` | `Password123` |
 
 Son datos de ejemplo, solo para desarrollo local.
+
+### Atajos de teclado
+
+En cualquier pantalla con sesión (`?` muestra esta misma lista):
+
+| Tecla     | Acción                                                                         |
+| --------- | ------------------------------------------------------------------------------ |
+| `j` / `k` | Post siguiente / anterior (timeline y perfil, también los que aún no cargaron) |
+| `l`       | Like o unlike del post enfocado                                                |
+| `n`       | Nuevo post                                                                     |
+| `/`       | Búsqueda (la de la columna derecha en desktop; `/search` en mobile)            |
+| `?`       | Ayuda de atajos (se cierra con `Escape`)                                       |
+
+No se disparan mientras se escribe en un campo, con un diálogo abierto ni con `Ctrl`, `Meta` o `Alt`. Con el teclado, el primer `Tab` muestra el link **Skip to content**.
 
 ### Docker
 
@@ -160,6 +174,24 @@ Propia, sin proveedores externos:
 
 `ILIKE` sobre `username` y `display_name` sin distinguir mayúsculas ni acentos (`unaccent`), con los que empiezan por el término primero y paginación por cursor sobre los dos grupos. `%` y `_` del término se buscan como texto literal.
 
+### Accesibilidad y pulido
+
+- **Anuncios**: una sola región viva `role="status"` (`aria-live="polite"`) por pantalla anuncia lo que la API confirma ("Your post was sent.", "Post deleted.", "You followed @ana.") sin mover el foco. Se anuncia al confirmarse, no al hacer clic: con la UI optimista, anunciar antes podría decir algo que después se revierte. Los errores siguen siendo `role="alert"` donde ocurren.
+- **Like accesible**: el botón se llama "Like post, 2 likes" / "Unlike post, 3 likes"; el número visible queda `aria-hidden` para no leerse dos veces.
+- **Atajos**: un solo listener de `keydown` en el layout con sesión. Las listas y el compositor _registran_ su acción en un contexto en lugar de subir su estado: la lista visible (timeline o perfil) es la que recorren `j`/`k`, con `scrollToIndex` del virtualizador para llegar a posts todavía no montados. Las tarjetas tienen `tabIndex={-1}`: enfocables por programa, sin sumar paradas al `Tab`. Solo se cancela la acción del navegador en las teclas manejadas.
+- **Notch y safe area**: `viewport-fit=cover` sin bloquear el zoom; la barra inferior y el botón flotante suman `env(safe-area-inset-bottom)` como tokens de Tailwind (`--spacing-bottom-nav-safe`), así el contenido no queda debajo del indicador de inicio.
+- **Instalable**: `app/manifest.ts` (inicio en `/home`, `standalone`) e íconos de 192 y 512 px más uno _maskable_, generados desde la "p" del logotipo con `pnpm --filter web icons`. El manifest queda fuera del proxy de sesión: el navegador lo pide sin cookie.
+
+### Sugerencias ("Who to follow")
+
+- `GET /api/users/suggestions?limit=` (3 por defecto, máximo 10): cuentas que no son la propia ni están seguidas, de más a menos seguidores y luego por username. Una sola consulta que usa el contador desnormalizado, sin `COUNT`.
+- **Sin cursor, a propósito**: es un top N corto que no se recorre, no un listado. La regla de cursor en lugar de offset aplica a las listas paginadas.
+- En la web, el módulo tiene su propia query: carga, falla (con "Retry") o queda vacío sin afectar al resto de la pantalla. Solo existe desde `lg` y en mobile ni siquiera hace la request. Al seguir, la fila queda en "Following" hasta la próxima carga, para no moverse bajo el cursor.
+
+### Usernames reservados
+
+Los perfiles viven en `/:username`, así que un usuario llamado `search` o `home` taparía una ruta de la app. La lista (`RESERVED_USERNAMES` en `@tc/shared`) se valida en la API (400 `VALIDATION_ERROR`) y en el formulario de registro, sin distinguir mayúsculas.
+
 ## Trade-offs y limitaciones
 
 - **Fan-out on read** escala bien hasta cuentas que siguen a miles de otras. Con millones de usuarios convendría fan-out on write (timeline materializado por usuario) con un híbrido para las cuentas con muchos seguidores.
@@ -171,6 +203,9 @@ Propia, sin proveedores externos:
 - **Avatares**: la foto de perfil se sube tal cual (hasta 5 MB, sin recorte ni redimensionado en el servidor; la web la recorta al cuadrado con CSS). Sin foto, un placeholder con iniciales y un color derivado del id.
 - **Sin deploy público**: se corre localmente o con Docker.
 - **Sin tiempo real**: el timeline se actualiza al publicar, al volver a la pestaña o al refrescar, no por push.
+- **Sin Service Worker**: Pulse se instala, pero no funciona offline. Todo lo que muestra es contenido con sesión que tiene que estar al día; cachearlo sin una estrategia de invalidación mostraría datos viejos o de otra sesión. Un Service Worker que solo cachee el shell y los assets sería el paso siguiente.
+- **Atajos con la tecla mantenida**: `j` llega hasta el último post cargado y sigue cuando llega la página siguiente (que se pide al acercarse al final).
+- **Fuera de alcance**: respuestas, reposts, bookmarks, mensajes directos y notificaciones. El modelo los admitiría como tablas nuevas sobre usuarios y posts, con el mismo patrón de unicidad y contadores en transacción.
 
 ## Uso de herramientas de IA
 
