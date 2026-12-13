@@ -58,7 +58,8 @@ pnpm test:e2e                # E2E con Playwright, en viewport mobile (Pixel 7) 
 ```
 
 - `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración truncan `twitter_test` entre tests; nunca tocan la base de desarrollo.
-- `pnpm test:e2e` levanta la API compilada y la web (o reusa las que ya corren con `pnpm dev`) contra la base de **desarrollo**: cada corrida registra usuarios nuevos con nombre único.
+- `pnpm test:e2e` levanta la API compilada y el build de producción de la web (o reusa las que ya corren con `pnpm dev`) contra la base de **desarrollo**: cada corrida registra usuarios nuevos con nombre único. No lo corras dos veces a la vez: las dos corridas reconstruyen las mismas carpetas y usan los mismos puertos.
+- **Resultado actual**: API con 251 tests (unitarios + integración contra Postgres) y cobertura de **99.1 % de statements, 97.0 % de branches, 100 % de funciones y 99.8 % de líneas**; web con 147 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 5; y 17 E2E de Playwright (auth, rutas protegidas, proxy de la API, posts, imágenes y navegación responsive, en mobile y desktop).
 - Calidad: `pnpm typecheck && pnpm lint`. La CI (GitHub Actions) corre typecheck, lint, todos los tests y el build de producción de la API y la web en cada PR.
 
 ### Variables de entorno
