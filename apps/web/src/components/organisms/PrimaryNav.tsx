@@ -22,7 +22,7 @@ export function PrimaryNav({ items, action, footer }: PrimaryNavProps) {
       <Link
         href="/home"
         data-testid="nav-logo"
-        aria-label="Pulse — home"
+        aria-label="Pulse"
         className="hidden sm:flex sm:justify-center lg:justify-start sm:items-center lg:gap-4 hover:bg-hover lg:px-4 focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:-outline-offset-2 lg:w-full lg:h-12 sm:size-14 text-foreground transition-colors duration-150"
       >
         <PulsePixel size={20} className="shrink-0" />
