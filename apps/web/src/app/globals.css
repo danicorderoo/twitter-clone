@@ -216,6 +216,33 @@ a {
   }
 }
 
+/*
+ * Pixel de Pulse: late de grafito a ultramar en loop, como el pulso de la marca.
+ * Reposo en grafito, pico en ultramar, ritmo de 2.4 s con ease simétrico.
+ * Con prefers-reduced-motion queda fijo en ultramar, sin animación.
+ */
+@keyframes pulse-pixel {
+  0%,
+  100% {
+    background: var(--muted);
+  }
+  50% {
+    background: var(--accent);
+  }
+}
+
+.pulse-pixel {
+  background: var(--accent);
+  animation: pulse-pixel 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-pixel {
+    background: var(--accent);
+    animation: none;
+  }
+}
+
 /* Avatar placeholder: color derivado del id (--avatar-hue), en la misma luminosidad para todos. */
 .avatar-tint {
   background: oklch(0.47 0.13 var(--avatar-hue, 260));

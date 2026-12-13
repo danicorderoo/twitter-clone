@@ -5,6 +5,8 @@ import { API_URL } from './config';
 
 const cookieStore = { toString: vi.fn(() => '') };
 vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(cookieStore) }));
+const connection = vi.fn(() => Promise.resolve());
+vi.mock('next/server', () => ({ connection }));
 
 const { createServerApi } = await import('./server');
 
@@ -30,6 +32,8 @@ describe('cliente de la API (Server Components)', () => {
 
     expect(data).toEqual({ status: 'ok', db: 'ok' });
     expect(cookieHeader).toBe('sid=abc123; theme=dark');
+    // Dato de cada request: Next no lo prerenderiza.
+    expect(connection).toHaveBeenCalled();
   });
 
   it('no manda header cookie si el usuario no tiene cookies', async () => {
