@@ -1,12 +1,15 @@
 'use client';
 
 import { LIMITS } from '@tc/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
 import { CharCounter } from '@/components/atoms/CharCounter';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
 import { FormField } from '@/components/molecules/FormField';
+import { uploadAvatar } from './profiles-api';
 import { useUpdateProfile } from './useUpdateProfile';
 
 // ---- error helpers --------------------------------------------------------
@@ -35,6 +38,16 @@ function apiErrorToFields(error: unknown): FieldErrors {
   return { form: 'Something went wrong. Please try again.' };
 }
 
+/** Mensaje en inglés para un error de la subida del avatar, según el `code` de la API. */
+function avatarErrorMessage(error: unknown): string {
+  const code = error && typeof error === 'object' ? (error as { code?: unknown }).code : undefined;
+  if (code === 'IMAGE_TOO_LARGE') return 'Image must be under 5 MB.';
+  if (code === 'INVALID_IMAGE') return 'Choose a JPEG, PNG, GIF or WebP image.';
+  return 'Could not upload your photo. Please try again.';
+}
+
+const ACCEPTED_TYPES: readonly string[] = LIMITS.imageMimeTypes;
+
 // ---- component ------------------------------------------------------------
 
 export interface EditProfileDialogProps {
@@ -55,6 +68,8 @@ export function EditProfileDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const mutation = useUpdateProfile(username);
+  const queryClient = useQueryClient();
+  const router = useRouter();
 
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [bio, setBio] = useState(initialBio);
@@ -106,12 +121,16 @@ export function EditProfileDialog({
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (file.size > LIMITS.imageMaxBytes) {
-      setAvatarError('Image must be under 5 MB.');
+    // Permite volver a elegir el mismo archivo (el navegador no dispara `change` si no cambia).
+    event.target.value = '';
+
+    // Los mismos tipos y tamaño que valida la API, para avisar antes de subir.
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      setAvatarError('Choose a JPEG, PNG, GIF or WebP image.');
       return;
     }
-    if (!file.type.startsWith('image/')) {
-      setAvatarError('Please choose an image file.');
+    if (file.size > LIMITS.imageMaxBytes) {
+      setAvatarError('Image must be under 5 MB.');
       return;
     }
     setAvatarError(null);
@@ -120,22 +139,22 @@ export function EditProfileDialog({
     setAvatarPreview(URL.createObjectURL(file));
   }
 
-  async function uploadAvatar(): Promise<boolean> {
+  /**
+   * Sube la foto elegida, si hay. Al subirla se descarta el archivo pendiente (la vista previa
+   * queda): si después falla el guardado del texto, reintentar no la vuelve a subir.
+   */
+  async function saveAvatar(): Promise<boolean> {
     if (!avatarFile) return true;
     setAvatarUploading(true);
     try {
-      const form = new FormData();
-      form.append('avatar', avatarFile);
-      const res = await fetch('/api/users/me/avatar', {
-        method: 'PATCH',
-        body: form,
-        credentials: 'include',
-      });
-      if (!res.ok) {
-        setAvatarError('Could not upload avatar. Please try again.');
-        return false;
-      }
+      await uploadAvatar(avatarFile);
+      setAvatarFile(null);
+      // La foto aparece en el perfil, los posts y las listas: se refresca todo lo que está a la vista.
+      void queryClient.invalidateQueries();
       return true;
+    } catch (error) {
+      setAvatarError(avatarErrorMessage(error));
+      return false;
     } finally {
       setAvatarUploading(false);
     }
@@ -166,12 +185,14 @@ export function EditProfileDialog({
     setErrors({});
 
     // Sube el avatar primero si hay uno nuevo; aborta si falla.
-    const avatarOk = await uploadAvatar();
+    const avatarOk = await saveAvatar();
     if (!avatarOk) return;
 
     try {
       await mutation.mutateAsync({ displayName: displayName.trim(), bio: bio.trim() });
       closeDialog();
+      // La cabecera del perfil se renderiza en el servidor: se vuelve a pedir con los datos nuevos.
+      router.refresh();
     } catch (error) {
       setErrors(apiErrorToFields(error));
     }
@@ -275,6 +296,7 @@ export function EditProfileDialog({
                 <div className="flex flex-col gap-1.5">
                   <button
                     type="button"
+                    data-testid="avatar-upload-button"
                     onClick={() => avatarInputRef.current?.click()}
                     className="hover:bg-hover px-3 border border-border focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:outline-offset-2 min-h-9 font-semibold text-sm text-left transition-colors duration-150"
                   >
@@ -285,13 +307,15 @@ export function EditProfileDialog({
                 <input
                   ref={avatarInputRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  accept={LIMITS.imageMimeTypes.join(',')}
+                  data-testid="avatar-input"
+                  tabIndex={-1}
                   className="sr-only"
                   aria-label="Upload avatar"
                   onChange={onAvatarChange}
                 />
               </div>
-              {avatarError && <p className="text-danger text-sm">{avatarError}</p>}
+              {avatarError && <InlineAlert data-testid="avatar-error">{avatarError}</InlineAlert>}
             </div>
 
             {/* Nombre */}

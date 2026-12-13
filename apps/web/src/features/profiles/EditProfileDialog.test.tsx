@@ -13,12 +13,14 @@
 
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { components } from '@/lib/api/schema';
 import { profileKey } from '@/features/social/social-cache';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { EditProfileDialog } from './EditProfileDialog';
+
+vi.mock('next/navigation', async () => (await import('@/test/router')).mockNavigation());
 
 /**
  * jsdom no implementa `HTMLDialogElement.showModal()` ni `.close()`.
