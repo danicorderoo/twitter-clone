@@ -138,17 +138,38 @@ async function ProfileSection({ username }: { username: string }) {
   );
 }
 
+type ProfileParams = Promise<{ username: string }>;
+
+/** `@username` del encabezado: lee los params dentro de su propio Suspense. */
+async function ProfileTitle({ params }: { params: ProfileParams }) {
+  const { username } = await params;
+  return <>@{username}</>;
+}
+
+/** Lee los params y monta la sección del perfil (dentro del Suspense de la página). */
+async function ProfileContent({ params }: { params: ProfileParams }) {
+  const { username } = await params;
+  return <ProfileSection username={username} />;
+}
+
 /**
  * Página de perfil público: cabecera SSR + lista de posts con scroll infinito.
  * Ruta: `/:username`
+ *
+ * La página es síncrona y pasa la promesa de `params` a componentes dentro de `<Suspense>`:
+ * con cacheComponents, leer `params` (o cookies) fuera de un Suspense bloquea el prerender y
+ * rompe `next build`. Así el shell (encabezado y esqueletos) se prerenderiza y el resto llega
+ * en streaming.
  */
-export default async function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
-  const { username } = await params;
-
+export default function ProfilePage({ params }: { params: ProfileParams }) {
   return (
     <AppShell>
       <header className="top-0 z-10 sticky flex justify-between items-center bg-background px-4 py-2 border-border border-b">
-        <h1 className="font-bold font-stretch-expanded text-xl tracking-[-0.01em]">@{username}</h1>
+        <h1 className="font-bold font-stretch-expanded text-xl tracking-[-0.01em]">
+          <Suspense fallback="Profile">
+            <ProfileTitle params={params} />
+          </Suspense>
+        </h1>
         <LogoutButton />
       </header>
 
@@ -160,7 +181,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           </>
         }
       >
-        <ProfileSection username={username} />
+        <ProfileContent params={params} />
       </Suspense>
     </AppShell>
   );
