@@ -118,6 +118,10 @@
 
 /* Superficies del navegador: también llevan el diseño. */
 html {
+  /* El lugar de la barra de scroll queda siempre reservado: al pasar de una página corta a una
+     larga (p. ej. de "Following" vacía a "For you") la columna no salta de costado. En mobile las
+     barras se superponen al contenido y esto no cambia nada. */
+  scrollbar-gutter: stable;
   scrollbar-color: var(--field) var(--background);
   caret-color: var(--accent-ink);
   -webkit-tap-highlight-color: transparent;

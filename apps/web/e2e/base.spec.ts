@@ -12,7 +12,9 @@ test.describe('Web base', () => {
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
-    expect(overflow).toBe(0);
+    // Negativo es válido: el lugar reservado para la barra de scroll (`scrollbar-gutter: stable`)
+    // deja el contenido más angosto que la ventana. Solo un valor positivo es desborde.
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('reenvía /api/* a la API desde el mismo origen', async ({ request }) => {
