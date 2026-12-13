@@ -2,7 +2,8 @@
 
 ## Seed (`apps/api/prisma/seed.ts`)
 
-- `faker.seed(42)` y locale `es` para datos determinísticos y creíbles (nombres, bios, frases).
+- `faker.seed(42)` para datos determinísticos y creíbles (nombres, bios, frases); los ids también salen de faker, así dos corridas dejan exactamente las mismas filas. Locale `en` (no `es`): Pulse es un producto anglo parlante (ver `.kiro/steering/brand.md`) y el contenido se lee en la UI.
+- La lógica vive en `src/seed/seed.ts` (`seedDatabase(prisma, { now })`, testeada contra la base de test); `prisma/seed.ts` solo la invoca.
 - Orden: truncar tablas → usuarios (hash argon2 de las contraseñas demo; el resto con una contraseña común `Password123` documentada) → tweets con `createdAt` aleatorio en 30 días → follows (sin auto-follow, sin duplicados) → likes (sin duplicados).
 - Contadores: recalcular al final con SQL (`UPDATE users SET follower_count = (SELECT count(*) ...)`) para garantizar consistencia.
 - El usuario demo sigue a 6 cuentas activas, así su timeline tiene contenido.

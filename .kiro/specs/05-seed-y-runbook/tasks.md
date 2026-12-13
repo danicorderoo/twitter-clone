@@ -1,6 +1,6 @@
 # Tareas — 05 Seed, responsive y Runbook
 
-- [ ] 1. Seed realista
+- [x] 1. Seed realista
   - `prisma/seed.ts` determinístico con usuarios demo, tweets, follows y likes; contadores recalculados. Test que corre el seed sobre la base de test y verifica cantidades y consistencia de contadores.
   - _Requisitos: 1.1–1.4_
 
