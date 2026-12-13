@@ -1,10 +1,12 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { type KeyboardEvent, useId, useRef, useSyncExternalStore } from 'react';
+import { type KeyboardEvent, useEffect, useId, useRef, useSyncExternalStore } from 'react';
+import { useAnnounce } from '@/components/atoms/LiveAnnouncer';
 import { ComposeTweet } from './ComposeTweet';
 import { ForYouFeed } from './ForYouFeed';
 import { Timeline } from './Timeline';
+import { useNewPosts } from './useNewPosts';
 
 export const HOME_FEED_STORAGE_KEY = 'pulse.homeFeed';
 
@@ -35,6 +37,8 @@ function writeFeed(feed: Feed) {
   listeners.forEach((listener) => listener());
 }
 
+const postsLabel = (count: number) => `${count} new post${count === 1 ? '' : 's'}`;
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
@@ -52,6 +56,9 @@ function subscribe(listener: () => void) {
  * Solo se monta el feed elegido; el otro conserva su caché, así volver es instantáneo. En el
  * servidor no se sabe qué pestaña recordó el navegador: hasta hidratar se muestra un esqueleto,
  * sin pedir ningún feed de más.
+ *
+ * Posts en vivo: en "Following", "Show N posts" carga los que llegaron de las cuentas seguidas; en
+ * "For you", la pestaña "Following" lleva la cuenta. Los lectores de pantalla oyen "N new posts".
  */
 export function HomeTabs() {
   const stored = useSyncExternalStore(subscribe, readFeed, () => null);
@@ -60,6 +67,14 @@ export function HomeTabs() {
   const tabRefs = useRef<Partial<Record<Feed, HTMLButtonElement | null>>>({});
   const tabId = (feed: Feed) => `${baseId}-tab-${feed}`;
   const panelId = `${baseId}-panel`;
+  const { count: newPosts, showNewPosts } = useNewPosts();
+  const announce = useAnnounce();
+  const announced = useRef(0);
+
+  useEffect(() => {
+    if (newPosts > announced.current) announce(postsLabel(newPosts));
+    announced.current = newPosts;
+  }, [newPosts, announce]);
 
   const select = (feed: Feed) => {
     if (feed !== selected) window.scrollTo({ top: 0 });
@@ -85,44 +100,70 @@ export function HomeTabs() {
   return (
     <>
       <h1 className="sr-only">Home</h1>
-      <div
-        role="tablist"
-        aria-label="Home feeds"
-        onKeyDown={onKeyDown}
-        className="sticky top-0 z-10 flex border-b border-border bg-background"
-      >
-        {FEEDS.map((feed) => {
-          const active = feed.id === selected;
-          return (
-            <button
-              key={feed.id}
-              ref={(node) => {
-                tabRefs.current[feed.id] = node;
-              }}
-              type="button"
-              role="tab"
-              id={tabId(feed.id)}
-              data-testid={`tab-${feed.id}`}
-              aria-selected={active}
-              aria-controls={panelId}
-              tabIndex={active ? 0 : -1}
-              onClick={() => select(feed.id)}
-              className={clsx(
-                'flex min-h-13 flex-1 items-stretch justify-center px-4 text-base transition-colors duration-150 hover:bg-hover',
-                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink',
-                active ? 'font-bold text-foreground' : 'font-medium text-muted',
-              )}
-            >
-              {/* La barra ultramar marca la elegida, del ancho del texto, apoyada en el borde. */}
-              <span className="relative flex items-center">
-                {feed.label}
-                {active && (
-                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-accent" />
+      <div className="sticky top-0 z-10 bg-background">
+        <div
+          role="tablist"
+          aria-label="Home feeds"
+          onKeyDown={onKeyDown}
+          className="flex border-b border-border"
+        >
+          {FEEDS.map((feed) => {
+            const active = feed.id === selected;
+            const badge = feed.id === 'following' && !active && newPosts > 0;
+            return (
+              <button
+                key={feed.id}
+                ref={(node) => {
+                  tabRefs.current[feed.id] = node;
+                }}
+                type="button"
+                role="tab"
+                id={tabId(feed.id)}
+                data-testid={`tab-${feed.id}`}
+                aria-selected={active}
+                aria-controls={panelId}
+                aria-label={badge ? `${feed.label}, ${postsLabel(newPosts)}` : undefined}
+                tabIndex={active ? 0 : -1}
+                onClick={() => select(feed.id)}
+                className={clsx(
+                  'flex min-h-13 flex-1 items-stretch justify-center px-4 text-base transition-colors duration-150 hover:bg-hover',
+                  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink',
+                  active ? 'font-bold text-foreground' : 'font-medium text-muted',
                 )}
-              </span>
-            </button>
-          );
-        })}
+              >
+                {/* La barra ultramar marca la elegida, del ancho del texto, apoyada en el borde. */}
+                <span className="relative flex items-center">
+                  {feed.label}
+                  {badge && (
+                    <span
+                      aria-hidden="true"
+                      data-testid="tab-following-count"
+                      className="ml-2 inline-flex min-w-5 items-center justify-center bg-accent px-1 text-xs font-bold text-on-accent tabular-nums"
+                    >
+                      {newPosts}
+                    </span>
+                  )}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-1 bg-accent"
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {selected === 'following' && newPosts > 0 && (
+          <button
+            type="button"
+            data-testid="new-posts-button"
+            onClick={() => void showNewPosts()}
+            className="flex min-h-11 w-full items-center justify-center border-b border-border text-base font-semibold text-accent-ink transition-colors duration-150 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink"
+          >
+            Show {newPosts} post{newPosts === 1 ? '' : 's'}
+          </button>
+        )}
       </div>
       <ComposeTweet />
       <div role="tabpanel" id={panelId} aria-labelledby={tabId(selected)}>
