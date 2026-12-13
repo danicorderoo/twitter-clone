@@ -39,6 +39,28 @@ describe('Timeline', () => {
     expect(screen.getByTestId('timeline-end')).toBeInTheDocument();
   });
 
+  it('muestra la foto del autor si la subió, y las iniciales si no', async () => {
+    const withPhoto: Tweet = {
+      ...post(1),
+      author: {
+        ...post(1).author,
+        avatarUrl: '/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png',
+      },
+    };
+    server.use(
+      http.get('/api/timeline', () =>
+        HttpResponse.json({ items: [withPhoto, post(2)], nextCursor: null }),
+      ),
+    );
+
+    renderWithProviders(<Timeline />);
+
+    const [first, second] = await screen.findAllByTestId('tweet-card');
+    expect(first!.querySelector('img')).toHaveAttribute('src', withPhoto.author.avatarUrl);
+    expect(second!.querySelector('img')).toBeNull();
+    expect(second).toHaveTextContent('B');
+  });
+
   it('sin posts muestra el estado vacío con un enlace a la búsqueda', async () => {
     server.use(http.get('/api/timeline', () => HttpResponse.json({ items: [], nextCursor: null })));
 

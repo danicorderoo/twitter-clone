@@ -15,7 +15,7 @@ export interface TweetCardData {
   /** URL de la imagen adjunta (o `blob:` local mientras se publica). */
   imageUrl?: string | null;
   createdAt: string;
-  author: { id: string; username: string; displayName: string };
+  author: { id: string; username: string; displayName: string; avatarUrl?: string | null };
   likeCount: number;
   isMine: boolean;
 }
@@ -53,7 +53,7 @@ export function TweetCard({
         (pending || deleting) && 'opacity-60',
       )}
     >
-      <Avatar id={author.id} name={author.displayName} />
+      <Avatar id={author.id} name={author.displayName} avatarUrl={author.avatarUrl} />
       <div className="flex-1 min-w-0">
         <header className="flex items-baseline gap-1 min-w-0 text-base">
           <span className="font-bold truncate">{author.displayName}</span>

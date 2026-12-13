@@ -17,7 +17,7 @@ export interface TweetComposerProps {
   remaining: number;
   canSubmit: boolean;
   /** Autor, para el avatar; sin él se omite. */
-  author?: { id: string; displayName: string };
+  author?: { id: string; displayName: string; avatarUrl?: string | null };
   error?: string;
   /** Enfoca el texto al montarse (p. ej. dentro del modal de nuevo post). */
   autoFocus?: boolean;
@@ -56,7 +56,7 @@ export function TweetComposer({
       className="flex gap-3 border-b border-border px-4 pt-4 pb-3"
     >
       {author ? (
-        <Avatar id={author.id} name={author.displayName} />
+        <Avatar id={author.id} name={author.displayName} avatarUrl={author.avatarUrl} />
       ) : (
         <span className="size-10 shrink-0" />
       )}

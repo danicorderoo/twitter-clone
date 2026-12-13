@@ -21,16 +21,24 @@ const sizeMap = {
   lg: { className: 'size-16 text-xl', px: 64 },
 };
 
-/** Avatar: imagen subida si existe, o placeholder con iniciales sobre color derivado del id. */
+/**
+ * Avatar: la foto subida si existe, o un placeholder con iniciales sobre un color derivado del id.
+ * Es decorativo en los dos casos (`alt=""` / `aria-hidden`): en todos los usos el nombre está
+ * escrito al lado, y anunciarlo dos veces solo agrega ruido al lector de pantalla.
+ */
 export function Avatar({ id, name, size = 'md', avatarUrl, className }: AvatarProps) {
   const { className: sizeClass, px } = sizeMap[size];
 
   if (avatarUrl) {
     return (
-      <span className={clsx('inline-block overflow-hidden shrink-0', sizeClass, className)}>
+      <span
+        aria-hidden="true"
+        data-testid="avatar-image"
+        className={clsx('inline-block overflow-hidden shrink-0 bg-hover', sizeClass, className)}
+      >
         <Image
           src={avatarUrl}
-          alt={name}
+          alt=""
           width={px}
           height={px}
           unoptimized
