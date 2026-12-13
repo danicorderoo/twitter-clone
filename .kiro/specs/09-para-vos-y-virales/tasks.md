@@ -18,7 +18,7 @@ Rama `spec/09-para-vos-y-virales`, un commit por tarea (código + tests + esta l
   - Generalizar `Timeline` en `TweetFeed`; `ForYouFeed`; `HomeTabs` con tablist, flechas, persistencia y scroll al principio; post nuevo en las dos cachés; ids repetidos descartados. Tests de integración; E2E de pestañas.
   - _Requisitos: 3.1–3.6, 5.2_
 
-- [ ] 5. Recuadro "Trending on Pulse"
+- [x] 5. Recuadro "Trending on Pulse"
   - `TrendingPosts` en la columna derecha (desktop) y en `/search` vacío; link al perfil. Tests de integración; E2E en desktop y mobile.
   - _Requisitos: 4.1–4.5_
 

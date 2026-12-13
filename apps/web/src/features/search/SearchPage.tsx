@@ -6,6 +6,7 @@ import { InlineAlert } from '@/components/atoms/InlineAlert';
 import { TextInput } from '@/components/atoms/TextInput';
 import { UserRow } from '@/components/molecules/UserRow';
 import { FollowButton } from '@/features/social/FollowButton';
+import { TrendingPosts } from '@/features/tweets/TrendingPosts';
 import { useSearch } from './useSearch';
 
 /** Esqueleto de fila mientras carga la búsqueda. */
@@ -54,11 +55,14 @@ export function SearchPage() {
         />
       </div>
 
-      {/* Estado: sin consulta todavía */}
+      {/* Sin consulta todavía: los posts virales (en mobile es el único lugar donde están). */}
       {!hasQuery && (
-        <p className="px-4 py-10 text-muted text-base text-center">
-          Search for people by name or username.
-        </p>
+        <>
+          <p className="px-4 pt-6 pb-2 text-muted text-base">
+            Search for people by name or username.
+          </p>
+          <TrendingPosts variant="page" />
+        </>
       )}
 
       {/* Estado: cargando */}

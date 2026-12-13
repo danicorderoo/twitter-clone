@@ -201,4 +201,40 @@ describe('SearchPage', () => {
     // pero solo tras resolver `/api/auth/me`. Esperamos a que se estabilice.
     await waitFor(() => expect(screen.getAllByTestId('follow-button')).toHaveLength(1));
   });
+
+  it('sin escribir nada muestra los posts virales; al escribir se reemplazan por los resultados', async () => {
+    setupSession();
+    server.use(
+      http.get('/api/tweets/trending', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: '00000000-0000-4000-8000-000000000099',
+              content: 'Everyone is talking about this',
+              createdAt: new Date().toISOString(),
+              imageUrl: null,
+              author: { id: me.id, username: 'beto', displayName: 'Beto', avatarUrl: null },
+              likeCount: 12,
+              likedByMe: false,
+              isMine: false,
+              recentLikes: 12,
+            },
+          ],
+        }),
+      ),
+      http.get('/api/users/search', () =>
+        HttpResponse.json({ users: [makeUser(1, 'beto')], nextCursor: null }),
+      ),
+    );
+    const { user } = renderWithProviders(<SearchPage />);
+
+    expect(await screen.findByRole('region', { name: 'Trending on Pulse' })).toHaveTextContent(
+      'Everyone is talking about this',
+    );
+
+    await user.type(screen.getByTestId('search-input'), 'beto');
+
+    expect(await screen.findByTestId('search-result')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Trending on Pulse' })).not.toBeInTheDocument();
+  });
 });
