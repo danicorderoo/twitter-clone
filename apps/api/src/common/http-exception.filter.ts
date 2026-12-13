@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import type { FieldErrors } from './validation.js';
+import { prismaErrorCode } from './prisma-error.js';
 
 /** Formato único de error de la API. `fields` solo aparece en errores de validación. */
 export interface ErrorBody {
@@ -35,19 +36,6 @@ const PRISMA_ERRORS: Record<string, ErrorBody> = {
     message: 'El recurso no existe',
   },
 };
-
-/** Se detecta por nombre para no depender del cliente generado de Prisma. */
-function prismaErrorCode(exception: unknown): string | undefined {
-  if (
-    exception instanceof Error &&
-    exception.name === 'PrismaClientKnownRequestError' &&
-    'code' in exception &&
-    typeof exception.code === 'string'
-  ) {
-    return exception.code;
-  }
-  return undefined;
-}
 
 function isFieldErrors(value: unknown): value is FieldErrors {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

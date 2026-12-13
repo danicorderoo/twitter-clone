@@ -200,4 +200,26 @@ describe('Like y unlike', () => {
       likeCount: 1,
     });
   });
+
+  it('like y unlike contra el borrado del mismo post nunca responden 500', async () => {
+    for (let round = 0; round < 4; round += 1) {
+      await resetDb();
+      const ana = await createUser({ username: 'ana' });
+      const beto = await createUser({ username: 'beto' });
+      const tweet = await createTweet(beto);
+      const anaSid = cookie((await createSession(ana)).token);
+      const betoSid = cookie((await createSession(beto)).token);
+      const method = round % 2 ? 'delete' : 'put';
+
+      const [like, removal] = await Promise.all([
+        http()[method](`/api/tweets/${tweet.id}/like`).set('Cookie', anaSid),
+        http().delete(`/api/tweets/${tweet.id}`).set('Cookie', betoSid),
+      ]);
+
+      expect(removal.status).toBe(204);
+      expect([200, 404]).toContain(like.status);
+      if (like.status === 404) expect(like.body.code).toBe('TWEET_NOT_FOUND');
+      expect(await prisma.like.count()).toBe(0);
+    }
+  });
 });
