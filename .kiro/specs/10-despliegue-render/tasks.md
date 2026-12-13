@@ -2,12 +2,12 @@
 
 Rama `spec/10-despliegue-render`, un commit por tarea (código + tests + esta lista marcada).
 
-- [ ] 1. `API_HOST` y `STORAGE_DRIVER` en la configuración
-  - Variables opcionales en `env.ts` (zod) con sus tests; `main.ts` escucha en `API_HOST` si está; `.env.example` y tabla del README.
-  - _Requisitos: 1.1, 3.2_
+- [x] 1. `API_HOST` en la configuración
+  - Variable opcional en `env.ts` (zod) con sus tests; `main.ts` escucha en `API_HOST` si está; `.env.example` y tabla del README. (`STORAGE_DRIVER` pasa a la tarea 2, junto con el driver que la usa.)
+  - _Requisitos: 1.1_
 
 - [ ] 2. Imágenes en Postgres
-  - Modelo `StoredFile` + migración `stored_files`; `DbStorage`; `open` devuelve `Readable`; provider elegido por `STORAGE_DRIVER`. Tests de contrato para los dos drivers e integración de imagen y avatar con `db`.
+  - Variable `STORAGE_DRIVER` (`disk` | `db`) con sus tests, `.env.example` y README. Modelo `StoredFile` + migración `stored_files`; `DbStorage`; `open` devuelve `Readable`; provider elegido por `STORAGE_DRIVER`. Tests de contrato para los dos drivers e integración de imagen y avatar con `db`.
   - _Requisitos: 3.1–3.3_
 
 - [ ] 3. Seed solo si la base está vacía
