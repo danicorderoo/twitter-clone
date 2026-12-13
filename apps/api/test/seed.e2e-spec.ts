@@ -90,6 +90,31 @@ describe('Seed de desarrollo', () => {
     expect(tweets.some((t) => t._count.likes > 0)).toBe(true);
   });
 
+  it('los likes llegan después del post y se reparten hasta el seed', async () => {
+    const [row] = await prisma.$queryRaw<
+      { early: bigint; late: bigint; delayed: bigint; total: bigint }[]
+    >`
+      SELECT count(*) FILTER (WHERE l.created_at < t.created_at) AS early,
+             count(*) FILTER (WHERE l.created_at > ${NOW}) AS late,
+             count(*) FILTER (WHERE l.created_at > t.created_at) AS delayed,
+             count(*) AS total
+      FROM likes l JOIN tweets t ON t.id = l.tweet_id`;
+
+    expect(Number(row!.early)).toBe(0);
+    expect(Number(row!.late)).toBe(0);
+    // No todos en el instante del post: si no, nada tendría likes recientes.
+    expect(Number(row!.delayed)).toBeGreaterThan(Number(row!.total) / 2);
+  });
+
+  it('hay posts con likes de las últimas 24 horas (para "Trending on Pulse")', async () => {
+    const recent = await prisma.like.groupBy({
+      by: ['tweetId'],
+      where: { createdAt: { gt: new Date(NOW.getTime() - DAY) } },
+    });
+
+    expect(recent.length).toBeGreaterThanOrEqual(3);
+  });
+
   it('todos los contadores coinciden con las filas reales', async () => {
     const wrongUsers = await prisma.$queryRaw<{ n: bigint }[]>`
       SELECT count(*) AS n FROM users u WHERE

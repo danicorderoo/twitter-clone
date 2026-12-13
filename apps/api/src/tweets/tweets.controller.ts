@@ -3,10 +3,12 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   Post,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -19,6 +21,7 @@ import {
   ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -30,8 +33,11 @@ import {
   ImageUploadInterceptor,
   type UploadedImage,
 } from '../media/image-upload.interceptor.js';
+import { TrendingQuery } from './dto/trending.query.js';
+import { TrendingResponse } from './dto/trending.response.js';
 import { TweetResponse } from './dto/tweet.response.js';
 import { tweetIdPipe } from './tweet-id.js';
+import { TrendingService } from './trending.service.js';
 import { TweetsService } from './tweets.service.js';
 
 @ApiTags('tweets')
@@ -39,7 +45,29 @@ import { TweetsService } from './tweets.service.js';
 @ApiUnauthorizedResponse({ type: ErrorResponse, description: 'Sin sesión' })
 @Controller('tweets')
 export class TweetsController {
-  constructor(private readonly tweets: TweetsService) {}
+  constructor(
+    private readonly tweets: TweetsService,
+    private readonly trendingPosts: TrendingService,
+  ) {}
+
+  @Get('trending')
+  @ApiOperation({
+    summary:
+      'Posts virales: los que más likes recibieron en las últimas 24 horas',
+    description:
+      'Por likes de las últimas 24 horas, luego por likes totales y luego por el más nuevo. Solo posts con al menos un like en esa ventana; sin cursor.',
+  })
+  @ApiOkResponse({ type: TrendingResponse })
+  @ApiBadRequestResponse({
+    type: ErrorResponse,
+    description: 'VALIDATION_ERROR: limit no es un entero entre 1 y 10',
+  })
+  trending(
+    @Query() query: TrendingQuery,
+    @CurrentUser() user: AuthUser,
+  ): Promise<TrendingResponse> {
+    return this.trendingPosts.trending(user.id, query.limit);
+  }
 
   @Post()
   @UseInterceptors(ImageUploadInterceptor)

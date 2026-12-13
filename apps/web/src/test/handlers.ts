@@ -8,4 +8,8 @@ export const handlers = [
   http.get('/api/health', () =>
     HttpResponse.json<Schemas['HealthResponse']>({ status: 'ok', db: 'ok' }),
   ),
+  // Recuadro "Trending on Pulse" (columna derecha y /search vacío): vacío salvo que el test lo pise.
+  http.get('/api/tweets/trending', () =>
+    HttpResponse.json<Schemas['TrendingResponse']>({ items: [] }),
+  ),
 ];

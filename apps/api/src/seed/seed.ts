@@ -217,15 +217,22 @@ export async function seedDatabase(
     }));
   });
 
-  // 4. Likes: entre 0 y 10 por post, de cuentas distintas al autor.
+  // 4. Likes: entre 0 y 10 por post, de cuentas distintas al autor, en algún momento entre la
+  // publicación y `now`: así hay likes recientes para "Trending on Pulse" y el feed "For you".
   const likes = tweets.flatMap((tweet) => {
     const fans = users.filter((user) => user.id !== tweet.authorId);
+    const window = Math.floor(
+      (reference.getTime() - tweet.createdAt.getTime()) / 1000,
+    );
     return faker.helpers
       .arrayElements(fans, { min: 0, max: 10 })
       .map((fan) => ({
         userId: fan.id,
         tweetId: tweet.id,
-        createdAt: tweet.createdAt,
+        createdAt: new Date(
+          tweet.createdAt.getTime() +
+            faker.number.int({ min: 0, max: window }) * 1000,
+        ),
       }));
   });
 

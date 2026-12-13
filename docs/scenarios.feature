@@ -304,3 +304,96 @@ Característica: Foto de perfil (08)
     Dado que elegí una foto y el guardado del nombre falló
     Cuando vuelvo a tocar "Save"
     Entonces se guarda el nombre y la foto se subió una sola vez
+
+Característica: For you, Following y posts virales (09)
+
+  @09-1.1 @09-3.1 @09-3.3
+  Escenario: "For you" es la pestaña inicial
+    Dado que inicié sesión por primera vez en este navegador
+    Cuando entro a "/home"
+    Entonces veo las pestañas "For you" y "Following" en lugar del título "Home"
+    Y "For you" está elegida y muestra posts de cuentas que no sigo
+
+  @09-3.2 @09-3.3
+  Escenario: Cambiar a "Following" y que se recuerde
+    Dado que estoy en "/home" con "For you" elegida
+    Cuando elijo "Following"
+    Entonces veo solo mis posts y los de las cuentas que sigo, del más nuevo al más viejo
+    Cuando recargo la página
+    Entonces "Following" sigue elegida
+
+  @09-3.4
+  Escenario: Cambiar de pestaña con el teclado
+    Dado que la pestaña "For you" tiene el foco
+    Cuando presiono la flecha derecha
+    Entonces "Following" queda elegida y con el foco
+
+  @09-1.2 @09-5.2
+  Escenario: El orden de "For you" no cambia mientras scrolleo
+    Dado que estoy en "For you" y alguien publica un post nuevo
+    Cuando scrolleo hasta la página siguiente
+    Entonces ese post no aparece en medio de la lista
+    Y ningún post aparece dos veces
+
+  @09-3.5
+  Escenario: Mi post nuevo aparece en la pestaña abierta
+    Dado que estoy en "/home" con "For you" elegida
+    Cuando publico "Hola Pulse"
+    Entonces "Hola Pulse" aparece primero en "For you"
+
+  @09-2.1 @09-4.1
+  Escenario: Posts virales en la columna derecha
+    Dado que inicié sesión en una pantalla de 1280 px de ancho
+    Y el post de "@ana" recibió 5 likes en las últimas 24 horas
+    Entonces la columna derecha muestra "Trending on Pulse" con el post de "@ana" primero y "5 likes today"
+
+  @09-4.2
+  Escenario: Un post viral lleva al perfil de su autor
+    Dado que veo "Trending on Pulse"
+    Cuando toco el post de "@ana"
+    Entonces estoy en "/ana"
+
+  @09-4.3
+  Escenario: Si fallan los posts virales, el resto sigue andando
+    Dado que la API de posts virales responde con error
+    Entonces "Trending on Pulse" muestra un error con "Retry"
+    Y las pestañas y "Who to follow" funcionan normalmente
+
+  @09-4.4 @09-4.5
+  Escenario: En mobile, los posts virales están en la búsqueda
+    Dado que inicié sesión en una pantalla de 375 px de ancho
+    Cuando abro "/search" sin escribir nada
+    Entonces veo "Trending on Pulse"
+    Cuando escribo "ana"
+    Entonces veo los resultados de la búsqueda en lugar de los posts virales
+
+  @09-2.3
+  Escenario: Un límite de posts virales inválido se rechaza
+    Cuando pido "/api/tweets/trending?limit=0"
+    Entonces responde 400 con código "VALIDATION_ERROR" en el campo "limit"
+
+  @09-5.1
+  Escenario: Un like se ve en todos lados
+    Dado que el post de "@ana" está en "For you" y en "Trending on Pulse"
+    Cuando le doy like en "For you"
+    Entonces el recuadro muestra un like más hoy para ese post
+    Y al elegir "Following" el post aparece con like si sigo a "@ana"
+
+  @09-5.1
+  Escenario: Borrar un post viral lo saca del recuadro
+    Dado que mi post está en "For you" y en "Trending on Pulse"
+    Cuando lo borro
+    Entonces desaparece de "For you" y del recuadro sin recargar
+    Y el recuadro se completa con el siguiente post viral
+
+  @09-5.2
+  Escenario: "For you" no repite un post entre páginas
+    Dado que un post ganó likes entre la primera y la segunda página
+    Cuando la segunda página lo vuelve a traer
+    Entonces aparece una sola vez
+
+  @09-6.1
+  Escenario: Hay posts virales apenas se corre el seed
+    Dado que corrí "pnpm db:setup"
+    Cuando inicio sesión como "demo"
+    Entonces "Trending on Pulse" tiene posts

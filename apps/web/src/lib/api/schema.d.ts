@@ -89,6 +89,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tweets/trending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Posts virales: los que más likes recibieron en las últimas 24 horas
+         * @description Por likes de las últimas 24 horas, luego por likes totales y luego por el más nuevo. Solo posts con al menos un like en esa ventana; sin cursor.
+         */
+        get: operations["TweetsController_trending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tweets": {
         parameters: {
             query?: never;
@@ -169,6 +189,26 @@ export interface paths {
         };
         /** Imagen adjunta a un post */
         get: operations["MediaController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/feed/for-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * "For you": posts de los últimos 7 días de cualquier cuenta, por interés, de a 20
+         * @description Puntaje (likes + 1) / (horas + 2)^1.5, descendente, y luego id. El cursor fija el instante de la primera página: el orden no cambia entre páginas y lo publicado después no entra en esa recorrida.
+         */
+        get: operations["FeedController_forYou"];
         put?: never;
         post?: never;
         delete?: never;
@@ -417,18 +457,6 @@ export interface components {
             /** Format: password */
             password: string;
         };
-        CreateTweetForm: {
-            /**
-             * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.
-             * @example Shipping the timeline today.
-             */
-            content?: string;
-            /**
-             * Format: binary
-             * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
-             */
-            image?: string;
-        };
         TweetAuthorResponse: {
             /** Format: uuid */
             id: string;
@@ -441,6 +469,45 @@ export interface components {
              * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png
              */
             avatarUrl: string | null;
+        };
+        TrendingTweetResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Shipping the timeline today. */
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description URL de la imagen adjunta, o null si no tiene
+             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp
+             */
+            imageUrl: string | null;
+            author: components["schemas"]["TweetAuthorResponse"];
+            likeCount: number;
+            /** @description Si quien pide le dio like */
+            likedByMe: boolean;
+            /** @description Si quien pide es el autor (puede borrarlo) */
+            isMine: boolean;
+            /**
+             * @description Likes recibidos en las últimas 24 horas
+             * @example 12
+             */
+            recentLikes: number;
+        };
+        TrendingResponse: {
+            items: components["schemas"]["TrendingTweetResponse"][];
+        };
+        CreateTweetForm: {
+            /**
+             * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.
+             * @example Shipping the timeline today.
+             */
+            content?: string;
+            /**
+             * Format: binary
+             * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
+             */
+            image?: string;
         };
         TweetResponse: {
             /** Format: uuid */
@@ -738,6 +805,46 @@ export interface operations {
             };
         };
     };
+    TweetsController_trending: {
+        parameters: {
+            query?: {
+                /** @description Cuántos posts virales traer */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendingResponse"];
+                };
+            };
+            /** @description VALIDATION_ERROR: limit no es un entero entre 1 y 10 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     TweetsController_create: {
         parameters: {
             query?: never;
@@ -943,6 +1050,46 @@ export interface operations {
             };
             /** @description `MEDIA_NOT_FOUND` */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    FeedController_forYou: {
+        parameters: {
+            query?: {
+                /** @description El `nextCursor` de la página anterior */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TweetPageResponse"];
+                };
+            };
+            /** @description `INVALID_CURSOR` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
