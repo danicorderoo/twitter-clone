@@ -18,8 +18,8 @@ Rama `spec/10-despliegue-render`, un commit por tarea (código + tests + esta li
   - `docker/render.Dockerfile` y `docker/render-start.mjs` (migraciones, seed inicial, dos procesos, señales). Tests del launcher; build y run local; suite E2E contra el contenedor; medir memoria.
   - _Requisitos: 1.1–1.4, 2.1, 2.3, 5.1_
 
-- [ ] 5. Blueprint
-  - `render.yaml` con el web service y la base; CI sin cambios.
+- [x] 5. Blueprint
+  - `render.yaml` con el web service y la base; test que lo valida contra el repo (`docker/render-yaml.test.mjs`, en `pnpm test:docker`).
   - _Requisitos: 4.1, 4.2_
 
 - [ ] 6. Despliegue y verificación en Render (con la persona usuaria: crear la cuenta y aplicar el Blueprint es suyo)
