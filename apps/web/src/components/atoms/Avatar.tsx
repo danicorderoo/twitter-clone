@@ -7,8 +7,8 @@ export interface AvatarProps {
   id: string;
   /** Nombre visible: de él salen las iniciales. */
   name: string;
-  /** `md`: 40px (posts). `lg`: 64px (perfil). */
-  size?: 'md' | 'lg';
+  /** `sm`: 32px (listas compactas). `md`: 40px (posts). `lg`: 64px (perfil). */
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
@@ -19,8 +19,8 @@ export function Avatar({ id, name, size = 'md', className }: AvatarProps) {
       aria-hidden="true"
       style={{ '--avatar-hue': avatarHue(id) } as CSSProperties}
       className={clsx(
-        'avatar-tint inline-flex shrink-0 items-center justify-center font-bold text-on-accent select-none',
-        size === 'md' ? 'size-10 text-sm' : 'size-16 text-xl',
+        'inline-flex justify-center items-center font-bold text-on-accent select-none avatar-tint shrink-0',
+        size === 'sm' ? 'size-8 text-xs' : size === 'md' ? 'size-10 text-sm' : 'size-16 text-xl',
         className,
       )}
     >
