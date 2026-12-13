@@ -18,7 +18,7 @@ Rama `spec/12-notificaciones`, un commit por tarea (código + tests + esta lista
   - `useUnreadCount`, evento `notification` en `LiveEventsProvider`, `badge` en `NavItem`, entrada "Notifications" en `AppNav` (mobile a 4 celdas). Tests de integración.
   - _Requisitos: 4.1–4.3_
 
-- [ ] 5. Página de notificaciones: web
+- [x] 5. Página de notificaciones: web
   - Ruta `/notifications`, `NotificationList`, `NotificationItem`, marcar leídas al abrir, resaltado durante la visita, nuevas en vivo. Tests de integración; E2E de punta a punta en mobile y desktop.
   - _Requisitos: 5.1–5.5_
 
