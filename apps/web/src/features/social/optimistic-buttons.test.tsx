@@ -15,6 +15,7 @@ const post: Tweet = {
   id: 'a1b2c3d4-0000-4000-8000-000000000001',
   content: 'A post',
   createdAt: new Date().toISOString(),
+  imageUrl: null,
   author: { id: 'b0b0b0b0-0000-4000-8000-000000000002', username: 'beto', displayName: 'Beto' },
   likeCount: 2,
   likedByMe: false,

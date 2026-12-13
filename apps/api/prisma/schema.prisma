@@ -51,6 +51,8 @@ model Tweet {
   authorId  String   @map("author_id") @db.Uuid
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   content   String
+  /// Archivo de la imagen adjunta en el almacenamiento (`uuid.ext`); null si no tiene.
+  imagePath String?  @map("image_path")
   likeCount Int      @default(0) @map("like_count")
   createdAt DateTime @default(now()) @map("created_at")
   likes     Like[]

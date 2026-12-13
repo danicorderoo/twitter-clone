@@ -1,0 +1,19 @@
+# Contexto de build de docker/*.Dockerfile: el código, sin dependencias ni salidas locales.
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+**/uploads
+apps/api/src/generated
+apps/web/playwright-report
+apps/web/test-results
+apps/web/blob-report
+.git
+.claude
+.kiro
+.vercel
+# Variables de entorno locales: el compose pasa las suyas
+.env
+.env.*
+!.env.example

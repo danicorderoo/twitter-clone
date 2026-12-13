@@ -17,19 +17,38 @@ import { cancelPatchableQueries } from '@/lib/query-cache';
 
 type CurrentUser = components['schemas']['CurrentUserResponse'];
 
+export interface NewPost {
+  content: string;
+  image?: File;
+  /** URL local de la imagen, para mostrarla en el post optimista. */
+  previewUrl?: string;
+}
+
 /**
  * Publica un post de forma optimista: aparece primero en el timeline al instante y se reemplaza
- * por el real cuando la API confirma; si falla, se quita (rollback).
+ * por el real cuando la API confirma; si falla, se quita (rollback). Con imagen va como
+ * `multipart/form-data`; sin ella, como JSON.
  */
 export function useCreateTweet() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (content: string) => {
-      const { data, error } = await api.POST('/api/tweets', { body: { content } });
+    mutationFn: async ({ content, image }: NewPost) => {
+      const { data, error } = await api.POST('/api/tweets', {
+        body: { content },
+        ...(image && {
+          // openapi-fetch quita el Content-Type con FormData: el navegador pone el boundary.
+          bodySerializer: () => {
+            const form = new FormData();
+            form.append('content', content);
+            form.append('image', image);
+            return form;
+          },
+        }),
+      });
       if (error) throw error;
       return data;
     },
-    onMutate: async (content) => {
+    onMutate: async ({ content, previewUrl }) => {
       await cancelPatchableQueries(queryClient, [TIMELINE_KEY]);
       const previous = queryClient.getQueryData<TimelineData>(TIMELINE_KEY);
       const me = queryClient.getQueryData<CurrentUser>(CURRENT_USER_KEY);
@@ -39,6 +58,7 @@ export function useCreateTweet() {
           id: pendingId,
           content,
           createdAt: new Date().toISOString(),
+          imageUrl: previewUrl ?? null,
           author: { id: me.id, username: me.username, displayName: me.displayName },
           likeCount: 0,
           likedByMe: false,
@@ -50,12 +70,12 @@ export function useCreateTweet() {
       }
       return { previous, pendingId, inserted: Boolean(me) };
     },
-    onSuccess: (tweet, _content, context) => {
+    onSuccess: (tweet, _post, context) => {
       queryClient.setQueryData<TimelineData>(TIMELINE_KEY, (data) =>
         context.inserted ? replaceTweet(data, context.pendingId, tweet) : prependTweet(data, tweet),
       );
     },
-    onError: (_error, _content, context) => {
+    onError: (_error, _post, context) => {
       if (context) queryClient.setQueryData(TIMELINE_KEY, context.previous);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: TIMELINE_KEY }),

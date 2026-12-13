@@ -160,3 +160,25 @@ Característica: Navegación responsive (05)
     Dado que inicié sesión en una pantalla de 1280 px de ancho
     Cuando escribo "nav tester" en la búsqueda de la columna derecha y presiono Enter
     Entonces estoy en "/search?q=nav%20tester" con el término ya buscado
+
+Característica: Imágenes en posts (06)
+
+  @06-2.1 @06-2.6
+  Escenario: Publicar un post con imagen
+    Dado que inicié sesión
+    Cuando adjunto "pixel.png" en el compositor
+    Entonces veo la vista previa y puedo publicar aunque no escriba texto
+    Cuando toco "Post"
+    Entonces el post aparece primero en mi timeline con la imagen
+
+  @06-2.2
+  Escenario: Un archivo que no es una imagen se rechaza
+    Dado que inicié sesión
+    Cuando publico un archivo de texto renombrado como "evil.png"
+    Entonces la API responde 400 "INVALID_IMAGE" y no se crea el post
+
+  @06-2.4
+  Escenario: Borrar un post borra su imagen
+    Dado que publiqué un post con imagen
+    Cuando lo borro
+    Entonces su imagen ya no está en "/api/media"

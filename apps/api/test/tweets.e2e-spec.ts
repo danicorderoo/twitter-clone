@@ -44,6 +44,7 @@ describe('Tweets: crear y borrar', () => {
       expect(res.body).toEqual({
         id: expect.any(String),
         content: 'Hola Pulse',
+        imageUrl: null,
         createdAt: expect.any(String),
         author: { id: user.id, username: 'ana', displayName: 'Ana Bello' },
         likeCount: 0,

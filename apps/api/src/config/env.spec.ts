@@ -10,6 +10,7 @@ describe('validateEnv', () => {
       SESSION_TTL_DAYS: 7,
       COOKIE_SECURE: false,
       UPLOADS_DIR: './uploads',
+      TRUST_PROXY: 'loopback',
     });
   });
 

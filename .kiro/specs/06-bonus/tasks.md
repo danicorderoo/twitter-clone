@@ -1,14 +1,14 @@
 # Tareas — 06 Bonus
 
-- [ ] 1. Imágenes: API
+- [x] 1. Imágenes: API
   - Migración `tweet_image`, `StorageService`, multipart con validación por magic bytes, borrado de archivo, `GET /api/media/:file`; tests de integración (válida, grande, tipo falso, traversal, borrado).
   - _Requisitos: 2.1–2.5_
 
-- [ ] 2. Imágenes: web
+- [x] 2. Imágenes: web
   - Adjuntar, vista previa, quitar y mostrar en `TweetCard`; test de integración del front.
   - _Requisitos: 2.6_
 
-- [ ] 3. Docker del stack completo
+- [x] 3. Docker del stack completo
   - Dockerfiles multi-stage y servicios `api` y `web` en `docker-compose.yml`; probar `docker compose up --build` desde un clon limpio; documentar en el README.
   - _Requisitos: 1.1, 1.2_
 

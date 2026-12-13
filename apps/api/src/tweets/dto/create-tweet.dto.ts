@@ -1,7 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { countChars, LIMITS } from '@tc/shared';
 import { Transform } from 'class-transformer';
-import { IsNotEmpty, IsString, ValidateBy } from 'class-validator';
+import { IsOptional, IsString, ValidateBy } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -20,16 +20,27 @@ function MaxChars(max: number) {
 }
 
 export class CreateTweetDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'Shipping the timeline today.',
-    minLength: 1,
     maxLength: LIMITS.tweetMaxLength,
     description:
-      'Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1).',
+      'Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.',
   })
   @Transform(trim)
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxChars(LIMITS.tweetMaxLength)
-  content!: string;
+  content?: string;
+}
+
+/** Solo para Swagger: el cuerpo `multipart/form-data` con la imagen opcional. */
+export class CreateTweetForm extends CreateTweetDto {
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+    description:
+      'JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.',
+  })
+  image?: unknown;
 }
