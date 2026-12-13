@@ -10,7 +10,7 @@ Rama `spec/10-despliegue-render`, un commit por tarea (código + tests + esta li
   - Variable `STORAGE_DRIVER` (`disk` | `db`) con sus tests, `.env.example` y README. Modelo `StoredFile` + migración `stored_files`; `DbStorage`; `open` devuelve `Readable`; provider elegido por `STORAGE_DRIVER`. Tests de contrato para los dos drivers e integración de imagen y avatar con `db`.
   - _Requisitos: 3.1–3.3_
 
-- [ ] 3. Seed solo si la base está vacía
+- [x] 3. Seed solo si la base está vacía
   - `seed-if-empty.ts` reutilizando la función del seed; tests con base vacía y con usuarios.
   - _Requisitos: 2.2_
 
