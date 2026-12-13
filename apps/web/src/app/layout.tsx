@@ -12,6 +12,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // El contenido llega hasta los bordes en pantallas con notch; la barra inferior reserva la
+  // safe area. Sin maximumScale ni userScalable: el zoom queda libre.
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },

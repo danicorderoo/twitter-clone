@@ -1,6 +1,13 @@
 'use client';
 
-import { displayNameSchema, emailSchema, LIMITS, passwordSchema, usernameSchema } from '@tc/shared';
+import {
+  displayNameSchema,
+  emailSchema,
+  isReservedUsername,
+  LIMITS,
+  passwordSchema,
+  usernameSchema,
+} from '@tc/shared';
 import { Button } from '@/components/atoms/Button';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
 import { FormField } from '@/components/molecules/FormField';
@@ -29,6 +36,9 @@ export function RegisterForm() {
       username: `Use ${LIMITS.usernameMin}–${LIMITS.usernameMax} letters, numbers or underscores.`,
       displayName: `Enter your name (up to ${LIMITS.displayNameMaxLength} characters).`,
       password: `Use ${LIMITS.passwordMin} to ${LIMITS.passwordMax} characters.`,
+    },
+    fieldChecks: {
+      username: (value) => (isReservedUsername(value) ? 'This username is reserved.' : undefined),
     },
     codes: {
       EMAIL_TAKEN: { field: 'email', message: 'That email is already registered.' },

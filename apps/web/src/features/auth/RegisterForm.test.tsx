@@ -68,6 +68,20 @@ describe('RegisterForm', () => {
     expect(called).not.toHaveBeenCalled();
   });
 
+  it('un username reservado se avisa antes de enviar, con su propio mensaje', async () => {
+    const called = vi.fn();
+    server.use(http.post('/api/auth/register', called));
+    const { user: ui } = renderWithProviders(<RegisterForm />);
+
+    await fill(ui, { ...valid, username: 'Search' });
+    await ui.click(screen.getByTestId('register-submit'));
+
+    expect(screen.getByTestId('register-username-error')).toHaveTextContent(
+      'This username is reserved.',
+    );
+    expect(called).not.toHaveBeenCalled();
+  });
+
   it('al corregir un campo se borra su error', async () => {
     const { user: ui } = renderWithProviders(<RegisterForm />);
 

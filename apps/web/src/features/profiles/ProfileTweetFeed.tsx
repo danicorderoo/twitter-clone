@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { usePostNavigator } from '@/features/navigation/shortcuts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
@@ -68,6 +69,8 @@ export function ProfileTweetFeed({ username }: ProfileTweetFeedProps) {
     scrollMargin,
     getItemKey: (index) => tweets[index]?.id ?? index,
   });
+  // `j`/`k` recorren esta lista (también los posts que todavía no se montaron).
+  usePostNavigator({ virtualizer, listRef, count: tweets.length });
   const items = virtualizer.getVirtualItems();
   const lastVisible = items.at(-1)?.index ?? -1;
 

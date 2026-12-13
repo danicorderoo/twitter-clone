@@ -15,12 +15,41 @@ export const LIMITS = {
   imageMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const,
 } as const;
 
+/**
+ * Usernames que coinciden con una ruta de la web o de la API: un perfil `/search` quedaría tapado
+ * por la página de búsqueda. Se comparan en minúsculas (los usernames se guardan así).
+ */
+export const RESERVED_USERNAMES = [
+  'home',
+  'search',
+  'login',
+  'register',
+  'logout',
+  'settings',
+  'explore',
+  'notifications',
+  'compose',
+  'api',
+  'me',
+  'suggestions',
+  'followers',
+  'following',
+] as const;
+
+const reserved: ReadonlySet<string> = new Set(RESERVED_USERNAMES);
+
+/** Si el username (sin distinguir mayúsculas ni espacios alrededor) está reservado. */
+export function isReservedUsername(username: string): boolean {
+  return reserved.has(username.trim().toLowerCase());
+}
+
 export const usernameSchema = z
   .string()
   .trim()
   .min(LIMITS.usernameMin)
   .max(LIMITS.usernameMax)
-  .regex(/^[a-zA-Z0-9_]+$/, 'Solo letras, números y guion bajo');
+  .regex(/^[a-zA-Z0-9_]+$/, 'Solo letras, números y guion bajo')
+  .refine((username) => !isReservedUsername(username), 'Username reservado');
 
 export const emailSchema = z.string().trim().toLowerCase().email();
 

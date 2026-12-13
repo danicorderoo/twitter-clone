@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import Link from 'next/link';
 import { AppShell } from './AppShell';
@@ -31,7 +32,7 @@ describe('AppShell', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(screen.getByTestId('app-shell-main')).toHaveTextContent('Content');
-    expect(screen.getByTestId('app-shell-main')).not.toHaveClass('pb-bottom-nav');
+    expect(screen.getByTestId('app-shell-main')).not.toHaveClass('pb-bottom-nav-safe');
   });
 
   it('con navegación reserva el alto de la barra inferior en mobile', () => {
@@ -41,6 +42,30 @@ describe('AppShell', () => {
       </AppShell>,
     );
 
-    expect(screen.getByTestId('app-shell-main')).toHaveClass('pb-bottom-nav', 'sm:pb-0');
+    // La barra inferior suma la safe area del indicador de inicio (iPhone con notch).
+    expect(screen.getByTestId('app-shell-main')).toHaveClass('pb-bottom-nav-safe', 'sm:pb-0');
+    expect(screen.getByTestId('app-shell-nav')).toHaveClass('h-bottom-nav-safe', 'pb-safe-bottom');
+  });
+
+  it('el primer Tab llega a "Skip to content", que lleva el foco al contenido principal', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell nav={<Link href="/home">Home</Link>}>
+        <h1>Timeline</h1>
+      </AppShell>,
+    );
+
+    await user.tab();
+    const skip = screen.getByRole('link', { name: 'Skip to content' });
+    expect(skip).toHaveFocus();
+    expect(skip).toHaveAttribute('href', '#main-content');
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('id', 'main-content');
+    // Enfocable por programa (el destino del link) pero fuera del recorrido con Tab.
+    expect(main).toHaveAttribute('tabindex', '-1');
+    // jsdom no sigue los anclas: se verifica que el destino acepte el foco (el salto real, en e2e).
+    main.focus();
+    expect(main).toHaveFocus();
   });
 });

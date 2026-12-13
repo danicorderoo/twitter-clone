@@ -39,6 +39,17 @@ describe('Timeline', () => {
     expect(screen.getByTestId('timeline-end')).toBeInTheDocument();
   });
 
+  it('la lista tiene un encabezado "Your timeline" para quien navega por encabezados', async () => {
+    server.use(
+      http.get('/api/timeline', () => HttpResponse.json({ items: [post(1)], nextCursor: null })),
+    );
+
+    renderWithProviders(<Timeline />);
+
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Your timeline' });
+    expect(heading).toHaveClass('sr-only');
+  });
+
   it('muestra la foto del autor si la subió, y las iniciales si no', async () => {
     const withPhoto: Tweet = {
       ...post(1),

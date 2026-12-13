@@ -14,6 +14,11 @@ interface AuthFormOptions<F extends string> {
   schemas: Record<F, ZodType>;
   /** Mensaje en inglés por campo, para la validación local y la del servidor. */
   fieldMessages: Record<F, string>;
+  /**
+   * Chequeos locales con mensaje propio, antes del esquema (p. ej. username reservado): devuelven
+   * el mensaje si el valor no sirve.
+   */
+  fieldChecks?: Partial<Record<F, (value: string) => string | undefined>>;
   /** Códigos de error de la API propios del formulario. */
   codes?: Record<string, { field?: F; message: string }>;
   /** Llama a la API; lanza `ApiError` si no responde 2xx. */
@@ -55,7 +60,9 @@ export function useAuthForm<F extends string>(options: AuthFormOptions<F>) {
     event.preventDefault();
     const fields: FormErrors<F>['fields'] = {};
     for (const name of Object.keys(values) as F[]) {
-      if (!options.schemas[name].safeParse(values[name]).success)
+      const custom = options.fieldChecks?.[name]?.(values[name]);
+      if (custom) fields[name] = custom;
+      else if (!options.schemas[name].safeParse(values[name]).success)
         fields[name] = options.fieldMessages[name];
     }
     setErrors({ fields });

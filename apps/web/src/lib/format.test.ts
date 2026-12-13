@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avatarHue, initials, relativeTime } from './format';
+import { avatarHue, initials, relativeTime, likeLabel } from './format';
 
 const now = new Date('2026-12-12T15:00:00Z');
 const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
@@ -47,5 +47,17 @@ describe('avatarHue', () => {
   it('distintos ids dan colores distintos', () => {
     const hues = new Set(Array.from({ length: 20 }, (_, i) => avatarHue(`user-${i}`)));
     expect(hues.size).toBeGreaterThan(10);
+  });
+});
+
+describe('likeLabel', () => {
+  it('nombra la acción disponible y el contador', () => {
+    expect(likeLabel(false, 2)).toBe('Like post, 2 likes');
+    expect(likeLabel(true, 3)).toBe('Unlike post, 3 likes');
+  });
+
+  it('usa singular con un like y plural con cero', () => {
+    expect(likeLabel(true, 1)).toBe('Unlike post, 1 like');
+    expect(likeLabel(false, 0)).toBe('Like post, 0 likes');
   });
 });

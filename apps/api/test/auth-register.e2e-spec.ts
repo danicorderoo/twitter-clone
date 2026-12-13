@@ -97,6 +97,21 @@ describe('POST /api/auth/register', () => {
     expect(res.body).toMatchObject({ statusCode: 409, code: 'USERNAME_TAKEN' });
   });
 
+  it('responde 400 VALIDATION_ERROR en username con un nombre reservado (sin distinguir mayúsculas)', async () => {
+    const res = await register({ ...valid, username: 'Search' }).expect(400);
+
+    expect(res.body).toMatchObject({
+      statusCode: 400,
+      code: 'VALIDATION_ERROR',
+    });
+    expect(Object.keys(res.body.fields)).toEqual(['username']);
+    await expect(prisma.user.count()).resolves.toBe(0);
+  });
+
+  it('un username que solo empieza como uno reservado se registra', async () => {
+    await register({ ...valid, username: 'homer' }).expect(201);
+  });
+
   it('con dos registros simultáneos del mismo username, uno solo gana', async () => {
     const results = await Promise.all([
       register({ ...valid, email: 'a@pulse.test' }),
