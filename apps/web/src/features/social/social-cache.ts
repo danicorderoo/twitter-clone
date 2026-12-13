@@ -1,5 +1,6 @@
-import type { QueryClient } from '@tanstack/react-query';
+import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import { asRecord, mapQueryData, type CacheSnapshot } from '@/lib/query-cache';
+import type { components } from '@/lib/api/schema';
 
 /**
  * Prefijo compartido por las queries del perfil y sus sub-recursos (posts, listas de
@@ -11,6 +12,16 @@ export const profileKey = (username: string) => ['profile', username] as const;
 export const profileTweetsKey = (username: string) => ['profile', username, 'tweets'] as const;
 export const followersKey = (username: string) => ['profile', username, 'followers'] as const;
 export const followingKey = (username: string) => ['profile', username, 'following'] as const;
+
+export type UserSummary = components['schemas']['UserSummaryResponse'];
+export type UserPage = components['schemas']['UserPageResponse'];
+/** Las listas de seguidores/seguidos en la caché: páginas de `useInfiniteQuery`. */
+export type FollowListData = InfiniteData<UserPage, string | null>;
+
+/** Clave de la lista que corresponde a cada pantalla (`followers` o `following`). */
+export function followListKey(kind: 'followers' | 'following', username: string) {
+  return kind === 'followers' ? followersKey(username) : followingKey(username);
+}
 
 export interface FollowPatch {
   username: string;
