@@ -3,6 +3,8 @@
 **Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, home con dos pestañas ("For you", con posts de toda Pulse ordenados por likes y antigüedad, y "Following", el timeline cronológico) con scroll infinito, posts virales del día, follows, likes, perfiles editables con foto, búsqueda de usuarios, sugerencias de cuentas para seguir y diseño mobile-first. Se usa también con teclado y lector de pantalla, y se puede instalar como app.
 Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
 
+**Demo pública:** https://pulse-7ik4.onrender.com (cuenta demo en [Credenciales de ejemplo](#credenciales-de-ejemplo)). Corre en el plan gratuito de Render: si nadie la usó en los últimos 15 minutos, la primera carga tarda cerca de un minuto. Cómo está desplegada: [Despliegue en Render](#despliegue-en-render).
+
 ## Runbook
 
 Los pasos están pensados para copiarse en orden en una máquina limpia. Al terminar, la app queda funcionando y con contenido de ejemplo, sin pasos manuales extra.
@@ -47,19 +49,19 @@ pnpm dev                     # web en http://localhost:3000 · API en http://loc
 pnpm db:seed                 # borra y recrea los datos de ejemplo
 ```
 
-Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 80 follows y 1166 likes, con todos los contadores consistentes. Correrlo de nuevo deja la base exactamente igual. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido. Los likes se reparten entre la publicación de cada post y el momento del seed, así que justo después hay posts con likes de las últimas 24 horas y "Trending on Pulse" no arranca vacío (con los días, el recuadro se vacía hasta que haya likes nuevos o se corra el seed otra vez).
+Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 80 follows y 1150 likes, con todos los contadores consistentes. Correrlo de nuevo deja los mismos datos; solo las fechas se calculan desde el momento en que se corre. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido. Los likes se reparten entre la publicación de cada post y el momento del seed, así que justo después hay posts con likes de las últimas 24 horas y "Trending on Pulse" no arranca vacío (con los días, el recuadro se vacía hasta que haya likes nuevos o se corra el seed otra vez).
 
 ### Tests
 
 ```bash
-pnpm test                    # shared + API (unitarios e integración contra twitter_test, con cobertura ≥ 85 %) + web
+pnpm test                    # shared + arranque del contenedor y Blueprint de Render + API (unitarios e integración contra twitter_test, con cobertura ≥ 85 %) + web
 pnpm --filter web exec playwright install chromium   # solo la primera vez: navegador de Playwright
 pnpm test:e2e                # E2E con Playwright, en viewport mobile (Pixel 7) y desktop (1280 px)
 ```
 
 - `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración truncan `twitter_test` entre tests; nunca tocan la base de desarrollo.
 - `pnpm test:e2e` levanta la API compilada y el build de producción de la web (o reusa las que ya corren con `pnpm dev`) contra la base de **desarrollo**: cada corrida registra usuarios nuevos con nombre único. No lo corras dos veces a la vez: las dos corridas reconstruyen las mismas carpetas y usan los mismos puertos.
-- **Resultado actual**: API con 304 tests (unitarios + integración contra Postgres) y cobertura de **99.41 % de statements, 97.02 % de branches, 100 % de funciones y 100 % de líneas**; web con 208 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 9; y 21 E2E de Playwright (33 ejecuciones entre mobile y desktop; algunos son de un solo viewport): auth, rutas protegidas, proxy de la API, posts, imágenes, foto de perfil, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir), pestañas de la home, posts virales, navegación responsive con skip link, atajos de teclado, el manifest de la PWA y que el layout no salte (columna estable al aparecer la barra de scroll, modal "New post" y formulario de acceso centrados).
+- **Resultado actual**: API con 321 tests (unitarios + integración contra Postgres) y cobertura de **99.71 % de statements, 97.83 % de branches, 100 % de funciones y 100 % de líneas**; web con 208 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 9; 12 del contenedor de Render (`pnpm test:docker`: su arranque y el Blueprint contra el repo); y 21 E2E de Playwright (33 ejecuciones entre mobile y desktop; algunos son de un solo viewport): auth, rutas protegidas, proxy de la API, posts, imágenes, foto de perfil, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir), pestañas de la home, posts virales, navegación responsive con skip link, atajos de teclado, el manifest de la PWA y que el layout no salte (columna estable al aparecer la barra de scroll, modal "New post" y formulario de acceso centrados).
 - Calidad: `pnpm typecheck && pnpm lint`. La CI (GitHub Actions) corre en cada PR typecheck, lint, todos los tests, el build de producción de la API y la web y, en un job paralelo con su propio Postgres, los E2E de Playwright.
 
 ### Variables de entorno
@@ -127,6 +129,32 @@ La app queda en **http://localhost:3000** (Swagger en `/api/docs`). Cómo está 
 
 Usa el mismo Postgres (y el puerto 5433) que el modo desarrollo: no corras los dos modos a la vez. `WEB_PORT` cambia el puerto de la web (`WEB_PORT=3100 docker compose up --build`).
 
+### Despliegue en Render
+
+La demo pública (https://pulse-7ik4.onrender.com) sale del Blueprint [`render.yaml`](render.yaml): una base Postgres 17 y un web service Docker, los dos en el plan gratuito. Para desplegar una copia propia:
+
+1. Crear una cuenta en [Render](https://render.com) y darle acceso al repo en GitHub.
+2. En el panel: **New → Blueprint**, elegir el repo y la rama (`main`), y **Apply**. No hay variables que cargar a mano: `DATABASE_URL` sale de la base del Blueprint y el resto está en `render.yaml`.
+3. Esperar a que el servicio `pulse` quede **Live** (el primer build tarda unos minutos). Al arrancar aplica las migraciones y, como la base está vacía, carga el seed: las [credenciales de ejemplo](#credenciales-de-ejemplo) ya funcionan.
+
+Después, cada push a `main` redeploya solo si la CI pasó (`autoDeployTrigger: checksPass`). Cómo está armado ([spec 10](.kiro/specs/10-despliegue-render/design.md)):
+
+- **Un solo contenedor** ([`docker/render.Dockerfile`](docker/render.Dockerfile)) con la API y la web. Next escucha en `0.0.0.0:$PORT` y reenvía `/api/*` a la API, que escucha solo en `127.0.0.1` (`API_HOST`). En el plan gratuito un servicio no recibe tráfico de la red privada, así que separarlos obligaría a que la web llame a la API por su URL pública; además serían dos arranques en frío seguidos.
+- **Arranque** ([`docker/render-start.mjs`](docker/render-start.mjs)): migraciones, seed solo si la base no tiene usuarios (nunca borra los datos de una base en uso) y después API y web. Si un proceso se cae, detiene el otro y sale con error para que Render reinicie el contenedor; `SIGTERM` (deploys) llega a los dos.
+- **Imágenes en Postgres** (`STORAGE_DRIVER=db`, tabla `stored_files`): el plan gratuito no tiene disco persistente y el sistema de archivos se pierde en cada deploy. Mismo `StorageService` que el disco local, con los mismos tests para los dos.
+- **Detrás del balanceador**: Render sirve por HTTPS (`COOKIE_SECURE=true`) y `TRUST_PROXY=loopback,uniquelocal` hace que el rate limit del login cuente por la IP real del cliente.
+- **Verificado en producción**: la cuenta demo ve contenido, una imagen sigue después de un redeploy y el rate limit bloquea por IP (desde otra red se puede entrar igual).
+
+El mismo contenedor se prueba en local:
+
+```bash
+docker build -f docker/render.Dockerfile -t pulse-render .
+docker run --rm -p 3100:10000 -e DATABASE_URL=postgresql://twitter:twitter@host.docker.internal:5433/<base> -e STORAGE_DRIVER=db pulse-render
+E2E_BASE_URL=http://localhost:3100 pnpm test:e2e   # la suite E2E contra el contenedor
+```
+
+Usá una base nueva en `<base>` si querés ver el seed inicial; con la de desarrollo, que ya tiene usuarios, lo omite.
+
 ## Decisiones técnicas
 
 ### Stack
@@ -182,7 +210,7 @@ Propia, sin proveedores externos:
 - Un post puede llevar una imagen (JPEG, PNG, GIF o WebP, hasta 5 MB) y en ese caso el texto es opcional. Viaja como `multipart/form-data` al mismo `POST /api/tweets`; sin imagen sigue siendo JSON.
 - El tipo se decide por los **primeros bytes del archivo**, no por la extensión ni por el `Content-Type` del cliente: un `.png` que no es PNG se rechaza. El archivo se guarda con un nombre nuevo (`uuid.ext`) y se sirve desde `GET /api/media/:archivo` con caché inmutable y `nosniff`; el nombre se valida contra un patrón estricto, sin rutas relativas.
 - Si la transacción del post falla, se borra la imagen recién guardada; al borrar un post se borra su archivo.
-- El almacenamiento está detrás de una interfaz (`StorageService`): hoy es el disco (`UPLOADS_DIR`, un volumen en Docker). Pasar a S3 o similar es otra implementación de esa clase, sin tocar el resto.
+- El almacenamiento está detrás de una interfaz (`StorageService`) con dos implementaciones, elegidas por `STORAGE_DRIVER`: el disco (`disk`, por defecto: `UPLOADS_DIR`, un volumen en Docker) y Postgres (`db`, tabla `stored_files`, la que usa Render). Pasar a S3 o similar es otra implementación de esa clase, sin tocar el resto.
 - En la web: vista previa local antes de publicar, validación de tipo y tamaño con los mismos límites de `@tc/shared` y el post optimista muestra la imagen local hasta que llega la real.
 
 ### Búsqueda
@@ -214,9 +242,9 @@ Los perfiles viven en `/:username`, así que un usuario llamado `search` o `home
 - **Contadores desnormalizados**: lecturas O(1) a cambio de escribir dos filas por relación. Si alguna vez se desincronizan, el seed muestra cómo recalcularlos con SQL.
 - **Sesiones en la base**: una consulta por request (indexada por hash). A cambio, logout e invalidación son inmediatos, sin listas negras de JWT.
 - **Navegación**: la sección activa se marca al hidratar, no en el HTML del servidor. Así la navegación se prerenderiza completa y no se reemplaza en cada carga.
-- **Imágenes en disco local**: simple y sin servicios externos, pero no escala a varias instancias de la API (cada una tendría su carpeta). En producción irían a un almacenamiento de objetos (S3, R2) detrás de la misma `StorageService`, idealmente con URLs firmadas y un CDN. No se redimensionan ni se les quitan los metadatos EXIF.
+- **Imágenes en disco local o en la base**: en local van a una carpeta; en Render, a Postgres (`STORAGE_DRIVER=db`), porque el plan gratuito no tiene disco persistente. Las dos opciones son simples y sin servicios externos, pero la base gratuita tiene 1 GB y guardar binarios ahí la agranda y no se sirve desde un CDN. A escala irían a un almacenamiento de objetos (S3, R2) detrás de la misma `StorageService`, idealmente con URLs firmadas y un CDN. No se redimensionan ni se les quitan los metadatos EXIF.
 - **Avatares**: la foto de perfil se sube tal cual (hasta 5 MB, sin recorte ni redimensionado en el servidor; la web la recorta al cuadrado con CSS). Sin foto, un placeholder con iniciales y un color derivado del id.
-- **Sin deploy público**: se corre localmente o con Docker.
+- **Demo en el plan gratuito de Render**: se duerme tras 15 minutos sin tráfico (la siguiente carga tarda ~1 minuto) y la base gratuita vence a los 30 días de creada; un plan pago es cambiar `plan:` en `render.yaml`. Corre una sola instancia: el rate limit del login vive en memoria, así que con varias habría que moverlo a un almacenamiento compartido (Redis o la base).
 - **Sin tiempo real**: el timeline se actualiza al publicar, al volver a la pestaña o al refrescar, no por push.
 - **"For you" sin personalización**: el ranking es el mismo para todos (likes y antigüedad), sin señales de a quién se sigue, intereses ni historial. Es una consulta simple y predecible; personalizar pediría guardar interacciones y, a escala, precalcular candidatos.
 - **Puntaje calculado por pedido**: recorre los posts de 7 días en cada página. Alcanza para el volumen del challenge; a escala se precalcularía cada pocos minutos en una tabla o vista materializada.
