@@ -19,8 +19,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Todo menos la API (la reenvía el rewrite), los assets de Next y los archivos estáticos.
+  // Todo menos la API (la reenvía el rewrite), los assets de Next y los archivos estáticos
+  // (incluido el manifest de la PWA, que el navegador pide sin sesión).
   matcher: [
-    '/((?!api/|_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!api/|_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)',
   ],
 };

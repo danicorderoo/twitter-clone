@@ -30,7 +30,7 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - `KeyboardShortcuts` global, contexto `PostNavigation` en `Timeline` y `ProfileTweetFeed` (con `scrollToIndex`), `TweetCard` con `tabIndex={-1}`, `ComposeContext` para `n`, `/` a la búsqueda y `ShortcutsDialog` con `?`. Tests de integración (incluidos los casos ignorados) y un e2e `j` `j` `l`.
   - _Requisitos: 6.1–6.7_
 
-- [ ] 8. Instalable (PWA)
+- [x] 8. Instalable (PWA)
   - `app/manifest.ts`, `scripts/generate-icons.mjs` e íconos 192/512/maskable en `public/icons/`, `apple-touch-icon`. E2E del manifest y sus íconos.
   - _Requisitos: 7.1, 7.2_
 
