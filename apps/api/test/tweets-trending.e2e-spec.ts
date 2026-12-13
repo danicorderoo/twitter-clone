@@ -165,6 +165,8 @@ describe('GET /api/tweets/trending', () => {
         'isMine',
         'likeCount',
         'likedByMe',
+        'replyCount',
+        'replyTo',
         'recentLikes',
       ].sort(),
     );

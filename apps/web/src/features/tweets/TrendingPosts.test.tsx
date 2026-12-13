@@ -20,6 +20,8 @@ const viral = (n: number, overrides: Partial<Trending> = {}): Trending => ({
     avatarUrl: null,
   },
   likeCount: 20,
+  replyCount: 0,
+  replyTo: null,
   likedByMe: false,
   isMine: false,
   recentLikes: 10 - n,

@@ -79,10 +79,14 @@ export class TweetsController {
   @ApiConsumes('application/json', 'multipart/form-data')
   @ApiBody({ type: CreateTweetForm })
   @ApiCreatedResponse({ type: TweetResponse })
+  @ApiNotFoundResponse({
+    type: ErrorResponse,
+    description: '`TWEET_NOT_FOUND`: el post de `replyToId` no existe',
+  })
   @ApiBadRequestResponse({
     type: ErrorResponse,
     description:
-      '`VALIDATION_ERROR` (sin texto ni imagen, o más de 280 caracteres), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)',
+      '`VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)',
   })
   create(
     @CurrentUser() user: AuthUser,
@@ -97,7 +101,7 @@ export class TweetsController {
         fields: { content: ['content should not be empty'] },
       });
     }
-    return this.tweets.create(user.id, content, image?.buffer);
+    return this.tweets.create(user.id, content, image?.buffer, dto.replyToId);
   }
 
   @Delete(':id')

@@ -23,6 +23,8 @@ const post: Tweet = {
     displayName: 'Beto',
   },
   likeCount: 2,
+  replyCount: 0,
+  replyTo: null,
   likedByMe: false,
   isMine: false,
 };

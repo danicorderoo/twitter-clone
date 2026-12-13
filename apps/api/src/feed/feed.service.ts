@@ -42,7 +42,8 @@ export class FeedService {
                  / power(extract(epoch FROM (${asOfSql} - created_at))::float8 / 3600 + 2, ${GRAVITY}::float8)
                ) AS score
         FROM tweets
-        WHERE created_at > ${asOfSql} - make_interval(days => ${FOR_YOU_WINDOW_DAYS}::int)
+        WHERE reply_to_id IS NULL
+          AND created_at > ${asOfSql} - make_interval(days => ${FOR_YOU_WINDOW_DAYS}::int)
           AND created_at <= ${asOfSql}
       )
       SELECT id, score FROM ranked

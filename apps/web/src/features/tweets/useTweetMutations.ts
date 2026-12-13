@@ -114,6 +114,8 @@ export function useCreateTweet() {
             avatarUrl: me.avatarUrl,
           },
           likeCount: 0,
+          replyCount: 0,
+          replyTo: null,
           likedByMe: false,
           isMine: true,
         };

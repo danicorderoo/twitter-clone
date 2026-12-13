@@ -6,7 +6,7 @@ Rama `spec/11-respuestas`, un commit por tarea (código + tests + esta lista mar
   - `replyToId` (cascada), `replyCount` e índice `(replyToId, createdAt, id)`; migración `tweet_replies`. Respuestas en el seed (dos y tres niveles) con sus contadores; `seed.e2e-spec.ts` al día.
   - _Requisitos: 7.1_
 
-- [ ] 2. Responder y borrar: API
+- [x] 2. Responder y borrar: API
   - `replyToId` en `CreateTweetDto` (Swagger); incremento/decremento del padre en la transacción; 404 con rollback; imágenes de todo el hilo al borrar (CTE recursivo); aviso en vivo solo de posts raíz; `replyCount` y `replyTo` en `TweetResponse`; feeds sin respuestas. Contrato regenerado. Tests unitarios e integración.
   - _Requisitos: 1.1–1.5, 2.1–2.2, 4.1–4.3_
 

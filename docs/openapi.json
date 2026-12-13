@@ -307,7 +307,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_ERROR` (sin texto ni imagen, o más de 280 caracteres), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)",
+            "description": "`VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)",
             "content": {
               "application/json": {
                 "schema": {
@@ -318,6 +318,16 @@
           },
           "401": {
             "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`TWEET_NOT_FOUND`: el post de `replyToId` no existe",
             "content": {
               "application/json": {
                 "schema": {
@@ -1593,6 +1603,23 @@
           "avatarUrl"
         ]
       },
+      "TweetReplyToResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string",
+            "example": "beto"
+          }
+        },
+        "required": [
+          "id",
+          "username"
+        ]
+      },
       "TrendingTweetResponse": {
         "type": "object",
         "properties": {
@@ -1620,6 +1647,20 @@
           "likeCount": {
             "type": "number"
           },
+          "replyCount": {
+            "type": "number",
+            "description": "Respuestas directas"
+          },
+          "replyTo": {
+            "nullable": true,
+            "description": "Post al que responde, o null si es un post raíz",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TweetReplyToResponse"
+              }
+            ]
+          },
           "likedByMe": {
             "type": "boolean",
             "description": "Si quien pide le dio like"
@@ -1641,6 +1682,8 @@
           "imageUrl",
           "author",
           "likeCount",
+          "replyCount",
+          "replyTo",
           "likedByMe",
           "isMine",
           "recentLikes"
@@ -1668,6 +1711,11 @@
             "example": "Shipping the timeline today.",
             "maxLength": 280,
             "description": "Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen."
+          },
+          "replyToId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Post al que responde. La respuesta no aparece en los feeds: se lee en su conversación."
           },
           "image": {
             "type": "string",
@@ -1703,6 +1751,20 @@
           "likeCount": {
             "type": "number"
           },
+          "replyCount": {
+            "type": "number",
+            "description": "Respuestas directas"
+          },
+          "replyTo": {
+            "nullable": true,
+            "description": "Post al que responde, o null si es un post raíz",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TweetReplyToResponse"
+              }
+            ]
+          },
           "likedByMe": {
             "type": "boolean",
             "description": "Si quien pide le dio like"
@@ -1719,6 +1781,8 @@
           "imageUrl",
           "author",
           "likeCount",
+          "replyCount",
+          "replyTo",
           "likedByMe",
           "isMine"
         ]

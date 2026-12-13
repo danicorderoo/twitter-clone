@@ -22,6 +22,15 @@ export class TweetAuthorResponse {
   avatarUrl!: string | null;
 }
 
+/** Post al que responde una respuesta: su id y el username de su autor. */
+export class TweetReplyToResponse {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'beto' })
+  username!: string;
+}
+
 export class TweetResponse {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -46,6 +55,16 @@ export class TweetResponse {
   @ApiProperty()
   likeCount!: number;
 
+  @ApiProperty({ description: 'Respuestas directas' })
+  replyCount!: number;
+
+  @ApiProperty({
+    type: TweetReplyToResponse,
+    nullable: true,
+    description: 'Post al que responde, o null si es un post raíz',
+  })
+  replyTo!: TweetReplyToResponse | null;
+
   @ApiProperty({ description: 'Si quien pide le dio like' })
   likedByMe!: boolean;
 
@@ -57,6 +76,7 @@ export class TweetResponse {
 export type TweetWithRelations = Tweet & {
   author: Pick<User, 'id' | 'username' | 'displayName' | 'avatarPath'>;
   likes: { userId: string }[];
+  replyTo: { id: string; author: Pick<User, 'username'> } | null;
 };
 
 /** `include` de Prisma que arma un `TweetWithRelations` para el usuario `viewerId`. */
@@ -66,6 +86,7 @@ export function tweetInclude(viewerId: string) {
       select: { id: true, username: true, displayName: true, avatarPath: true },
     },
     likes: { where: { userId: viewerId }, select: { userId: true } },
+    replyTo: { select: { id: true, author: { select: { username: true } } } },
   } as const;
 }
 
@@ -85,6 +106,10 @@ export function toTweetResponse(
       avatarUrl: mediaUrl(tweet.author.avatarPath),
     },
     likeCount: tweet.likeCount,
+    replyCount: tweet.replyCount,
+    replyTo: tweet.replyTo
+      ? { id: tweet.replyTo.id, username: tweet.replyTo.author.username }
+      : null,
     likedByMe: tweet.likes.length > 0,
     isMine: tweet.authorId === viewerId,
   };

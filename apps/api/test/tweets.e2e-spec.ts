@@ -53,6 +53,8 @@ describe('Tweets: crear y borrar', () => {
           avatarUrl: null,
         },
         likeCount: 0,
+        replyCount: 0,
+        replyTo: null,
         likedByMe: false,
         isMine: true,
       });

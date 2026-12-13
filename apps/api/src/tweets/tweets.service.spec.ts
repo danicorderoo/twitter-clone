@@ -23,19 +23,30 @@ function fakeStorage() {
 }
 
 describe('TweetsService.remove', () => {
-  it('si otra petición borró el tweet entre la lectura y el borrado, responde 404 y no resta tweetCount ni borra la imagen', async () => {
-    const findUnique = vi
-      .fn()
-      .mockResolvedValue({ authorId: 'ana', imagePath: IMAGE });
-    const deleteMany = vi.fn().mockResolvedValue({ count: 0 });
-    const updateUser = vi.fn();
-    const tx = { tweet: { deleteMany }, user: { update: updateUser } };
+  /** Prisma falso: `deleted` son las filas que devuelve el DELETE del hilo. */
+  function removePrisma(
+    found: { authorId: string; replyToId: string | null } | null,
+    deleted: { id: string; authorId: string; imagePath: string | null }[],
+  ) {
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue(deleted),
+      user: { update: vi.fn() },
+      tweet: { updateMany: vi.fn() },
+    };
     const prisma = {
-      tweet: { findUnique },
+      tweet: { findUnique: vi.fn().mockResolvedValue(found) },
       $transaction: vi.fn((work: (client: typeof tx) => Promise<unknown>) =>
         work(tx),
       ),
     } as unknown as PrismaService;
+    return { prisma, tx };
+  }
+
+  it('si otra petición borró el tweet entre la lectura y el borrado, responde 404 y no toca contadores ni imágenes', async () => {
+    const { prisma, tx } = removePrisma(
+      { authorId: 'ana', replyToId: 'parent' },
+      [],
+    );
     const storage = fakeStorage();
 
     await expect(
@@ -45,28 +56,63 @@ describe('TweetsService.remove', () => {
         fakeEvents(),
       ).remove('ana', 'tweet-1'),
     ).rejects.toBeInstanceOf(NotFoundException);
-    expect(deleteMany).toHaveBeenCalledWith({
-      where: { id: 'tweet-1', authorId: 'ana' },
-    });
-    expect(updateUser).not.toHaveBeenCalled();
+    expect(tx.user.update).not.toHaveBeenCalled();
+    expect(tx.tweet.updateMany).not.toHaveBeenCalled();
     expect(storage.remove).not.toHaveBeenCalled();
   });
 
+  it('resta tweetCount a cada autora del hilo según cuántos posts suyos se borraron, y replyCount al padre', async () => {
+    const { prisma, tx } = removePrisma(
+      { authorId: 'ana', replyToId: 'parent' },
+      [
+        { id: 'tweet-1', authorId: 'ana', imagePath: IMAGE },
+        { id: 'r1', authorId: 'beto', imagePath: null },
+        { id: 'r2', authorId: 'beto', imagePath: 'other.webp' },
+        { id: 'r3', authorId: 'ana', imagePath: null },
+      ],
+    );
+    const storage = fakeStorage();
+
+    await new TweetsService(
+      prisma,
+      storage as unknown as StorageService,
+      fakeEvents(),
+    ).remove('ana', 'tweet-1');
+
+    expect(tx.user.update).toHaveBeenCalledTimes(2);
+    expect(tx.user.update).toHaveBeenCalledWith({
+      where: { id: 'ana' },
+      data: { tweetCount: { decrement: 2 } },
+    });
+    expect(tx.user.update).toHaveBeenCalledWith({
+      where: { id: 'beto' },
+      data: { tweetCount: { decrement: 2 } },
+    });
+    expect(tx.tweet.updateMany).toHaveBeenCalledWith({
+      where: { id: 'parent' },
+      data: { replyCount: { decrement: 1 } },
+    });
+    expect(storage.remove.mock.calls).toEqual([[IMAGE], ['other.webp']]);
+  });
+
+  it('un post raíz no toca ningún replyCount', async () => {
+    const { prisma, tx } = removePrisma({ authorId: 'ana', replyToId: null }, [
+      { id: 'tweet-1', authorId: 'ana', imagePath: null },
+    ]);
+
+    await new TweetsService(
+      prisma,
+      fakeStorage() as unknown as StorageService,
+      fakeEvents(),
+    ).remove('ana', 'tweet-1');
+
+    expect(tx.tweet.updateMany).not.toHaveBeenCalled();
+  });
+
   it('si el archivo no se puede borrar, el post igual queda borrado', async () => {
-    const tx = {
-      tweet: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
-      user: { update: vi.fn() },
-    };
-    const prisma = {
-      tweet: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({ authorId: 'ana', imagePath: IMAGE }),
-      },
-      $transaction: vi.fn((work: (client: typeof tx) => Promise<unknown>) =>
-        work(tx),
-      ),
-    } as unknown as PrismaService;
+    const { prisma } = removePrisma({ authorId: 'ana', replyToId: null }, [
+      { id: 'tweet-1', authorId: 'ana', imagePath: IMAGE },
+    ]);
     const storage = fakeStorage();
     storage.remove.mockRejectedValue(new Error('EBUSY'));
 
@@ -100,8 +146,8 @@ describe('TweetsService.create', () => {
     expect(storage.remove).toHaveBeenCalledWith(IMAGE);
   });
 
-  /** Transacción que crea el tweet `p1` de `ana` (el include no importa en este test). */
-  function okPrisma() {
+  /** Transacción que crea el tweet `p1` de `ana` (el include no importa en este test). `tx` queda expuesto para las aserciones. */
+  function okPrisma(parentExists = true) {
     const created = {
       id: 'p1',
       authorId: 'ana',
@@ -109,6 +155,9 @@ describe('TweetsService.create', () => {
       imagePath: null,
       createdAt: new Date(),
       likeCount: 0,
+      replyToId: null,
+      replyCount: 0,
+      replyTo: null,
       author: {
         id: 'ana',
         username: 'ana',
@@ -118,15 +167,56 @@ describe('TweetsService.create', () => {
       likes: [],
     };
     const tx = {
-      tweet: { create: vi.fn().mockResolvedValue(created) },
+      tweet: {
+        create: vi.fn().mockResolvedValue(created),
+        updateMany: vi.fn().mockResolvedValue({ count: parentExists ? 1 : 0 }),
+      },
       user: { update: vi.fn() },
     };
-    return {
+    const prisma = {
       $transaction: vi.fn((work: (client: typeof tx) => Promise<unknown>) =>
         work(tx),
       ),
     } as unknown as PrismaService;
+    return Object.assign(prisma, { tx });
   }
+
+  it('una respuesta suma replyCount al padre en la transacción y no avisa en vivo', async () => {
+    const events = fakeEvents();
+    const prisma = okPrisma();
+
+    await new TweetsService(
+      prisma,
+      fakeStorage() as unknown as StorageService,
+      events,
+    ).create('ana', 'hi', undefined, 'parent');
+
+    expect(prisma.tx.tweet.updateMany).toHaveBeenCalledWith({
+      where: { id: 'parent' },
+      data: { replyCount: { increment: 1 } },
+    });
+    expect(prisma.tx.tweet.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ replyToId: 'parent' }),
+      }),
+    );
+    expect(events.postCreated).not.toHaveBeenCalled();
+  });
+
+  it('si el padre no existe responde 404, no crea el post y borra la imagen', async () => {
+    const prisma = okPrisma(false);
+    const storage = fakeStorage();
+
+    await expect(
+      new TweetsService(
+        prisma,
+        storage as unknown as StorageService,
+        fakeEvents(),
+      ).create('ana', 'hi', PNG, 'gone'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.tx.tweet.create).not.toHaveBeenCalled();
+    expect(storage.remove).toHaveBeenCalledWith(IMAGE);
+  });
 
   it('después de confirmar, avisa en vivo del post nuevo', async () => {
     const events = fakeEvents();

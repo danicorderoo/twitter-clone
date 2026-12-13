@@ -29,6 +29,8 @@ const tweet = (n: number, overrides: Partial<Tweet> = {}): Tweet => ({
   imageUrl: null,
   author: { id: ME.id, username: 'ana', displayName: 'Ana', avatarUrl: null },
   likeCount: 2,
+  replyCount: 0,
+  replyTo: null,
   likedByMe: false,
   isMine: true,
   ...overrides,

@@ -29,7 +29,7 @@ export class TrendingService {
         WHERE created_at > (now() AT TIME ZONE 'UTC') - make_interval(hours => ${TRENDING_WINDOW_HOURS}::int)
         GROUP BY tweet_id
       ) r
-      JOIN tweets t ON t.id = r.tweet_id
+      JOIN tweets t ON t.id = r.tweet_id AND t.reply_to_id IS NULL
       ORDER BY r.recent DESC, t.like_count DESC, t.created_at DESC, t.id DESC
       LIMIT ${limit}`;
 

@@ -490,6 +490,12 @@ export interface components {
              */
             avatarUrl: string | null;
         };
+        TweetReplyToResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example beto */
+            username: string;
+        };
         TrendingTweetResponse: {
             /** Format: uuid */
             id: string;
@@ -504,6 +510,10 @@ export interface components {
             imageUrl: string | null;
             author: components["schemas"]["TweetAuthorResponse"];
             likeCount: number;
+            /** @description Respuestas directas */
+            replyCount: number;
+            /** @description Post al que responde, o null si es un post raíz */
+            replyTo: components["schemas"]["TweetReplyToResponse"] | null;
             /** @description Si quien pide le dio like */
             likedByMe: boolean;
             /** @description Si quien pide es el autor (puede borrarlo) */
@@ -524,6 +534,11 @@ export interface components {
              */
             content?: string;
             /**
+             * Format: uuid
+             * @description Post al que responde. La respuesta no aparece en los feeds: se lee en su conversación.
+             */
+            replyToId?: string;
+            /**
              * Format: binary
              * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
              */
@@ -543,6 +558,10 @@ export interface components {
             imageUrl: string | null;
             author: components["schemas"]["TweetAuthorResponse"];
             likeCount: number;
+            /** @description Respuestas directas */
+            replyCount: number;
+            /** @description Post al que responde, o null si es un post raíz */
+            replyTo: components["schemas"]["TweetReplyToResponse"] | null;
             /** @description Si quien pide le dio like */
             likedByMe: boolean;
             /** @description Si quien pide es el autor (puede borrarlo) */
@@ -887,7 +906,7 @@ export interface operations {
                     "application/json": components["schemas"]["TweetResponse"];
                 };
             };
-            /** @description `VALIDATION_ERROR` (sin texto ni imagen, o más de 280 caracteres), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
+            /** @description `VALIDATION_ERROR` (sin texto ni imagen, más de 280 caracteres o `replyToId` que no es un uuid), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -898,6 +917,15 @@ export interface operations {
             };
             /** @description Sin sesión */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `TWEET_NOT_FOUND`: el post de `replyToId` no existe */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
