@@ -170,7 +170,6 @@ Propia, sin proveedores externos:
 - **Imágenes en disco local**: simple y sin servicios externos, pero no escala a varias instancias de la API (cada una tendría su carpeta). En producción irían a un almacenamiento de objetos (S3, R2) detrás de la misma `StorageService`, idealmente con URLs firmadas y un CDN. No se redimensionan ni se les quitan los metadatos EXIF.
 - **Avatares**: placeholder con iniciales y un color derivado del id; no se suben fotos de perfil. Tampoco hay deploy público.
 - **Sin tiempo real**: el timeline se actualiza al publicar, al volver a la pestaña o al refrescar, no por push.
-- En `pnpm dev`, Next avisa de un `Date.now()` durante el prerender de las páginas de perfil y de seguidores. No afecta al build de producción, que la CI compila en cada PR.
 
 ## Uso de herramientas de IA
 
