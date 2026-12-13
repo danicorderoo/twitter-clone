@@ -4,10 +4,14 @@ import { expect, test } from '@playwright/test';
 // reserva su lugar (`scrollbar-gutter: stable`), y el área visible que informa no coincide.
 test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
 
-test('desde sm el modal "New post" queda centrado en la pantalla; en mobile ocupa toda', async ({
+test('desde sm el modal "New post" queda centrado a lo ancho y cerca de arriba; en mobile ocupa toda', async ({
   page,
 }, testInfo) => {
-  const id = `c${testInfo.project.name[0]}${Date.now().toString(36)}`.slice(0, 15);
+  const id =
+    `c${testInfo.project.name[0]}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.slice(
+      0,
+      15,
+    );
   const register = await page.request.post('/api/auth/register', {
     data: {
       displayName: 'Modal',
@@ -30,18 +34,26 @@ test('desde sm el modal "New post" queda centrado en la pantalla; en mobile ocup
     expect(box).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height });
     return;
   }
-  // El mismo margen a cada lado (±1 px por redondeo), y más angosto que la pantalla. Se mide
+  // El mismo margen a izquierda y derecha (±1 px por redondeo). Se mide
   // contra el área visible de la página: sin el lugar reservado para la barra de scroll.
-  const area = await page.evaluate(() => ({
-    width: document.documentElement.clientWidth,
-    height: document.documentElement.clientHeight,
-  }));
+  const area = await page.evaluate(() => {
+    // El mismo rectángulo en el que se ubica el modal: un fijo con `inset: 0` (sin el lugar
+    // reservado para la barra de scroll). `clientWidth` no es confiable para esto en Chromium.
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;inset:0;pointer-events:none';
+    document.body.append(probe);
+    const { width, height } = probe.getBoundingClientRect();
+    probe.remove();
+    return { width, height };
+  });
   const left = box.x;
   const right = area.width - (box.x + box.width);
   const top = box.y;
   const bottom = area.height - (box.y + box.height);
-  expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
-  expect(Math.abs(top - bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(left - right), JSON.stringify({ left, right, area })).toBeLessThanOrEqual(1);
+  // Más arriba que el medio: a un 12 % del alto desde arriba.
+  expect(Math.abs(top - area.height * 0.12)).toBeLessThanOrEqual(1);
+  expect(top).toBeLessThan(bottom);
   expect(left).toBeGreaterThan(0);
   expect(top).toBeGreaterThan(0);
 });
