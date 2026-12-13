@@ -227,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver el perfil público de un usuario */
+        get: operations["UsersController_getProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -362,6 +379,25 @@ export interface components {
             items: components["schemas"]["UserSummaryResponse"][];
             /** @description Cursor opaco para la página siguiente; `null` si no hay más */
             nextCursor: string | null;
+        };
+        UserProfileResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example ana_b */
+            username: string;
+            /** @example Ana Bello */
+            displayName: string;
+            /** @example Construyendo Pulse. */
+            bio: string;
+            /** Format: date-time */
+            createdAt: string;
+            followerCount: number;
+            followingCount: number;
+            tweetCount: number;
+            /** @description Si la cuenta es la de quien pide */
+            isMe: boolean;
+            /** @description Si quien pide sigue a esta cuenta */
+            followedByMe: boolean;
         };
     };
     responses: never;
@@ -993,6 +1029,45 @@ export interface operations {
                 };
             };
             /** @description `USER_NOT_FOUND` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    UsersController_getProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description USER_NOT_FOUND: el usuario no existe */
             404: {
                 headers: {
                     [name: string]: unknown;

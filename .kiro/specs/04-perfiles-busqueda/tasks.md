@@ -6,7 +6,7 @@ Implementación de la vista de perfil, la edición del perfil propio, el avatar 
 
 ## Tasks
 
-- [ ] 1. Perfil público
+- [x] 1. Perfil público
   - `GET /api/users/:username` con contadores, `isMe`, `followedByMe`; tests de integración.
   - _Requisitos: 1.1–1.3_
 

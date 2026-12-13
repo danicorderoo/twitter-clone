@@ -851,6 +851,62 @@
           "social"
         ]
       }
+    },
+    "/api/users/{username}": {
+      "get": {
+        "operationId": "UsersController_getProfile",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_FOUND: el usuario no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Ver el perfil público de un usuario",
+        "tags": [
+          "users"
+        ]
+      }
     }
   },
   "info": {
@@ -1221,6 +1277,60 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "UserProfileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string",
+            "example": "ana_b"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Ana Bello"
+          },
+          "bio": {
+            "type": "string",
+            "example": "Construyendo Pulse."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "followerCount": {
+            "type": "number"
+          },
+          "followingCount": {
+            "type": "number"
+          },
+          "tweetCount": {
+            "type": "number"
+          },
+          "isMe": {
+            "type": "boolean",
+            "description": "Si la cuenta es la de quien pide"
+          },
+          "followedByMe": {
+            "type": "boolean",
+            "description": "Si quien pide sigue a esta cuenta"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "bio",
+          "createdAt",
+          "followerCount",
+          "followingCount",
+          "tweetCount",
+          "isMe",
+          "followedByMe"
         ]
       }
     }
