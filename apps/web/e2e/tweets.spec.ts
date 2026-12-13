@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openFollowing } from './home';
 
 /** Usuario nuevo por proyecto y corrida: el registro deja la sesión iniciada (sin pasar por el login). */
 function uniqueUser(project: string) {
@@ -23,7 +24,7 @@ test.describe('Posts y timeline', () => {
     await expect(page).toHaveURL(/\/home$/);
 
     // "For you" abre por defecto: el timeline propio está en "Following".
-    await page.getByTestId('tab-following').click();
+    await openFollowing(page);
     await expect(page.getByTestId('timeline-empty')).toBeVisible();
 
     const input = page.getByTestId('tweet-composer-input');

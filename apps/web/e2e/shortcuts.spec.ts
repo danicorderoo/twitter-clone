@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openFollowing } from './home';
 
 /**
  * Atajos de teclado (spec 07, req. 6) con el navegador real: foco, scroll y diálogos nativos.
@@ -26,7 +27,7 @@ test('atajos: j/k recorren posts, l da like, n, / y ? abren lo suyo', async ({
 
   await page.goto('/home');
   // "For you" abre por defecto: los tres posts propios se recorren en "Following".
-  await page.getByTestId('tab-following').click();
+  await openFollowing(page);
   const cards = page.getByTestId('tweet-card');
   await expect(cards).toHaveCount(3);
   // Que el foco no empiece en un campo (ahí los atajos se ignoran).

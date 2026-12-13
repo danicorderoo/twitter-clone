@@ -25,7 +25,10 @@ export function AuthLayout({ title, children, footer }: AuthLayoutProps) {
         <Logo variant="wordmark" animated className="logotype relative self-start" />
       </div>
 
-      <div className="flex justify-center px-4 py-10 sm:px-8 sm:py-16 lg:block lg:p-[calc(var(--cell)*4)]">
+      {/* Desde lg el formulario queda centrado en el espacio libre (antes colgaba de la esquina
+          superior izquierda de la grilla y en pantallas anchas se veía corrido). El padding sigue
+          siendo el margen mínimo cuando no sobra lugar. */}
+      <div className="flex justify-center px-4 py-10 sm:px-8 sm:py-16 lg:items-center lg:p-[calc(var(--cell)*4)]">
         <div className="w-full max-w-sm lg:w-[calc(var(--cell)*20)] lg:max-w-full">
           <h1 className="mb-8 text-display font-bold tracking-[-0.02em] text-balance font-stretch-expanded lg:mb-(--cell) lg:text-[calc(var(--cell)*1.75)] lg:leading-[calc(var(--cell)*2)]">
             {title}
