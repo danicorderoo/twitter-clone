@@ -1,11 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import Link from 'next/link';
 import { AppShell } from './AppShell';
 
 describe('AppShell', () => {
   it('ubica cada región en su landmark accesible', () => {
     render(
-      <AppShell nav={<a href="/home">Home</a>} aside={<p>Who to follow</p>}>
+      <AppShell nav={<Link href="/home">Home</Link>} aside={<p>Who to follow</p>}>
         <h1>Timeline</h1>
       </AppShell>,
     );

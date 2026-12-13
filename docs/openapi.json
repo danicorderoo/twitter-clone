@@ -851,6 +851,185 @@
           "social"
         ]
       }
+    },
+    "/api/users/search": {
+      "get": {
+        "operationId": "UsersController_searchUsers",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Texto de búsqueda (mínimo 1 carácter no espacio)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor de paginación opaco",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR: q vacío o solo espacios; INVALID_CURSOR: cursor inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Buscar usuarios por username o displayName (parcial, sin acentos ni mayúsculas)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/users/{username}": {
+      "get": {
+        "operationId": "UsersController_getProfile",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_FOUND: el usuario no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Ver el perfil público de un usuario",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/users/me": {
+      "patch": {
+        "operationId": "UsersController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR: campos inválidos o propiedades no editables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Editar el perfil propio (displayName y/o bio)",
+        "tags": [
+          "users"
+        ]
+      }
     }
   },
   "info": {
@@ -1222,6 +1401,96 @@
           "items",
           "nextCursor"
         ]
+      },
+      "UserSearchResponse": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSummaryResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Cursor opaco para la siguiente página; ausente si no hay más resultados"
+          }
+        },
+        "required": [
+          "users"
+        ]
+      },
+      "UserProfileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string",
+            "example": "ana_b"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Ana Bello"
+          },
+          "bio": {
+            "type": "string",
+            "example": "Construyendo Pulse."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "followerCount": {
+            "type": "number"
+          },
+          "followingCount": {
+            "type": "number"
+          },
+          "tweetCount": {
+            "type": "number"
+          },
+          "isMe": {
+            "type": "boolean",
+            "description": "Si la cuenta es la de quien pide"
+          },
+          "followedByMe": {
+            "type": "boolean",
+            "description": "Si quien pide sigue a esta cuenta"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "bio",
+          "createdAt",
+          "followerCount",
+          "followingCount",
+          "tweetCount",
+          "isMe",
+          "followedByMe"
+        ]
+      },
+      "UpdateMeDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "Ana Bello",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "Se recortan los espacios; largo en caracteres visibles."
+          },
+          "bio": {
+            "type": "string",
+            "example": "Building Pulse.",
+            "maxLength": 160,
+            "description": "Se recortan los espacios; largo en caracteres visibles."
+          }
+        }
       }
     }
   }

@@ -6,6 +6,7 @@ import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SocialModule } from './social/social.module.js';
 import { TweetsModule } from './tweets/tweets.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { TweetsModule } from './tweets/tweets.module.js';
     AuthModule,
     TweetsModule,
     SocialModule,
+    UsersModule,
   ],
 })
 export class AppModule {}
