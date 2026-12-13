@@ -17,18 +17,19 @@ export function RelativeTime({ iso, className }: RelativeTimeProps) {
   const [label, setLabel] = useState<string | null>(null);
 
   useEffect(() => {
-    setLabel(relativeTime(iso));
-    // Actualiza cada minuto para que "Xm" avance con el tiempo.
-    const id = setInterval(() => setLabel(relativeTime(iso)), 60_000);
-    return () => clearInterval(id);
+    // Primer tick inmediato para reemplazar el ISO del servidor; luego cada minuto.
+    const tick = () => setLabel(relativeTime(iso));
+    const id = setInterval(tick, 60_000);
+    // setTimeout 0 difiere el setState al siguiente microtask, fuera del body del efecto.
+    const init = setTimeout(tick, 0);
+    return () => {
+      clearTimeout(init);
+      clearInterval(id);
+    };
   }, [iso]);
 
   return (
-    <time
-      dateTime={iso}
-      title={new Date(iso).toLocaleString('en-US')}
-      className={className}
-    >
+    <time dateTime={iso} title={new Date(iso).toLocaleString('en-US')} className={className}>
       {label ?? iso}
     </time>
   );
