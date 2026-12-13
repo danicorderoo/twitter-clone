@@ -18,7 +18,7 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - `RESERVED_USERNAMES` y `refine` en el esquema de `@tc/shared`; validación en el DTO de registro; mensaje en el formulario. Tests: unitario del esquema, integración de la API y del formulario.
   - _Requisitos: 8.1, 8.2_
 
-- [ ] 5. Sugerencias: API
+- [x] 5. Sugerencias: API
   - `GET /api/users/suggestions?limit=` antes de `:username`, `SuggestionsQueryDto`, `UsersService.suggestions`; Swagger y contrato regenerado (`contrato-api`). Tests de integración (exclusiones, orden, límites, 400, 401). Cobertura ≥ 85 %.
   - _Requisitos: 5.1–5.3_
 

@@ -264,6 +264,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cuentas sugeridas para seguir
+         * @description Las que no son la propia ni están seguidas, de más a menos seguidores y luego por username.
+         */
+        get: operations["UsersController_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{username}": {
         parameters: {
             query?: never;
@@ -486,6 +506,9 @@ export interface components {
             users: components["schemas"]["UserSummaryResponse"][];
             /** @description Cursor opaco para la siguiente página; ausente si no hay más resultados */
             nextCursor?: string;
+        };
+        UserSuggestionsResponse: {
+            users: components["schemas"]["UserSummaryResponse"][];
         };
         UserProfileResponse: {
             /** Format: uuid */
@@ -1228,6 +1251,46 @@ export interface operations {
                 };
             };
             /** @description VALIDATION_ERROR: q vacío o solo espacios; INVALID_CURSOR: cursor inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    UsersController_suggestions: {
+        parameters: {
+            query?: {
+                /** @description Cuántas cuentas sugerir */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSuggestionsResponse"];
+                };
+            };
+            /** @description VALIDATION_ERROR: limit no es un entero entre 1 y 10 */
             400: {
                 headers: {
                     [name: string]: unknown;
