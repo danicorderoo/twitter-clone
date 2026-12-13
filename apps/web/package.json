@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "api:types": "openapi-typescript ../../docs/openapi.json -o src/lib/api/schema.d.ts"
+    "api:types": "openapi-typescript ../../docs/openapi.json -o src/lib/api/schema.d.ts",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

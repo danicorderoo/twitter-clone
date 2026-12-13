@@ -39,6 +39,9 @@ describe('proxy de sesión', () => {
     ['/_next/image', false],
     ['/favicon.ico', false],
     ['/avatar.png', false],
+    // Lo pide el navegador sin sesión (instalar desde /login): no se redirige.
+    ['/manifest.webmanifest', false],
+    ['/icons/icon-192.png', false],
     ['/home', true],
     ['/login', true],
   ])('%s pasa por el proxy: %s', (url, expected) => {

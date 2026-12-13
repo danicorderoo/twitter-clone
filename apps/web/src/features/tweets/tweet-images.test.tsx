@@ -216,6 +216,9 @@ describe('TweetCard con imagen', () => {
     const image = screen.getByTestId('tweet-image');
     expect(image).toHaveAttribute('src', MEDIA_URL);
     expect(image).toHaveAccessibleName('Image posted by @ana');
+    // Carga diferida y decodificada fuera del hilo principal: no traba el scroll del timeline.
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).toHaveAttribute('decoding', 'async');
     expect(screen.getByTestId('tweet-card').querySelector('p')).toBeNull();
   });
 

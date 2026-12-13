@@ -147,6 +147,9 @@ describe('FollowButton', () => {
     // Confirmada: la API manda el estado real y el botón vuelve a habilitarse.
     await waitFor(() => expect(screen.getByTestId('follow-button')).toBeEnabled());
     expect(followed).toBe('beto');
+    await waitFor(() =>
+      expect(screen.getByTestId('live-announcer')).toHaveTextContent('You followed @beto.'),
+    );
     expect(queryClient.getQueryData<ProfileData>(profileKey('beto'))).toMatchObject({
       followedByMe: true,
       followerCount: 7,
@@ -172,6 +175,7 @@ describe('FollowButton', () => {
     await user.click(screen.getByTestId('follow-button'));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(FOLLOW_ERROR);
+    expect(screen.getByTestId('live-announcer')).toHaveTextContent('');
     const button = screen.getByTestId('follow-button');
     expect(button).toHaveAttribute('aria-pressed', 'false');
     expect(button).toHaveTextContent('Follow');
@@ -246,6 +250,9 @@ describe('FollowButton', () => {
     await waitFor(() => expect(screen.getByTestId('follow-button')).toBeEnabled());
     await user.click(screen.getByTestId('follow-button'));
     await waitFor(() => expect(screen.getByTestId('timeline-probe')).toHaveTextContent('0'));
+    await waitFor(() =>
+      expect(screen.getByTestId('live-announcer')).toHaveTextContent('You unfollowed @beto.'),
+    );
   });
 
   it('no aparece en el perfil del usuario logueado', async () => {

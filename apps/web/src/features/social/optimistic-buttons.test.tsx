@@ -1,4 +1,3 @@
-import { QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -57,15 +56,11 @@ describe('LikeButton', () => {
     server.use(
       http.put('/api/tweets/:id/like', () => HttpResponse.json({ liked: true, likeCount: 3 })),
     );
-    const { user, queryClient, rerender } = renderWithProviders(<TweetItem tweet={post} />);
+    const { user, rerender } = renderWithProviders(<TweetItem tweet={post} />);
     await user.click(screen.getByTestId('like-button'));
     await waitFor(() => expect(screen.getByTestId('like-count')).toHaveTextContent('3'));
 
-    rerender(
-      <QueryClientProvider client={queryClient}>
-        <TweetItem tweet={{ ...post, likedByMe: true, likeCount: 7 }} />
-      </QueryClientProvider>,
-    );
+    rerender(<TweetItem tweet={{ ...post, likedByMe: true, likeCount: 7 }} />);
 
     expect(screen.getByTestId('like-count')).toHaveTextContent('7');
   });
@@ -120,29 +115,17 @@ describe('FollowButton', () => {
         HttpResponse.json({ following: true, followerCount: 1 }),
       ),
     );
-    const { user, queryClient, rerender } = renderFollow(false);
+    const { user, rerender } = renderFollow(false);
     await user.click(await screen.findByTestId('follow-button'));
     await waitFor(() => expect(screen.getByTestId('follow-button')).toHaveTextContent('Following'));
 
     // Otra pantalla dejó de seguir y la caché ya dice que no la sigo.
-    rerender(
-      <QueryClientProvider client={queryClient}>
-        <FollowButton username="beto" following={false} />
-      </QueryClientProvider>,
-    );
+    rerender(<FollowButton username="beto" following={false} />);
     // Mismo valor que antes del clic: los props no cambiaron, sigue valiendo lo confirmado.
     expect(screen.getByTestId('follow-button')).toHaveTextContent('Following');
 
-    rerender(
-      <QueryClientProvider client={queryClient}>
-        <FollowButton username="beto" following />
-      </QueryClientProvider>,
-    );
-    rerender(
-      <QueryClientProvider client={queryClient}>
-        <FollowButton username="beto" following={false} />
-      </QueryClientProvider>,
-    );
+    rerender(<FollowButton username="beto" following />);
+    rerender(<FollowButton username="beto" following={false} />);
     expect(screen.getByTestId('follow-button')).toHaveTextContent('Follow');
     expect(screen.getByTestId('follow-button')).not.toHaveTextContent('Following');
   });

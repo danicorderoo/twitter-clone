@@ -1,10 +1,28 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { LIMITS } from '@tc/shared';
+import { isReservedUsername, LIMITS } from '@tc/shared';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length, Matches } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  Length,
+  Matches,
+  ValidateBy,
+} from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
+
+/** Rechaza los usernames que coinciden con una ruta de la app (lista de `@tc/shared`). */
+function NotReservedUsername() {
+  return ValidateBy({
+    name: 'notReservedUsername',
+    validator: {
+      validate: (value: unknown) =>
+        typeof value !== 'string' || !isReservedUsername(value),
+      defaultMessage: () => 'username is reserved',
+    },
+  });
+}
 
 export class RegisterDto {
   @ApiProperty({ example: 'ana@pulse.test' })
@@ -17,12 +35,15 @@ export class RegisterDto {
     minLength: LIMITS.usernameMin,
     maxLength: LIMITS.usernameMax,
     pattern: '^[a-zA-Z0-9_]+$',
+    description:
+      'Letras, números y guion bajo. No puede ser un nombre reservado (rutas como `home` o `search`).',
   })
   @IsString()
   @Length(LIMITS.usernameMin, LIMITS.usernameMax)
   @Matches(/^[a-zA-Z0-9_]+$/, {
     message: 'username may only contain letters, numbers and underscores',
   })
+  @NotReservedUsername()
   username!: string;
 
   @ApiProperty({

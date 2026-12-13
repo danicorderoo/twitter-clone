@@ -47,9 +47,12 @@ export function TweetCard({
   return (
     <article
       data-testid="tweet-card"
+      // Enfocable por programa (atajos j/k) sin sumar una parada al recorrido con Tab.
+      tabIndex={-1}
       aria-busy={pending || deleting || undefined}
       className={clsx(
         'flex gap-3 hover:bg-hover px-4 py-3 border-border border-b transition-[background-color,opacity] duration-150',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink',
         (pending || deleting) && 'opacity-60',
       )}
     >
@@ -86,6 +89,7 @@ export function TweetCard({
             // Ya llega en su tamaño y con caché larga desde /api/media: sin optimizador.
             unoptimized
             loading="lazy"
+            decoding="async"
             className="block mt-2 border border-border w-auto max-w-full h-auto max-h-[510px] object-contain"
           />
         )}

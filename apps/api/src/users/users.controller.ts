@@ -27,10 +27,14 @@ import {
   type UploadedImage,
 } from '../media/image-upload.interceptor.js';
 import { SearchUsersQuery } from './dto/search-users.query.js';
+import { SuggestionsQuery } from './dto/suggestions.query.js';
 import { UpdateAvatarForm } from './dto/update-avatar.form.js';
 import { UpdateMeDto } from './dto/update-me.dto.js';
 import { UserProfileResponse } from './dto/user-profile.response.js';
-import { UserSearchResponse } from './dto/user-summary.response.js';
+import {
+  UserSearchResponse,
+  UserSuggestionsResponse,
+} from './dto/user-summary.response.js';
 import { UsersService } from './users.service.js';
 
 @ApiTags('users')
@@ -58,6 +62,25 @@ export class UsersController {
     @CurrentUser() viewer: AuthUser,
   ): Promise<UserSearchResponse> {
     return this.users.searchUsers(query.q, viewer.id, query.cursor);
+  }
+
+  // También antes de /:username (ver /search).
+  @Get('suggestions')
+  @ApiOperation({
+    summary: 'Cuentas sugeridas para seguir',
+    description:
+      'Las que no son la propia ni están seguidas, de más a menos seguidores y luego por username.',
+  })
+  @ApiOkResponse({ type: UserSuggestionsResponse })
+  @ApiBadRequestResponse({
+    type: ErrorResponse,
+    description: 'VALIDATION_ERROR: limit no es un entero entre 1 y 10',
+  })
+  suggestions(
+    @Query() query: SuggestionsQuery,
+    @CurrentUser() viewer: AuthUser,
+  ): Promise<UserSuggestionsResponse> {
+    return this.users.suggestions(viewer.id, query.limit);
   }
 
   @Get(':username')

@@ -36,6 +36,25 @@ function items(queryData: TimelineData | undefined) {
 }
 
 describe('LikeButton en TweetItem', () => {
+  it('el nombre accesible dice la acción y el contador, y sigue al like optimista y al confirmado', async () => {
+    server.use(
+      http.put('/api/tweets/:id/like', async () => {
+        await delay(50);
+        return HttpResponse.json({ liked: true, likeCount: 9 });
+      }),
+    );
+    const { user } = renderWithProviders(<TweetItem tweet={tweet()} />);
+
+    const button = screen.getByRole('button', { name: 'Like post, 2 likes' });
+    // El contador visible no se lee aparte: ya está en el nombre.
+    expect(screen.getByTestId('like-count')).toHaveAttribute('aria-hidden', 'true');
+
+    await user.click(button);
+    expect(button).toHaveAccessibleName('Unlike post, 3 likes');
+
+    await waitFor(() => expect(button).toHaveAccessibleName('Unlike post, 9 likes'));
+  });
+
   it('da like de forma optimista: estado y contador cambian al instante y la API confirma', async () => {
     let likedId: string | undefined;
     server.use(

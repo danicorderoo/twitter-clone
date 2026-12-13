@@ -11,7 +11,10 @@ import {
   toUserProfileResponse,
   type UserProfileResponse,
 } from './dto/user-profile.response.js';
-import type { UserSearchResponse } from './dto/user-summary.response.js';
+import type {
+  UserSearchResponse,
+  UserSuggestionsResponse,
+} from './dto/user-summary.response.js';
 
 /** Número de resultados por página en la búsqueda. */
 const SEARCH_PAGE_SIZE = 20;
@@ -62,6 +65,40 @@ export class UsersService {
     });
     // El perfil editado es siempre el propio: `followedByMe` es `false` por definición.
     return toUserProfileResponse(user, userId, false);
+  }
+
+  /**
+   * Cuentas para seguir: ni la propia ni las que ya sigue, de más a menos seguidores (contador
+   * desnormalizado, sin COUNT) y luego por username para un orden estable. Es un top N corto, no
+   * un listado que se recorre: por eso no lleva cursor.
+   */
+  async suggestions(
+    viewerId: string,
+    limit: number,
+  ): Promise<UserSuggestionsResponse> {
+    const users = await this.prisma.user.findMany({
+      where: {
+        id: { not: viewerId },
+        followers: { none: { followerId: viewerId } },
+      },
+      orderBy: [{ followerCount: 'desc' }, { username: 'asc' }],
+      take: limit,
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        bio: true,
+        avatarPath: true,
+      },
+    });
+    return {
+      users: users.map(({ avatarPath, ...user }) => ({
+        ...user,
+        avatarUrl: mediaUrl(avatarPath),
+        followedByMe: false,
+        isMe: false,
+      })),
+    };
   }
 
   /**

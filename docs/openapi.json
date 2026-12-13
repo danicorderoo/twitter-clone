@@ -984,6 +984,67 @@
         ]
       }
     },
+    "/api/users/suggestions": {
+      "get": {
+        "description": "Las que no son la propia ni están seguidas, de más a menos seguidores y luego por username.",
+        "operationId": "UsersController_suggestions",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cuántas cuentas sugerir",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10,
+              "default": 3,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuggestionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR: limit no es un entero entre 1 y 10",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Cuentas sugeridas para seguir",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/users/{username}": {
       "get": {
         "operationId": "UsersController_getProfile",
@@ -1210,7 +1271,8 @@
             "example": "ana_b",
             "minLength": 3,
             "maxLength": 15,
-            "pattern": "^[a-zA-Z0-9_]+$"
+            "pattern": "^[a-zA-Z0-9_]+$",
+            "description": "Letras, números y guion bajo. No puede ser un nombre reservado (rutas como `home` o `search`)."
           },
           "displayName": {
             "type": "string",
@@ -1567,6 +1629,20 @@
           "nextCursor": {
             "type": "string",
             "description": "Cursor opaco para la siguiente página; ausente si no hay más resultados"
+          }
+        },
+        "required": [
+          "users"
+        ]
+      },
+      "UserSuggestionsResponse": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSummaryResponse"
+            }
           }
         },
         "required": [

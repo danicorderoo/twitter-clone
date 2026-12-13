@@ -3,6 +3,7 @@
 import { clsx } from 'clsx';
 import { Heart } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { likeLabel } from '@/lib/format';
 import { useLikeTweet } from './like-mutations';
 import type { Tweet } from './timeline-cache';
 
@@ -34,7 +35,7 @@ export function LikeButton({ tweet }: { tweet: Tweet }) {
         type="button"
         data-testid="like-button"
         aria-pressed={liked}
-        aria-label={liked ? 'Unlike post' : 'Like post'}
+        aria-label={likeLabel(liked, likeCount)}
         disabled={like.isPending}
         onClick={() => {
           if (inFlight.current) return;
@@ -54,7 +55,8 @@ export function LikeButton({ tweet }: { tweet: Tweet }) {
           className={clsx('size-5 text-current', liked && 'fill-current text-danger')}
           strokeWidth={1.75}
         />
-        <span data-testid="like-count" className="tabular-nums text-sm">
+        {/* Ya está en el nombre accesible del botón: no se lee dos veces. */}
+        <span data-testid="like-count" aria-hidden="true" className="tabular-nums text-sm">
           {likeCount}
         </span>
       </button>

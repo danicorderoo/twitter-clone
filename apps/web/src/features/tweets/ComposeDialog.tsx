@@ -2,6 +2,7 @@
 
 import { PenLine, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useComposeShortcut } from '@/features/navigation/shortcuts';
 import { ComposeTweet } from './ComposeTweet';
 
 /**
@@ -27,6 +28,8 @@ export function ComposeDialog() {
     dialogRef.current?.showModal();
   };
   const close = () => dialogRef.current?.close();
+  // El atajo `n` abre este mismo diálogo.
+  useComposeShortcut(show);
 
   return (
     <>
@@ -40,7 +43,7 @@ export function ComposeDialog() {
           'transition-[background-color,transform] duration-150 ease-out hover:bg-accent-hover active:scale-[0.985]',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink',
           // Mobile: botón flotante por encima de la barra inferior.
-          'fixed right-4 bottom-[calc(var(--spacing-bottom-nav)+1rem)] z-20 size-14',
+          'fixed right-4 bottom-[calc(var(--spacing-bottom-nav-safe)+1rem)] z-20 size-14',
           // Desde sm: en la columna; desde lg: ancho completo y con texto.
           'sm:static sm:size-14 lg:h-12 lg:w-full lg:text-base',
         ].join(' ')}

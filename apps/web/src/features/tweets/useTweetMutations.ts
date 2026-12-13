@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAnnounce } from '@/components/atoms/LiveAnnouncer';
 import { CURRENT_USER_KEY } from '@/features/auth/useCurrentUser';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
@@ -31,6 +32,7 @@ export interface NewPost {
  */
 export function useCreateTweet() {
   const queryClient = useQueryClient();
+  const announce = useAnnounce();
   return useMutation({
     mutationFn: async ({ content, image }: NewPost) => {
       const { data, error } = await api.POST('/api/tweets', {
@@ -76,6 +78,7 @@ export function useCreateTweet() {
       return { previous, pendingId, inserted: Boolean(me) };
     },
     onSuccess: (tweet, _post, context) => {
+      announce('Your post was sent.');
       queryClient.setQueryData<TimelineData>(TIMELINE_KEY, (data) =>
         context.inserted ? replaceTweet(data, context.pendingId, tweet) : prependTweet(data, tweet),
       );
@@ -90,6 +93,7 @@ export function useCreateTweet() {
 /** Borra un post propio: se quita de la lista al instante y vuelve si la API falla. */
 export function useDeleteTweet(id: string) {
   const queryClient = useQueryClient();
+  const announce = useAnnounce();
   return useMutation({
     mutationFn: async () => {
       const { error } = await api.DELETE('/api/tweets/{id}', { params: { path: { id } } });
@@ -101,6 +105,9 @@ export function useDeleteTweet(id: string) {
       queryClient.setQueryData<TimelineData>(TIMELINE_KEY, (data) => removeTweet(data, id));
       return { previous };
     },
+    // En las opciones de la mutación (no en `mutate`): corre aunque la tarjeta ya se haya
+    // desmontado por el borrado optimista.
+    onSuccess: () => announce('Post deleted.'),
     onError: (_error, _vars, context) => {
       if (context) queryClient.setQueryData(TIMELINE_KEY, context.previous);
     },

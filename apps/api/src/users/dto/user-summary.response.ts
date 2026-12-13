@@ -16,3 +16,9 @@ export class UserSearchResponse {
   })
   nextCursor?: string;
 }
+
+/** Cuentas sugeridas para seguir: una lista corta (top N), no paginada. */
+export class UserSuggestionsResponse {
+  @ApiProperty({ type: [UserSummaryResponse] })
+  users!: UserSummaryResponse[];
+}

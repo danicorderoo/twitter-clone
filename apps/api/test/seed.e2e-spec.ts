@@ -1,3 +1,4 @@
+import { isReservedUsername } from '@tc/shared';
 import request from 'supertest';
 import {
   DEMO_ACCOUNTS,
@@ -29,6 +30,8 @@ describe('Seed de desarrollo', () => {
     for (const user of users) {
       expect(user.displayName.length).toBeGreaterThan(0);
       expect(user.username).toMatch(/^[a-z0-9_]{3,15}$/);
+      // Un perfil con nombre de ruta ("/search") quedaría tapado por esa página.
+      expect(isReservedUsername(user.username)).toBe(false);
       expect(user.bio.length).toBeGreaterThan(0);
       expect(user.bio.length).toBeLessThanOrEqual(160);
     }

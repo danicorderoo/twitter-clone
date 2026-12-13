@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { usePostNavigator } from '@/features/navigation/shortcuts';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -63,6 +64,8 @@ export function Timeline() {
     scrollMargin,
     getItemKey: (index) => tweets[index]?.id ?? index,
   });
+  // `j`/`k` recorren esta lista (también los posts que todavía no se montaron).
+  usePostNavigator({ virtualizer, listRef, count: tweets.length });
   const items = virtualizer.getVirtualItems();
   const lastVisible = items.at(-1)?.index ?? -1;
 
@@ -114,6 +117,8 @@ export function Timeline() {
 
   return (
     <div>
+      {/* Para navegar por encabezados: el h1 es "Home" y la lista no tenía título propio. */}
+      <h2 className="sr-only">Your timeline</h2>
       <div
         ref={listRef}
         role="feed"
