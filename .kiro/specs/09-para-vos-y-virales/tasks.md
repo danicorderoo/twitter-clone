@@ -2,7 +2,7 @@
 
 Rama `spec/09-para-vos-y-virales`, un commit por tarea (código + tests + esta lista marcada). **Antes de la tarea 1, mergear `main` con la spec 07 (PR #16)**: esta spec usa la columna derecha, `useMediaQuery`, `usePostNavigator` y el anunciador.
 
-- [ ] 1. Seed con likes repartidos en el tiempo
+- [x] 1. Seed con likes repartidos en el tiempo
   - Fechas de los likes entre la publicación y el seed; `seed.e2e-spec.ts` al día.
   - _Requisitos: 6.1_
 
