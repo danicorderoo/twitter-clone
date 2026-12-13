@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openFollowing } from './home';
 
 /** PNG real de 1×1 px. */
 const PNG = Buffer.from(
@@ -19,7 +20,7 @@ test('subir una foto de perfil → se ve en la cabecera sin recargar y en mis po
   await page.getByTestId('register-password').fill('correct-horse-42');
   await page.getByTestId('register-submit').click();
   // "For you" abre por defecto: el timeline propio está en "Following".
-  await page.getByTestId('tab-following').click();
+  await openFollowing(page);
   await expect(page.getByTestId('timeline-empty')).toBeVisible();
 
   // Un post propio, para ver después la foto en la tarjeta.

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openFollowing } from './home';
 
 // Chromium headless oculta las barras de scroll (`--hide-scrollbars`): acá se muestran, para ver
 // el lugar que ocupan en desktop como en un navegador real.
@@ -42,7 +43,7 @@ test('cambiar de pestaña no mueve la columna aunque aparezca o desaparezca la b
   expect(scrolls).toBe(true);
   const withScroll = await tablist.boundingBox();
 
-  await page.getByTestId('tab-following').click();
+  await openFollowing(page);
   await expect(page.getByTestId('timeline-empty')).toBeVisible();
   const withoutScroll = await tablist.boundingBox();
 

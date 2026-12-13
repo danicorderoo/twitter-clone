@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openFollowing } from './home';
 
 /** Username único aunque corran copias en paralelo (mismo milisegundo): sufijo al azar. */
 const uniqueId = (prefix: string) =>
@@ -15,7 +16,7 @@ async function registerInUi(page: Page, username: string) {
   await page.getByTestId('register-submit').click();
   await expect(page).toHaveURL(/\/home$/);
   // "For you" abre por defecto: el timeline propio está en "Following".
-  await page.getByTestId('tab-following').click();
+  await openFollowing(page);
   await expect(page.getByTestId('timeline-empty')).toBeVisible();
 }
 

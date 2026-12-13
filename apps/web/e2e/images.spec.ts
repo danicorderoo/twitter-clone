@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openFollowing } from './home';
 
 /** PNG real de 1×1 px. */
 const PNG = Buffer.from(
@@ -21,7 +22,7 @@ test('adjuntar una imagen → vista previa → publicar → se ve en el timeline
   // La URL cambia antes de que termine el refresh del registro: se espera al timeline cargado
   // para no adjuntar mientras el compositor todavía puede re-montarse.
   // "For you" abre por defecto: el timeline propio está en "Following".
-  await page.getByTestId('tab-following').click();
+  await openFollowing(page);
   await expect(page.getByTestId('timeline-empty')).toBeVisible();
 
   // Con imagen y sin texto, "Post" se habilita.
