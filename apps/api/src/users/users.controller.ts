@@ -1,5 +1,6 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiCookieAuth,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -9,6 +10,7 @@ import {
 } from '@nestjs/swagger';
 import { type AuthUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ErrorResponse } from '../common/dto/error.response.js';
+import { UpdateMeDto } from './dto/update-me.dto.js';
 import { UserProfileResponse } from './dto/user-profile.response.js';
 import { UsersService } from './users.service.js';
 
@@ -31,5 +33,22 @@ export class UsersController {
     @CurrentUser() viewer: AuthUser,
   ): Promise<UserProfileResponse> {
     return this.users.getProfile(username, viewer.id);
+  }
+
+  @Patch('me')
+  @ApiOperation({
+    summary: 'Editar el perfil propio (displayName y/o bio)',
+  })
+  @ApiOkResponse({ type: UserProfileResponse })
+  @ApiBadRequestResponse({
+    type: ErrorResponse,
+    description:
+      'VALIDATION_ERROR: campos inválidos o propiedades no editables',
+  })
+  updateMe(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateMeDto,
+  ): Promise<UserProfileResponse> {
+    return this.users.updateMe(user.id, dto);
   }
 }

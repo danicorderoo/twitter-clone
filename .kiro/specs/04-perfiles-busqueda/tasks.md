@@ -10,7 +10,7 @@ Implementación de la vista de perfil, la edición del perfil propio, el avatar 
   - `GET /api/users/:username` con contadores, `isMe`, `followedByMe`; tests de integración.
   - _Requisitos: 1.1–1.3_
 
-- [ ] 2. Edición del perfil propio
+- [x] 2. Edición del perfil propio
   - `PATCH /api/users/me`; tests de integración (válido, inválido, propiedades prohibidas).
   - _Requisitos: 2.1–2.3_
 

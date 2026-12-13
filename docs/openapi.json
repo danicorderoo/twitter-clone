@@ -907,6 +907,63 @@
           "users"
         ]
       }
+    },
+    "/api/users/me": {
+      "patch": {
+        "operationId": "UsersController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR: campos inválidos o propiedades no editables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "summary": "Editar el perfil propio (displayName y/o bio)",
+        "tags": [
+          "users"
+        ]
+      }
     }
   },
   "info": {
@@ -1332,6 +1389,24 @@
           "isMe",
           "followedByMe"
         ]
+      },
+      "UpdateMeDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "Ana Bello",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "Se recortan los espacios; largo en caracteres visibles."
+          },
+          "bio": {
+            "type": "string",
+            "example": "Building Pulse.",
+            "maxLength": 160,
+            "description": "Se recortan los espacios; largo en caracteres visibles."
+          }
+        }
       }
     }
   }

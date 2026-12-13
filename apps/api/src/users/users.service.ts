@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { userNotFound } from '../common/user-lookup.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { UpdateMeDto } from './dto/update-me.dto.js';
 import {
   toUserProfileResponse,
   type UserProfileResponse,
@@ -27,5 +28,25 @@ export class UsersService {
       where: { followerId: viewerId, followingId: user.id },
     });
     return toUserProfileResponse(user, viewerId, followedByMeCount > 0);
+  }
+
+  /**
+   * Edita el perfil de quien tiene la sesión, nunca el de terceros: el `id` sale de la
+   * sesión y el pipe global ya descartó toda propiedad no editable. `undefined` deja el
+   * campo como está, así que se puede mandar solo `displayName` o solo `bio`.
+   */
+  async updateMe(
+    userId: string,
+    dto: UpdateMeDto,
+  ): Promise<UserProfileResponse> {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(dto.displayName !== undefined && { displayName: dto.displayName }),
+        ...(dto.bio !== undefined && { bio: dto.bio }),
+      },
+    });
+    // El perfil editado es siempre el propio: `followedByMe` es `false` por definición.
+    return toUserProfileResponse(user, userId, false);
   }
 }
