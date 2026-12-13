@@ -61,7 +61,9 @@ export function ComposeDialog() {
         }}
         className={[
           'fixed inset-0 m-0 h-full max-h-full w-full max-w-full p-0',
-          'sm:inset-auto sm:m-auto sm:mt-[10dvh] sm:h-auto sm:max-w-timeline',
+          // Desde sm: centrado en la pantalla. Con `inset-0` fijo, `m-auto` reparte el espacio libre
+          // a los cuatro lados; `h-fit` lo deja del alto del compositor.
+          'sm:m-auto sm:h-fit sm:max-h-[85dvh] sm:max-w-timeline',
           'border-0 bg-background text-foreground backdrop:bg-black/50 sm:border sm:border-border',
         ].join(' ')}
       >
