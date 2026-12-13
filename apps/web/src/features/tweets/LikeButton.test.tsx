@@ -72,6 +72,27 @@ describe('LikeButton en TweetItem', () => {
     });
   });
 
+  it('ignora toques repetidos mientras el like vuela: una sola request', async () => {
+    let puts = 0;
+    server.use(
+      http.put('/api/tweets/:id/like', async () => {
+        puts += 1;
+        await delay(50);
+        return HttpResponse.json({ liked: true, likeCount: 3 });
+      }),
+    );
+    const target = tweet();
+    const { user } = renderWithProviders(<TweetItem tweet={target} />);
+
+    const button = screen.getByTestId('like-button');
+    await user.click(button);
+    await user.click(button); // deshabilitado mientras vuela: no debe reenviar.
+
+    await waitFor(() => expect(screen.getByTestId('like-button')).toBeEnabled());
+    expect(puts).toBe(1);
+    expect(screen.getByTestId('like-count')).toHaveTextContent('3');
+  });
+
   it('si la API falla, revierte corazón y contador y avisa', async () => {
     server.use(
       http.put('/api/tweets/:id/like', () =>
