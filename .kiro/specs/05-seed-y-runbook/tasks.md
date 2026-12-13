@@ -8,7 +8,7 @@
   - Navegación inferior, lateral de íconos y lateral completa según breakpoint; botón flotante en mobile. Revisión en 375, 768 y 1280 px.
   - _Requisitos: 2.1–2.4_
 
-- [ ] 3. Runbook y decisiones técnicas
+- [x] 3. Runbook y decisiones técnicas
   - README completo según el diseño; tabla de variables; credenciales; decisiones y trade-offs; sección de uso de IA.
   - _Requisitos: 3.1, 3.3_
 

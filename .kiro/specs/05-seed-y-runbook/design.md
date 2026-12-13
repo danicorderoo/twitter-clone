@@ -26,6 +26,6 @@
 
 ## Runbook (README)
 
-Secciones en este orden: Prerrequisitos (Node 22.x, pnpm 10.x, Docker Desktop 4.x / Engine 27+, Git) → Instalación (`git clone`, `pnpm install`, `cp .env.example .env`, `pnpm db:setup`) → Desarrollo (`pnpm dev`) → Tests (`pnpm test`, `pnpm test:e2e`) → Variables de entorno (tabla) → Credenciales → Docker (`docker compose up`) → Decisiones técnicas → Uso de IA → Trade-offs.
+Secciones en este orden: Prerrequisitos (Node 22.x o 24.x, pnpm 12.29.0 vía Corepack, Docker Desktop 4.x / Engine 27+, Git) → Instalación (`git clone`, `corepack enable`, `pnpm install`, `cp .env.example .env`, `pnpm db:setup`) → Desarrollo (`pnpm dev`) → Tests (`pnpm test`, instalar Chromium de Playwright, `pnpm test:e2e`) → Variables de entorno (tabla) → Credenciales → Docker (`docker compose up`) → Decisiones técnicas → Uso de IA → Trade-offs.
 
 Verificación final: clonar en una carpeta nueva y seguir el Runbook al pie de la letra (skill `pre-entrega`).

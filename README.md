@@ -1,85 +1,170 @@
 # Pulse
 
-**Pulse** es un clon funcional de Twitter/X: registro y login propios, tweets, timeline con scroll infinito, follows, likes, búsqueda de usuarios y diseño mobile-first.
+**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts, timeline con scroll infinito, follows, likes, perfiles editables, búsqueda de usuarios y diseño mobile-first.
 Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
-
-> 🚧 En construcción. Las secciones marcadas con _(pendiente)_ se completan durante el desarrollo.
 
 ## Runbook
 
+Los pasos están pensados para copiarse en orden en una máquina limpia. Al terminar, la app queda funcionando y con contenido de ejemplo, sin pasos manuales extra.
+
 ### Prerrequisitos
 
-| Herramienta | Versión                                               |
-| ----------- | ----------------------------------------------------- |
-| Node.js     | 22.x _(pendiente: versión exacta probada)_            |
-| pnpm        | 10.x (`corepack enable`)                              |
-| Docker      | Docker Desktop 4.x o Docker Engine 27+ con Compose v2 |
-| Git         | 2.40+                                                 |
+| Herramienta | Versión                                                                    | Notas                                                                             |
+| ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Node.js     | **22.x** o **24.x** (probado con 22 en CI y 24.22.3 en local)              | `engines: >=22`                                                                   |
+| pnpm        | **12.29.0** (fijado en `packageManager`)                                   | Con Corepack no hace falta instalarlo: `corepack enable` usa la versión del repo. |
+| Docker      | Docker Desktop 4.x o Docker Engine 27+ con Compose v2 (probado con 29.5.2) | Solo para Postgres.                                                               |
+| Git         | 2.40+                                                                      |                                                                                   |
+
+Los puertos **3000** (web), **3001** (API) y **5433** (Postgres) tienen que estar libres. Si el 5433 está ocupado, cambiá `DB_PORT` y las dos URLs de la base en `.env`.
 
 ### Instalación
 
 ```bash
-git clone <url-del-repo> twitter-clone
+git clone https://github.com/danicorderoo/twitter-clone.git
 cd twitter-clone
+corepack enable              # usa el pnpm fijado por el repo
 pnpm install
-cp .env.example .env        # Windows (PowerShell): Copy-Item .env.example .env
-pnpm db:setup                # levanta Postgres, aplica migraciones y carga el seed
+cp .env.example .env         # Windows (PowerShell): Copy-Item .env.example .env
+pnpm db:setup                # Postgres en Docker + build de @tc/shared + Prisma + migraciones + seed
 ```
+
+`pnpm db:setup` deja dos bases: `twitter` (desarrollo, con el seed cargado) y `twitter_test` (tests).
 
 ### Desarrollo
 
 ```bash
-pnpm dev                    # web en http://localhost:3000 · API en http://localhost:3001/api
+pnpm dev                     # web en http://localhost:3000 · API en http://localhost:3001/api
 ```
 
-Swagger: `http://localhost:3001/api/docs`.
+- Abrí http://localhost:3000 e iniciá sesión con una de las [credenciales de ejemplo](#credenciales-de-ejemplo).
+- Swagger (contrato de la API): http://localhost:3001/api/docs
+- Salud de la API y la base: http://localhost:3001/api/health
 
 ### Seed
 
 ```bash
-pnpm db:seed                # recrea los datos de ejemplo (determinísticos)
+pnpm db:seed                 # borra y recrea los datos de ejemplo
 ```
+
+Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 80 follows y 1166 likes, con todos los contadores consistentes. Correrlo de nuevo deja la base exactamente igual. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido.
 
 ### Tests
 
 ```bash
-pnpm test                   # API (unitarios + integración, con cobertura) y web
-pnpm test:e2e               # E2E con Playwright (flujo de autenticación)
+pnpm test                    # shared + API (unitarios e integración contra twitter_test, con cobertura ≥ 85 %) + web
+pnpm --filter web exec playwright install chromium   # solo la primera vez: navegador de Playwright
+pnpm test:e2e                # E2E con Playwright, en viewport mobile (Pixel 7) y desktop (1280 px)
 ```
+
+- `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración truncan `twitter_test` entre tests; nunca tocan la base de desarrollo.
+- `pnpm test:e2e` levanta la API compilada y la web (o reusa las que ya corren con `pnpm dev`) contra la base de **desarrollo**: cada corrida registra usuarios nuevos con nombre único.
+- Calidad: `pnpm typecheck && pnpm lint`. La CI (GitHub Actions) corre typecheck, lint, todos los tests y el build de producción de la API y la web en cada PR.
 
 ### Variables de entorno
 
-Todas están en [`.env.example`](.env.example) con descripción y valores que funcionan con Docker Compose.
+Todas están en [`.env.example`](.env.example), con descripción y valores que funcionan tal cual con Docker Compose. Hay un único `.env` en la raíz.
 
-| Variable            | Descripción                             | Ejemplo                                                    |
-| ------------------- | --------------------------------------- | ---------------------------------------------------------- |
-| `DB_PORT`           | Puerto del host de Postgres en Docker   | `5433`                                                     |
-| `DATABASE_URL`      | Base de desarrollo                      | `postgresql://twitter:twitter@localhost:5433/twitter`      |
-| `DATABASE_URL_TEST` | Base de tests de integración            | `postgresql://twitter:twitter@localhost:5433/twitter_test` |
-| `API_PORT`          | Puerto de la API                        | `3001`                                                     |
-| `SESSION_TTL_DAYS`  | Duración de la sesión en días           | `7`                                                        |
-| `COOKIE_SECURE`     | Cookie `Secure` (solo con HTTPS)        | `false`                                                    |
-| `UPLOADS_DIR`       | Carpeta de imágenes subidas             | `./uploads`                                                |
-| `API_URL`           | URL de la API para los rewrites de Next | `http://localhost:3001`                                    |
+| Variable            | Descripción                                                    | Ejemplo                                                    |
+| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| `DB_PORT`           | Puerto del host donde Docker publica Postgres                  | `5433`                                                     |
+| `DATABASE_URL`      | Base de desarrollo (API y seed)                                | `postgresql://twitter:twitter@localhost:5433/twitter`      |
+| `DATABASE_URL_TEST` | Base de tests de integración (se vacía entre tests)            | `postgresql://twitter:twitter@localhost:5433/twitter_test` |
+| `API_PORT`          | Puerto de la API                                               | `3001`                                                     |
+| `SESSION_TTL_DAYS`  | Duración de la sesión en días                                  | `7`                                                        |
+| `COOKIE_SECURE`     | Marca la cookie de sesión como `Secure` (solo detrás de HTTPS) | `false`                                                    |
+| `UPLOADS_DIR`       | Carpeta de imágenes subidas (reservada para el bonus)          | `./uploads`                                                |
+| `API_URL`           | URL de la API a la que Next reenvía `/api/*`                   | `http://localhost:3001`                                    |
 
 ### Credenciales de ejemplo
 
-| Usuario | Email             | Contraseña  |
-| ------- | ----------------- | ----------- |
-| Demo    | `demo@pulse.test` | `Demo12345` |
-| Ana     | `ana@pulse.test`  | `Ana12345`  |
+| Cuenta               | Email                   | Contraseña    |
+| -------------------- | ----------------------- | ------------- |
+| Demo                 | `demo@pulse.test`       | `Demo12345`   |
+| Ana                  | `ana@pulse.test`        | `Ana12345`    |
+| Resto de las cuentas | `<username>@pulse.test` | `Password123` |
 
-## Decisiones técnicas _(pendiente)_
+Son datos de ejemplo, solo para desarrollo local.
 
-- **Stack:** por qué Next.js + NestJS + PostgreSQL + Prisma.
-- **Timeline y grafo social:** fan-out on read, paginación por cursor, contadores desnormalizados e idempotencia.
-- **Autenticación:** argon2id + sesiones opacas en Postgres con cookie `httpOnly`.
-- **Trade-offs y limitaciones.**
+### Docker
 
-## Uso de herramientas de IA _(pendiente)_
+`docker compose up -d db --wait` (lo que hace `pnpm db:up`) levanta solo Postgres 17. `pnpm db:down` lo detiene; los datos quedan en el volumen `db_data`. La API y la web corren con Node (`pnpm dev`); el stack completo en contenedores es parte del bonus (spec 06) y todavía no está.
 
-Desarrollo guiado por specs (`.kiro/specs/`: requisitos EARS, diseño y tareas) e implementado con Claude Code, con skills y hooks propios en [`.claude/`](.claude).
+## Decisiones técnicas
+
+### Stack
+
+| Capa          | Elección                                                         | Por qué                                                                                     |
+| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Web           | Next.js 16 (App Router, `cacheComponents`), React 19, Tailwind 4 | Server Components para la primera carga (perfil, listas), prerender parcial y mobile-first  |
+| Estado        | TanStack Query + TanStack Virtual                                | Caché, UI optimista con rollback y scroll infinito virtualizado                             |
+| API           | NestJS + Prisma 7                                                | Módulos, guards, validación y Swagger integrados; migraciones versionadas y tipos generados |
+| Base de datos | PostgreSQL 17                                                    | Constraints únicos para la idempotencia, transacciones y `pg_trgm`/`unaccent` para búsqueda |
+| Contrato      | Swagger → `docs/openapi.json` → `openapi-typescript`             | Un solo origen de verdad: el front usa los tipos generados de la API                        |
+| Compartido    | `packages/shared` (`@tc/shared`)                                 | Límites del dominio y esquemas zod usados por API y web                                     |
+
+La web llama a `/api/*` y Next lo reenvía a la API (`rewrites`): mismo origen, sin CORS y con cookies simples.
+
+### Timeline
+
+- **Fan-out on read**: el timeline es una consulta sobre los posts propios y de las cuentas seguidas, ordenada por `(created_at DESC, id DESC)` con índice compuesto. Escribir un post es una sola fila; leer el timeline es una consulta indexada.
+- **Paginación por cursor** `(createdAt, id)` en base64url, pidiendo `pageSize + 1` para saber si hay más. Nunca offset: no se duplican ni se saltean posts cuando llegan nuevos mientras se scrollea.
+- En la web, scroll infinito virtualizado y publicación optimista (el post aparece al instante y se revierte con aviso si la API falla).
+
+### Grafo social
+
+- Follows y likes son tablas con **clave primaria compuesta** (`follower_id, following_id` / `user_id, tweet_id`): la base garantiza que no haya duplicados.
+- **Contadores desnormalizados** (`follower_count`, `following_count`, `tweet_count`, `like_count`) que se actualizan en la **misma transacción** que crea o borra la relación, y solo si la relación cambió de verdad. Por eso `PUT`/`DELETE` son idempotentes: repetirlos (doble click, reintentos) no corre los contadores.
+- Carreras cubiertas por tests: follow/unfollow y like/unlike en paralelo dejan contadores consistentes; dar like a un post que se borra en el mismo instante responde 404, no 500.
+- En la web, follow y like son optimistas con rollback, y los botones ignoran clicks mientras hay una request en curso.
+
+### Autenticación
+
+Propia, sin proveedores externos:
+
+- Contraseñas con **argon2id** (`@node-rs/argon2`).
+- **Sesiones opacas en Postgres**: token aleatorio de 32 bytes en una cookie `sid` `httpOnly` y `SameSite=Lax`; en la base solo se guarda su hash SHA-256 con la fecha de vencimiento. Logout borra la fila: la sesión deja de valer al instante.
+- Un guard global protege todo salvo lo marcado como público. El login tiene rate limit (5 intentos por minuto por IP) y responde el mismo error para email o contraseña incorrectos.
+- La web redirige a `/login` sin cookie; la validez real la decide la API (401 → login).
+
+### Búsqueda
+
+`ILIKE` sobre `username` y `display_name` sin distinguir mayúsculas ni acentos (`unaccent`), con los que empiezan por el término primero y paginación por cursor sobre los dos grupos. `%` y `_` del término se buscan como texto literal.
+
+## Trade-offs y limitaciones
+
+- **Fan-out on read** escala bien hasta cuentas que siguen a miles de otras. Con millones de usuarios convendría fan-out on write (timeline materializado por usuario) con un híbrido para las cuentas con muchos seguidores.
+- **Búsqueda**: hay índices trigram (`pg_trgm`) en `username` y `display_name`, pero la consulta aplica `unaccent(lower(...))` y no los aprovecha. Para el volumen del challenge alcanza; a escala haría falta un índice sobre esa expresión (con un `unaccent` inmutable) o un motor de búsqueda.
+- **Contadores desnormalizados**: lecturas O(1) a cambio de escribir dos filas por relación. Si alguna vez se desincronizan, el seed muestra cómo recalcularlos con SQL.
+- **Sesiones en la base**: una consulta por request (indexada por hash). A cambio, logout e invalidación son inmediatos, sin listas negras de JWT.
+- **Navegación**: la sección activa se marca al hidratar, no en el HTML del servidor. Así la navegación se prerenderiza completa y no se reemplaza en cada carga.
+- **Sin imágenes** en posts ni avatares: el avatar es un placeholder con iniciales y un color derivado del id. Imágenes, Docker completo y deploy son bonus (spec 06) y no están.
+- **Sin tiempo real**: el timeline se actualiza al publicar, al volver a la pestaña o al refrescar, no por push.
+- En `pnpm dev`, Next avisa de un `Date.now()` durante el prerender de las páginas de perfil y de seguidores. No afecta al build de producción, que la CI compila en cada PR.
+
+## Uso de herramientas de IA
+
+El proyecto se hizo con **desarrollo guiado por specs** y asistentes de IA, con el proceso versionado en el repo:
+
+- **Specs en [`.kiro/specs/`](.kiro/specs)**: por feature, `requirements.md` (requisitos EARS), `design.md` y `tasks.md`. Las reglas de producto, tecnología, estructura y marca están en [`.kiro/steering/`](.kiro/steering). Los requisitos con comportamiento visible tienen escenarios Gherkin en [`docs/scenarios.feature`](docs/scenarios.feature).
+- **Kiro** se usó para redactar specs e implementar parte de las features (grafo social, perfiles y búsqueda).
+- **Claude Code** se usó para implementar, revisar y corregir, guiado por [`CLAUDE.md`](CLAUDE.md) y por skills propias en [`.claude/skills/`](.claude/skills) (`implementar-tarea`, `modulo-nest`, `test-integracion`, `frontend-atomico`, `diseno-ui`, `ui-responsive`, `contrato-api`, `pre-entrega`…).
+- **Hooks** en [`.claude/hooks/`](.claude/hooks): formatean al editar, bloquean comandos destructivos, la lectura de `.env` y los commits directos a `main`, y corren el typecheck al terminar.
+- **Proceso**: una rama por spec, un commit por tarea (código + tests) y merge a `main` por PR con merge commit, con CI obligatoria. Cada feature se validó con tests (cobertura de la API ≥ 85 %) y probándola en el navegador; esas revisiones encontraron y corrigieron bugs reales, por ejemplo un 500 en like contra borrado, botones optimistas congelados y el build de producción roto.
+
+El criterio de aceptación de cada cambio son los tests y la revisión humana, no la herramienta que lo escribió.
 
 ## Estructura
 
-Ver [`.kiro/steering/structure.md`](.kiro/steering/structure.md).
+```
+apps/
+  api/        NestJS + Prisma (src/<módulo>, test/*.e2e-spec.ts, prisma/)
+  web/        Next.js (src/app rutas, src/components atómicos, src/features, e2e/)
+packages/
+  shared/     @tc/shared: límites y esquemas zod
+docs/         openapi.json, scenarios.feature, catálogo de componentes
+.kiro/        specs y steering
+.claude/      skills y hooks
+```
+
+Detalle en [`.kiro/steering/structure.md`](.kiro/steering/structure.md).
