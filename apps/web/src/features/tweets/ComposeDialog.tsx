@@ -2,6 +2,7 @@
 
 import { PenLine, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useComposeShortcut } from '@/features/navigation/shortcuts';
 import { ComposeTweet } from './ComposeTweet';
 
 /**
@@ -27,6 +28,8 @@ export function ComposeDialog() {
     dialogRef.current?.showModal();
   };
   const close = () => dialogRef.current?.close();
+  // El atajo `n` abre este mismo diálogo.
+  useComposeShortcut(show);
 
   return (
     <>

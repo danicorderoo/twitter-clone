@@ -26,7 +26,7 @@ Rama `spec/07-pulido-inspirado-en-x`, un commit por tarea (código + tests + est
   - `WhoToFollow` en la columna derecha con query propia, esqueleto, error con Retry, oculto si está vacío y follow optimista. Tests con MSW; registrar en el catálogo y `check:ui`.
   - _Requisitos: 5.4–5.6_
 
-- [ ] 7. Atajos de teclado
+- [x] 7. Atajos de teclado
   - `KeyboardShortcuts` global, contexto `PostNavigation` en `Timeline` y `ProfileTweetFeed` (con `scrollToIndex`), `TweetCard` con `tabIndex={-1}`, `ComposeContext` para `n`, `/` a la búsqueda y `ShortcutsDialog` con `?`. Tests de integración (incluidos los casos ignorados) y un e2e `j` `j` `l`.
   - _Requisitos: 6.1–6.7_
 
