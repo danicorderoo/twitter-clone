@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { User } from '../generated/prisma/client.js';
 import { uniqueViolationOn } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -60,10 +64,18 @@ export class AuthService {
    * ambos casos se corre argon2 (contra un hash ficticio si no hay usuario) para igualar tiempos.
    */
   async login(dto: LoginDto): Promise<AuthResult> {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email.toLowerCase() } });
-    const valid = await this.passwords.verify(user?.passwordHash ?? null, dto.password);
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email.toLowerCase() },
+    });
+    const valid = await this.passwords.verify(
+      user?.passwordHash ?? null,
+      dto.password,
+    );
     if (!user || !valid) {
-      throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Email o contraseña incorrectos' });
+      throw new UnauthorizedException({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Email o contraseña incorrectos',
+      });
     }
     return { user, ...(await this.sessions.create(user.id)) };
   }

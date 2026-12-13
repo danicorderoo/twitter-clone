@@ -9,7 +9,10 @@ import { setupSwagger } from './swagger.js';
 export function configureApp<T extends INestApplication>(app: T): T {
   // En desarrollo Next reenvía /api/* desde la misma máquina: confiar en su X-Forwarded-For
   // da la IP real del cliente (rate limit por IP). De otros orígenes se ignora el header.
-  (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 'loopback');
+  (app.getHttpAdapter().getInstance() as Express).set(
+    'trust proxy',
+    'loopback',
+  );
   app.setGlobalPrefix('api');
   app.use(cookieParser());
   app.useGlobalPipes(createValidationPipe());

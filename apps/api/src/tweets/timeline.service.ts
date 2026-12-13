@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { LIMITS } from '@tc/shared';
 import { decodeCursor, encodeCursor, keysetBefore } from '../common/cursor.js';
+import { userIdByUsername } from '../common/user-lookup.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { TweetPageResponse } from './dto/tweet-page.response.js';
@@ -30,17 +31,8 @@ export class TimelineService {
     username: string,
     cursor?: string,
   ): Promise<TweetPageResponse> {
-    const author = await this.prisma.user.findUnique({
-      where: { username: username.toLowerCase() },
-      select: { id: true },
-    });
-    if (!author) {
-      throw new NotFoundException({
-        code: 'USER_NOT_FOUND',
-        message: 'El usuario no existe',
-      });
-    }
-    return this.page(viewerId, { authorId: author.id }, cursor);
+    const authorId = await userIdByUsername(this.prisma, username);
+    return this.page(viewerId, { authorId }, cursor);
   }
 
   /**

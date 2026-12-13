@@ -2,7 +2,7 @@
 
 import { clsx } from 'clsx';
 import { Heart, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
 import { InlineAlert } from '@/components/atoms/InlineAlert';
@@ -24,6 +24,8 @@ export interface TweetCardProps {
   /** Solo si se puede borrar (post propio). Se pide confirmación antes de llamarlo. */
   onDelete?: () => void;
   deleting?: boolean;
+  /** Control de likes conectado (corazón + contador); sin él se muestra el contador estático. */
+  like?: ReactNode;
   error?: string;
 }
 
@@ -33,6 +35,7 @@ export function TweetCard({
   pending = false,
   onDelete,
   deleting = false,
+  like,
   error,
 }: TweetCardProps) {
   const [confirming, setConfirming] = useState(false);
@@ -43,25 +46,25 @@ export function TweetCard({
       data-testid="tweet-card"
       aria-busy={pending || deleting || undefined}
       className={clsx(
-        'flex gap-3 border-b border-border px-4 py-3 transition-[background-color,opacity] duration-150 hover:bg-hover',
+        'flex gap-3 hover:bg-hover px-4 py-3 border-border border-b transition-[background-color,opacity] duration-150',
         (pending || deleting) && 'opacity-60',
       )}
     >
       <Avatar id={author.id} name={author.displayName} />
-      <div className="min-w-0 flex-1">
-        <header className="flex min-w-0 items-baseline gap-1 text-base">
-          <span className="truncate font-bold">{author.displayName}</span>
-          <span className="truncate text-muted">@{author.username}</span>
+      <div className="flex-1 min-w-0">
+        <header className="flex items-baseline gap-1 min-w-0 text-base">
+          <span className="font-bold truncate">{author.displayName}</span>
+          <span className="text-muted truncate">@{author.username}</span>
           <span aria-hidden="true" className="text-muted">
             ·
           </span>
           {pending ? (
-            <span className="shrink-0 text-muted">Posting…</span>
+            <span className="text-muted shrink-0">Posting…</span>
           ) : (
             <time
               dateTime={tweet.createdAt}
               title={new Date(tweet.createdAt).toLocaleString('en-US')}
-              className="shrink-0 text-muted"
+              className="text-muted shrink-0"
             >
               {relativeTime(tweet.createdAt)}
             </time>
@@ -78,11 +81,11 @@ export function TweetCard({
 
         {confirming ? (
           <div
-            className="mt-2 flex flex-wrap items-center gap-3"
+            className="flex flex-wrap items-center gap-3 mt-2"
             role="group"
             aria-label="Confirm delete"
           >
-            <span className="text-sm font-semibold">Delete this post?</span>
+            <span className="font-semibold text-sm">Delete this post?</span>
             <Button
               variant="danger"
               data-testid="tweet-delete-confirm"
@@ -102,14 +105,16 @@ export function TweetCard({
             </Button>
           </div>
         ) : (
-          <footer className="mt-1 -ml-2 flex items-center gap-6 text-sm text-muted">
-            <span
-              className="inline-flex min-h-11 items-center gap-1.5 px-2 sm:min-h-9"
-              aria-label={`${tweet.likeCount} likes`}
-            >
-              <Heart aria-hidden="true" className="size-5" strokeWidth={1.75} />
-              <span className="tabular-nums">{tweet.likeCount}</span>
-            </span>
+          <footer className="flex items-center gap-6 mt-1 -ml-2 text-muted text-sm">
+            {like ?? (
+              <span
+                className="inline-flex items-center gap-1.5 px-2 min-h-11 sm:min-h-9"
+                aria-label={`${tweet.likeCount} likes`}
+              >
+                <Heart aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                <span className="tabular-nums">{tweet.likeCount}</span>
+              </span>
+            )}
             {onDelete && !pending && (
               <button
                 type="button"
@@ -117,7 +122,7 @@ export function TweetCard({
                 aria-label="Delete post"
                 disabled={deleting}
                 onClick={() => setConfirming(true)}
-                className="ml-auto inline-flex size-11 items-center justify-center transition-colors duration-150 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink disabled:opacity-50 sm:size-9"
+                className="inline-flex justify-center items-center hover:bg-danger/10 disabled:opacity-50 ml-auto focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:outline-offset-2 size-11 sm:size-9 hover:text-danger transition-colors duration-150"
               >
                 <Trash2 aria-hidden="true" className="size-5" strokeWidth={1.75} />
               </button>

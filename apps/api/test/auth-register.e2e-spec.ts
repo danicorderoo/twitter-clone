@@ -102,7 +102,9 @@ describe('POST /api/auth/register', () => {
       register({ ...valid, email: 'b@pulse.test' }),
     ]);
 
-    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([201, 409]);
+    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+      201, 409,
+    ]);
     await expect(
       prisma.user.count({ where: { username: 'ana_b' } }),
     ).resolves.toBe(1);

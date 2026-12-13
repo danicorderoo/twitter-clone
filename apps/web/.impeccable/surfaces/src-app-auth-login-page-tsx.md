@@ -1,8 +1,8 @@
 ---
 version: 1
-slug: "src-app-auth-login-page-tsx"
-primary_target: "src/app/(auth)/login/page.tsx"
-related_targets: ["src/app/(auth)/register/page.tsx","src/app/(app)/home/page.tsx"]
+slug: 'src-app-auth-login-page-tsx'
+primary_target: 'src/app/(auth)/login/page.tsx'
+related_targets: ['src/app/(auth)/register/page.tsx', 'src/app/(app)/home/page.tsx']
 ---
 
 # Surface brief: shell y acceso de Pulse
