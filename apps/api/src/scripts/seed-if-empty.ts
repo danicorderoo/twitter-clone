@@ -19,7 +19,7 @@ try {
   const result = await seedIfEmpty(prisma);
   console.log(
     result.seeded
-      ? `Seed inicial: ${result.summary.users} usuarios, ${result.summary.tweets} posts, ${result.summary.follows} follows, ${result.summary.likes} likes.`
+      ? `Seed inicial: ${result.summary.users} usuarios, ${result.summary.tweets} posts, ${result.summary.replies} respuestas, ${result.summary.follows} follows, ${result.summary.likes} likes.`
       : 'Seed omitido: la base ya tiene usuarios.',
   );
 } finally {

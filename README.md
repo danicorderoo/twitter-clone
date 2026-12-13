@@ -49,7 +49,7 @@ pnpm dev                     # web en http://localhost:3000 · API en http://loc
 pnpm db:seed                 # borra y recrea los datos de ejemplo
 ```
 
-Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 80 follows y 1150 likes, con todos los contadores consistentes. Correrlo de nuevo deja los mismos datos; solo las fechas se calculan desde el momento en que se corre. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido. Los likes se reparten entre la publicación de cada post y el momento del seed, así que justo después hay posts con likes de las últimas 24 horas y "Trending on Pulse" no arranca vacío (con los días, el recuadro se vacía hasta que haya likes nuevos o se corra el seed otra vez).
+Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 60 respuestas (conversaciones de hasta 3 niveles), 80 follows y 1266 likes, con todos los contadores consistentes. Correrlo de nuevo deja los mismos datos; solo las fechas se calculan desde el momento en que se corre. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido. Los likes se reparten entre la publicación de cada post y el momento del seed, así que justo después hay posts con likes de las últimas 24 horas y "Trending on Pulse" no arranca vacío (con los días, el recuadro se vacía hasta que haya likes nuevos o se corra el seed otra vez).
 
 ### Tests
 

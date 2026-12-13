@@ -49,19 +49,27 @@ model Session {
 
 /// Post de un usuario. `content` ya recortado; su largo se cuenta en grafemas (`countChars` de @tc/shared).
 model Tweet {
-  id        String   @id @default(uuid()) @db.Uuid
-  authorId  String   @map("author_id") @db.Uuid
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  content   String
+  id         String   @id @default(uuid()) @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content    String
   /// Archivo de la imagen adjunta en el almacenamiento (`uuid.ext`); null si no tiene.
-  imagePath String?  @map("image_path")
-  likeCount Int      @default(0) @map("like_count")
-  createdAt DateTime @default(now()) @map("created_at")
-  likes     Like[]
+  imagePath  String?  @map("image_path")
+  likeCount  Int      @default(0) @map("like_count")
+  createdAt  DateTime @default(now()) @map("created_at")
+  likes      Like[]
+  /// Post al que responde; null en un post raíz. Borrar un post borra sus respuestas (cascada).
+  replyToId  String?  @map("reply_to_id") @db.Uuid
+  replyTo    Tweet?   @relation("Replies", fields: [replyToId], references: [id], onDelete: Cascade)
+  replies    Tweet[]  @relation("Replies")
+  /// Respuestas directas; se actualiza en la misma transacción que crea o borra una respuesta.
+  replyCount Int      @default(0) @map("reply_count")
 
   // Timeline y perfil: tweets de un autor por (created_at DESC, id DESC).
   @@index([authorId, createdAt(sort: Desc), id])
   @@index([createdAt(sort: Desc), id])
+  // Respuestas de un post, de la más vieja a la más nueva (y la FK de la cascada).
+  @@index([replyToId, createdAt, id])
   @@map("tweets")
 }
 

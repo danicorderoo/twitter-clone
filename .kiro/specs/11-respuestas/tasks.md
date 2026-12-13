@@ -2,7 +2,7 @@
 
 Rama `spec/11-respuestas`, un commit por tarea (código + tests + esta lista marcada). **Antes de la tarea 2, mergear `main` con la spec 06 (PR #24)**: el aviso en vivo tiene que dejar afuera las respuestas.
 
-- [ ] 1. Esquema y seed
+- [x] 1. Esquema y seed
   - `replyToId` (cascada), `replyCount` e índice `(replyToId, createdAt, id)`; migración `tweet_replies`. Respuestas en el seed (dos y tres niveles) con sus contadores; `seed.e2e-spec.ts` al día.
   - _Requisitos: 7.1_
 
