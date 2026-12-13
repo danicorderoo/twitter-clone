@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import type { NotificationsService } from '../notifications/notifications.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { LikesService } from './likes.service.js';
 
@@ -15,7 +16,7 @@ function service(transactionError: Error) {
     tweet: { count: vi.fn().mockResolvedValue(1) },
     $transaction: vi.fn().mockRejectedValue(transactionError),
   } as unknown as PrismaService;
-  return new LikesService(prisma);
+  return new LikesService(prisma, {} as NotificationsService);
 }
 
 describe('LikesService con el post borrado a mitad de camino', () => {

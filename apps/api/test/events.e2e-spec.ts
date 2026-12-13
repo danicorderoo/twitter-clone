@@ -1,7 +1,12 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { EventsService } from '../src/events/events.service.js';
-import { createFollow, createSession, createUser } from './factories.js';
+import {
+  createFollow,
+  createSession,
+  createTweet,
+  createUser,
+} from './factories.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
 import { resetDb } from './helpers/db.js';
 
@@ -191,5 +196,23 @@ describe('GET /api/events (SSE)', () => {
     stream.close();
 
     await waitConnected(0);
+  });
+
+  it('un like a un post propio llega como notificación a todas mis pestañas', async () => {
+    const beto = await loggedIn('beto');
+    const ana = await loggedIn('ana');
+    const post = await createTweet(beto.user);
+    const tab1 = await connect(beto.sid);
+    const tab2 = await connect(beto.sid);
+    await waitConnected(2);
+
+    const like = await fetch(`${base}/api/tweets/${post.id}/like`, {
+      method: 'PUT',
+      headers: { Cookie: ana.sid },
+    });
+
+    expect(like.status).toBe(200);
+    expect(await tab1.next()).toEqual({ type: 'notification', data: {} });
+    expect(await tab2.next()).toEqual({ type: 'notification', data: {} });
   });
 });

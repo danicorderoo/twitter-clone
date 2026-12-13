@@ -6,7 +6,7 @@ Rama `spec/12-notificaciones`, un commit por tarea (código + tests + esta lista
   - Modelo `Notification`, enum, `users.notifications_read_at`; migración `notifications` con el índice único `NULLS NOT DISTINCT` y el `INSERT … SELECT` de lo existente (todo leído). Seed con las notificaciones generadas y 5 no leídas para la demo; `seed.e2e-spec.ts` al día.
   - _Requisitos: 1.5, 6.1, 6.2_
 
-- [ ] 2. Crear, borrar y avisar: API
+- [x] 2. Crear, borrar y avisar: API
   - `NotificationsService` (crear y borrar dentro del `tx`), llamado desde likes, follows y respuestas; sin propias; `EventsService.notify` después de confirmar y solo si se creó. Tests unitarios e integración.
   - _Requisitos: 1.1–1.6, 3.1–3.2_
 
