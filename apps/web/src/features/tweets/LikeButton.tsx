@@ -2,6 +2,7 @@
 
 import { clsx } from 'clsx';
 import { Heart } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useLikeTweet } from './like-mutations';
 import type { Tweet } from './timeline-cache';
 
@@ -10,11 +11,18 @@ export const LIKE_ERROR = "Couldn't save your like. Try again.";
 /** Corazón y contador de likes de un post, con actualización optimista. */
 export function LikeButton({ tweet }: { tweet: Tweet }) {
   const like = useLikeTweet(tweet);
+  // Evita mandar dos pedidos si llegan dos clics antes de que React deshabilite el botón.
+  const inFlight = useRef(false);
+  // Estado que mostraban los props al hacer clic. La respuesta de la API vale solo mientras los
+  // props sigan así (p. ej. props estáticos); si llegan datos más nuevos, mandan los props.
+  const props = `${tweet.likedByMe}:${tweet.likeCount}`;
+  const [clickedFrom, setClickedFrom] = useState<string | null>(null);
+  if (clickedFrom !== null && clickedFrom !== props) setClickedFrom(null);
 
   // Mientras la mutación vuela mostramos el estado destino; después, el confirmado por la API.
   const pending = like.isPending && typeof like.variables === 'boolean';
   const target = pending ? (like.variables as boolean) : undefined;
-  const confirmed = pending ? undefined : like.data;
+  const confirmed = pending || clickedFrom === null ? undefined : like.data;
   const base = confirmed ?? { liked: tweet.likedByMe, likeCount: tweet.likeCount };
   const liked = target ?? base.liked;
   const likeCount =
@@ -29,8 +37,15 @@ export function LikeButton({ tweet }: { tweet: Tweet }) {
         aria-label={liked ? 'Unlike post' : 'Like post'}
         disabled={like.isPending}
         onClick={() => {
+          if (inFlight.current) return;
+          inFlight.current = true;
+          setClickedFrom(props);
           like.reset();
-          like.mutate(!liked);
+          like.mutate(!liked, {
+            onSettled: () => {
+              inFlight.current = false;
+            },
+          });
         }}
         className="inline-flex items-center gap-1.5 hover:bg-danger/10 disabled:opacity-50 px-2 focus-visible:outline-2 focus-visible:outline-accent-ink focus-visible:outline-offset-2 min-h-11 sm:min-h-9 hover:text-danger transition-colors duration-150"
       >

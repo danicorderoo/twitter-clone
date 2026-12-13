@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { PROFILE_ROOT_KEY } from '@/features/social/social-cache';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
-import { restoreCaches } from '@/lib/query-cache';
+import { cancelPatchableQueries, restoreCaches } from '@/lib/query-cache';
 import { TIMELINE_KEY, type Tweet } from './timeline-cache';
 import { patchTweetInCaches } from './tweet-cache';
 
@@ -34,7 +34,7 @@ export function useLikeTweet(tweet: Pick<Tweet, 'id' | 'likedByMe' | 'likeCount'
   return useMutation({
     mutationFn: async (next: boolean) => (next ? putLike(tweet.id) : deleteLike(tweet.id)),
     onMutate: async (next) => {
-      await queryClient.cancelQueries();
+      await cancelPatchableQueries(queryClient, [TIMELINE_KEY, PROFILE_ROOT_KEY]);
       const previous = patchTweetInCaches(queryClient, tweet.id, {
         likedByMe: next,
         likeCount: Math.max(0, tweet.likeCount + (next === tweet.likedByMe ? 0 : next ? 1 : -1)),

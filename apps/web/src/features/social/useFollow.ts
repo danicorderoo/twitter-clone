@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CURRENT_USER_KEY, type CurrentUser } from '@/features/auth/useCurrentUser';
 import { TIMELINE_KEY } from '@/features/tweets/timeline-cache';
-import { restoreCaches } from '@/lib/query-cache';
+import { cancelPatchableQueries, restoreCaches } from '@/lib/query-cache';
 import { deleteFollow, putFollow } from './social-api';
 import { applyFollowState, PROFILE_ROOT_KEY } from './social-cache';
 
@@ -21,7 +21,7 @@ export function useFollow({ username, following, followerCount }: UseFollowOptio
   return useMutation({
     mutationFn: async (next: boolean) => (next ? putFollow(username) : deleteFollow(username)),
     onMutate: async (next) => {
-      await queryClient.cancelQueries();
+      await cancelPatchableQueries(queryClient, [PROFILE_ROOT_KEY, CURRENT_USER_KEY, TIMELINE_KEY]);
       const me = queryClient.getQueryData<CurrentUser>(CURRENT_USER_KEY);
       const changed = next !== following;
       const previous = applyFollowState(queryClient, {
