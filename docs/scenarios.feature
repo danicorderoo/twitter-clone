@@ -183,6 +183,36 @@ Característica: Imágenes en posts (06)
     Cuando lo borro
     Entonces su imagen ya no está en "/api/media"
 
+Característica: Posts nuevos en vivo (06)
+
+  @06-3.2 @06-3.3 @06-3.5
+  Escenario: Llega un post de una cuenta que sigo
+    Dado que sigo a "ana" y tengo abierta la pestaña "Following"
+    Cuando "ana" publica un post
+    Entonces sin recargar veo arriba el botón "Show 1 post"
+    Y un lector de pantalla anuncia "1 new post"
+    Cuando toco "Show 1 post"
+    Entonces el post de "ana" aparece primero y el botón desaparece
+
+  @06-3.2
+  Escenario: Un post de alguien que no sigo no llega
+    Dado que no sigo a "beto" y tengo abierta la pestaña "Following"
+    Cuando "beto" publica un post
+    Entonces no aparece ningún botón de posts nuevos
+
+  @06-3.4
+  Escenario: En "For you", la pestaña "Following" lleva la cuenta
+    Dado que sigo a "ana" y tengo abierta la pestaña "For you"
+    Cuando "ana" publica dos posts
+    Entonces la pestaña "Following" muestra "2"
+    Cuando abro "Following"
+    Entonces los dos posts ya están en el timeline y la cuenta desaparece
+
+  @06-3.1
+  Escenario: Sin sesión no hay eventos en vivo
+    Cuando pido "GET /api/events" sin sesión
+    Entonces la API responde 401 "UNAUTHORIZED"
+
 Característica: Pulido inspirado en X (07)
 
   @07-1.1

@@ -20,6 +20,6 @@
   - `LiveEventsProvider`, `NewPostsButton`, contador en la pestaña "Following", anuncio para lectores de pantalla. Tests con `EventSource` falso; E2E con dos navegadores; probado en el navegador a través del proxy de Next.
   - _Requisitos: 3.3–3.6_
 
-- [ ] 6. (Opcional) Documentación del tiempo real
+- [x] 6. (Opcional) Documentación del tiempo real
   - README (decisión, límites, conteos), catálogo de componentes y escenarios Gherkin.
   - _Requisitos: 3.1–3.6_
