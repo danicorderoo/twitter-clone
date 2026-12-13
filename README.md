@@ -1,6 +1,6 @@
 # Pulse
 
-**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, timeline con scroll infinito, follows, likes, perfiles editables con foto, búsqueda de usuarios, sugerencias de cuentas para seguir y diseño mobile-first. Se usa también con teclado y lector de pantalla, y se puede instalar como app.
+**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, home con dos pestañas ("For you", con posts de toda Pulse ordenados por likes y antigüedad, y "Following", el timeline cronológico) con scroll infinito, posts virales del día, follows, likes, perfiles editables con foto, búsqueda de usuarios, sugerencias de cuentas para seguir y diseño mobile-first. Se usa también con teclado y lector de pantalla, y se puede instalar como app.
 Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
 
 ## Runbook
@@ -47,7 +47,7 @@ pnpm dev                     # web en http://localhost:3000 · API en http://loc
 pnpm db:seed                 # borra y recrea los datos de ejemplo
 ```
 
-Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 80 follows y 1166 likes, con todos los contadores consistentes. Correrlo de nuevo deja la base exactamente igual. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido.
+Es determinístico (faker con semilla fija): 16 cuentas (las dos demo + 14 generadas), 235 posts de los últimos 30 días, 80 follows y 1166 likes, con todos los contadores consistentes. Correrlo de nuevo deja la base exactamente igual. La cuenta demo sigue a las 6 cuentas más activas, así su timeline arranca con contenido. Los likes se reparten entre la publicación de cada post y el momento del seed, así que justo después hay posts con likes de las últimas 24 horas y "Trending on Pulse" no arranca vacío (con los días, el recuadro se vacía hasta que haya likes nuevos o se corra el seed otra vez).
 
 ### Tests
 
@@ -59,7 +59,7 @@ pnpm test:e2e                # E2E con Playwright, en viewport mobile (Pixel 7) 
 
 - `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración truncan `twitter_test` entre tests; nunca tocan la base de desarrollo.
 - `pnpm test:e2e` levanta la API compilada y el build de producción de la web (o reusa las que ya corren con `pnpm dev`) contra la base de **desarrollo**: cada corrida registra usuarios nuevos con nombre único. No lo corras dos veces a la vez: las dos corridas reconstruyen las mismas carpetas y usan los mismos puertos.
-- **Resultado actual**: API con 276 tests (unitarios + integración contra Postgres) y cobertura de **99.35 % de statements, 97.5 % de branches, 100 % de funciones y 100 % de líneas**; web con 184 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 9; y 14 E2E de Playwright (24 ejecuciones entre mobile y desktop; algunos son de un solo viewport): auth, rutas protegidas, proxy de la API, posts, imágenes, foto de perfil, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir), navegación responsive con skip link, atajos de teclado y el manifest de la PWA.
+- **Resultado actual**: API con 304 tests (unitarios + integración contra Postgres) y cobertura de **99.41 % de statements, 97.02 % de branches, 100 % de funciones y 100 % de líneas**; web con 208 tests de integración (Vitest + Testing Library + MSW); `@tc/shared` con 9; y 18 E2E de Playwright (28 ejecuciones entre mobile y desktop; algunos son de un solo viewport): auth, rutas protegidas, proxy de la API, posts, imágenes, foto de perfil, grafo social (buscar, seguir, like que persiste, lista de seguidores, dejar de seguir), pestañas de la home, posts virales, navegación responsive con skip link, atajos de teclado y el manifest de la PWA.
 - Calidad: `pnpm typecheck && pnpm lint`. La CI (GitHub Actions) corre en cada PR typecheck, lint, todos los tests, el build de producción de la API y la web y, en un job paralelo con su propio Postgres, los E2E de Playwright.
 
 ### Variables de entorno
@@ -92,13 +92,13 @@ Son datos de ejemplo, solo para desarrollo local.
 
 En cualquier pantalla con sesión (`?` muestra esta misma lista):
 
-| Tecla     | Acción                                                                         |
-| --------- | ------------------------------------------------------------------------------ |
-| `j` / `k` | Post siguiente / anterior (timeline y perfil, también los que aún no cargaron) |
-| `l`       | Like o unlike del post enfocado                                                |
-| `n`       | Nuevo post                                                                     |
-| `/`       | Búsqueda (la de la columna derecha en desktop; `/search` en mobile)            |
-| `?`       | Ayuda de atajos (se cierra con `Escape`)                                       |
+| Tecla     | Acción                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `j` / `k` | Post siguiente / anterior ("For you", "Following" y perfil, también los que aún no cargaron) |
+| `l`       | Like o unlike del post enfocado                                                              |
+| `n`       | Nuevo post                                                                                   |
+| `/`       | Búsqueda (la de la columna derecha en desktop; `/search` en mobile)                          |
+| `?`       | Ayuda de atajos (se cierra con `Escape`)                                                     |
 
 No se disparan mientras se escribe en un campo, con un diálogo abierto ni con `Ctrl`, `Meta` o `Alt`. Con el teclado, el primer `Tab` muestra el link **Skip to content**.
 
@@ -146,6 +146,19 @@ La web llama a `/api/*` y Next lo reenvía a la API (`rewrites`): mismo origen, 
 - **Paginación por cursor** `(createdAt, id)` en base64url, pidiendo `pageSize + 1` para saber si hay más. Nunca offset: no se duplican ni se saltean posts cuando llegan nuevos mientras se scrollea.
 - En la web, scroll infinito virtualizado y publicación optimista (el post aparece al instante y se revierte con aviso si la API falla).
 
+### "For you" (feed por relevancia)
+
+- `GET /api/feed/for-you`: posts de los **últimos 7 días de cualquier cuenta** (incluidas la propia y las seguidas), ordenados por `(likes + 1) / (horas + 2)^1.5` y luego por id. Es la fórmula clásica de "gravedad": un like vale más cuanto más nuevo es el post, y el +2 evita que un post de segundos le gane a todo.
+- El puntaje se **calcula en Postgres en cada pedido**, sobre el contador desnormalizado `like_count` y con el índice de `created_at` para la ventana. No hay tabla de puntajes que mantener.
+- **Cursor estable**: el puntaje depende del momento en que se calcula, así que el cursor guarda `[asOf, score, id]` (base64url) y las páginas siguientes calculan contra el `asOf` de la primera. El orden no se mueve mientras se scrollea y lo publicado después no se mete en el medio; aparece en la próxima carga. Inválido → 400 `INVALID_CURSOR`.
+- En la web, `/home` tiene dos pestañas (`role="tablist"` con flechas, Inicio y Fin): **For you** (la inicial) y **Following** (el timeline). La elegida se recuerda en `localStorage` y solo se monta su feed; las dos son el mismo componente (`TweetFeed`) con distinta consulta, y un post que llega en dos páginas se muestra una sola vez.
+- **Coherencia**: publicar, borrar o dar like actualiza al instante las dos pestañas y el recuadro de virales, con rollback si la API falla. Después se recarga "Following" (cronológico), pero no "For you": recargarla la reordenaría por puntaje bajo el cursor y el post recién publicado podría saltar fuera de la vista.
+
+### Posts virales ("Trending on Pulse")
+
+- `GET /api/tweets/trending?limit=` (3 por defecto, máximo 10): posts con likes en las **últimas 24 horas**, por cantidad de esos likes, luego likes totales y luego el más nuevo. Cada uno trae `recentLikes`. Un índice en `likes(created_at)` acota la ventana.
+- Top N corto sin cursor, como las sugerencias. En la web es un recuadro entre la búsqueda y "Who to follow" (desde `lg`), con su propia consulta; en mobile se ve en `/search` mientras no se escribió nada. Cada post lleva al perfil del autor.
+
 ### Grafo social
 
 - Follows y likes son tablas con **clave primaria compuesta** (`follower_id, following_id` / `user_id, tweet_id`): la base garantiza que no haya duplicados.
@@ -178,7 +191,7 @@ Propia, sin proveedores externos:
 
 - **Anuncios**: una sola región viva `role="status"` (`aria-live="polite"`) por pantalla anuncia lo que la API confirma ("Your post was sent.", "Post deleted.", "You followed @ana.") sin mover el foco. Se anuncia al confirmarse, no al hacer clic: con la UI optimista, anunciar antes podría decir algo que después se revierte. Los errores siguen siendo `role="alert"` donde ocurren.
 - **Like accesible**: el botón se llama "Like post, 2 likes" / "Unlike post, 3 likes"; el número visible queda `aria-hidden` para no leerse dos veces.
-- **Atajos**: un solo listener de `keydown` en el layout con sesión. Las listas y el compositor _registran_ su acción en un contexto en lugar de subir su estado: la lista visible (timeline o perfil) es la que recorren `j`/`k`, con `scrollToIndex` del virtualizador para llegar a posts todavía no montados. Las tarjetas tienen `tabIndex={-1}`: enfocables por programa, sin sumar paradas al `Tab`. Solo se cancela la acción del navegador en las teclas manejadas.
+- **Atajos**: un solo listener de `keydown` en el layout con sesión. Las listas y el compositor _registran_ su acción en un contexto en lugar de subir su estado: la lista visible ("For you", "Following" o el perfil) es la que recorren `j`/`k`, con `scrollToIndex` del virtualizador para llegar a posts todavía no montados. Las tarjetas tienen `tabIndex={-1}`: enfocables por programa, sin sumar paradas al `Tab`. Solo se cancela la acción del navegador en las teclas manejadas.
 - **Notch y safe area**: `viewport-fit=cover` sin bloquear el zoom; la barra inferior y el botón flotante suman `env(safe-area-inset-bottom)` como tokens de Tailwind (`--spacing-bottom-nav-safe`), así el contenido no queda debajo del indicador de inicio.
 - **Instalable**: `app/manifest.ts` (inicio en `/home`, `standalone`) e íconos de 192 y 512 px más uno _maskable_, generados desde la "p" del logotipo con `pnpm --filter web icons`. El manifest queda fuera del proxy de sesión: el navegador lo pide sin cookie.
 
@@ -203,6 +216,10 @@ Los perfiles viven en `/:username`, así que un usuario llamado `search` o `home
 - **Avatares**: la foto de perfil se sube tal cual (hasta 5 MB, sin recorte ni redimensionado en el servidor; la web la recorta al cuadrado con CSS). Sin foto, un placeholder con iniciales y un color derivado del id.
 - **Sin deploy público**: se corre localmente o con Docker.
 - **Sin tiempo real**: el timeline se actualiza al publicar, al volver a la pestaña o al refrescar, no por push.
+- **"For you" sin personalización**: el ranking es el mismo para todos (likes y antigüedad), sin señales de a quién se sigue, intereses ni historial. Es una consulta simple y predecible; personalizar pediría guardar interacciones y, a escala, precalcular candidatos.
+- **Puntaje calculado por pedido**: recorre los posts de 7 días en cada página. Alcanza para el volumen del challenge; a escala se precalcularía cada pocos minutos en una tabla o vista materializada.
+- **"For you" puede saltearse un post entre páginas**: el puntaje usa el `like_count` actual, así que si un post gana likes mientras se scrollea puede subir por encima del cursor y no aparecer en esa recorrida. Lo que sí se garantiza es que nada aparezca dos veces (la web descarta ids repetidos).
+- **Sin página de un post**: los posts virales llevan al perfil del autor, porque Pulse no tiene vista de detalle de un post.
 - **Sin Service Worker**: Pulse se instala, pero no funciona offline. Todo lo que muestra es contenido con sesión que tiene que estar al día; cachearlo sin una estrategia de invalidación mostraría datos viejos o de otra sesión. Un Service Worker que solo cachee el shell y los assets sería el paso siguiente.
 - **Atajos con la tecla mantenida**: `j` llega hasta el último post cargado y sigue cuando llega la página siguiente (que se pide al acercarse al final).
 - **Fuera de alcance**: respuestas, reposts, bookmarks, mensajes directos y notificaciones. El modelo los admitiría como tablas nuevas sobre usuarios y posts, con el mismo patrón de unicidad y contadores en transacción.

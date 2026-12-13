@@ -379,6 +379,19 @@ Característica: For you, Following y posts virales (09)
     Entonces el recuadro muestra un like más hoy para ese post
     Y al elegir "Following" el post aparece con like si sigo a "@ana"
 
+  @09-5.1
+  Escenario: Borrar un post viral lo saca del recuadro
+    Dado que mi post está en "For you" y en "Trending on Pulse"
+    Cuando lo borro
+    Entonces desaparece de "For you" y del recuadro sin recargar
+    Y el recuadro se completa con el siguiente post viral
+
+  @09-5.2
+  Escenario: "For you" no repite un post entre páginas
+    Dado que un post ganó likes entre la primera y la segunda página
+    Cuando la segunda página lo vuelve a traer
+    Entonces aparece una sola vez
+
   @09-6.1
   Escenario: Hay posts virales apenas se corre el seed
     Dado que corrí "pnpm db:setup"

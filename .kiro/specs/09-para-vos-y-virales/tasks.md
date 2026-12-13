@@ -26,6 +26,6 @@ Rama `spec/09-para-vos-y-virales`, un commit por tarea (código + tests + esta l
   - Like, borrado y follow aplicados a `TIMELINE_KEY`, `FOR_YOU_KEY` y `TRENDING_KEY` (con `recentLikes`), con rollback. Tests de integración.
   - _Requisitos: 5.1_
 
-- [ ] 7. Documentación
+- [x] 7. Documentación
   - README: ranking "For you" (fórmula, `asOf`, ventana de 7 días), virales, trade-offs (puntaje calculado por request, posts que pueden saltearse entre páginas, sin detalle de post, sin personalización). Catálogo de componentes. Escenarios Gherkin al día.
   - _Requisitos: todos_
