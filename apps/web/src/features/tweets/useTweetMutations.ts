@@ -39,6 +39,7 @@ export function useCreateTweet() {
           id: pendingId,
           content,
           createdAt: new Date().toISOString(),
+          imageUrl: null,
           author: { id: me.id, username: me.username, displayName: me.displayName },
           likeCount: 0,
           likedByMe: false,

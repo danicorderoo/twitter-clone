@@ -1,4 +1,11 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
+import { detectImageType } from '../media/image-type.js';
+import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { tweetNotFound } from './tweet-id.js';
 import {
@@ -7,24 +14,54 @@ import {
   type TweetResponse,
 } from './dto/tweet.response.js';
 
+const invalidImage = () =>
+  new BadRequestException({
+    code: 'INVALID_IMAGE',
+    message: 'La imagen tiene que ser JPEG, PNG, GIF o WebP',
+  });
+
 @Injectable()
 export class TweetsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(TweetsService.name);
 
-  /** Crea el tweet y suma el `tweetCount` del autor en la misma transacción. */
-  async create(authorId: string, content: string): Promise<TweetResponse> {
-    const tweet = await this.prisma.$transaction(async (tx) => {
-      const created = await tx.tweet.create({
-        data: { authorId, content },
-        include: tweetInclude(authorId),
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
+
+  /**
+   * Crea el tweet y suma el `tweetCount` del autor en la misma transacción. Si trae imagen, se
+   * valida su tipo real y se guarda antes; si la transacción falla, el archivo se borra.
+   */
+  async create(
+    authorId: string,
+    content: string,
+    image?: Buffer,
+  ): Promise<TweetResponse> {
+    let imagePath: string | null = null;
+    if (image) {
+      const ext = detectImageType(image);
+      if (!ext) throw invalidImage();
+      imagePath = await this.storage.save(image, ext);
+    }
+
+    try {
+      const tweet = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.tweet.create({
+          data: { authorId, content, imagePath },
+          include: tweetInclude(authorId),
+        });
+        await tx.user.update({
+          where: { id: authorId },
+          data: { tweetCount: { increment: 1 } },
+        });
+        return created;
       });
-      await tx.user.update({
-        where: { id: authorId },
-        data: { tweetCount: { increment: 1 } },
-      });
-      return created;
-    });
-    return toTweetResponse(tweet, authorId);
+      return toTweetResponse(tweet, authorId);
+    } catch (error) {
+      if (imagePath) await this.removeImage(imagePath);
+      throw error;
+    }
   }
 
   /**
@@ -34,7 +71,7 @@ export class TweetsService {
   async remove(userId: string, tweetId: string): Promise<void> {
     const tweet = await this.prisma.tweet.findUnique({
       where: { id: tweetId },
-      select: { authorId: true },
+      select: { authorId: true, imagePath: true },
     });
     if (!tweet) throw tweetNotFound();
     if (tweet.authorId !== userId) {
@@ -57,5 +94,15 @@ export class TweetsService {
       return count === 1;
     });
     if (!deleted) throw tweetNotFound();
+    if (tweet.imagePath) await this.removeImage(tweet.imagePath);
+  }
+
+  /** Borra un archivo sin hacer fallar la operación: un huérfano en disco no rompe nada. */
+  private async removeImage(name: string): Promise<void> {
+    try {
+      await this.storage.remove(name);
+    } catch (error) {
+      this.logger.warn(`No se pudo borrar la imagen ${name}: ${String(error)}`);
+    }
   }
 }

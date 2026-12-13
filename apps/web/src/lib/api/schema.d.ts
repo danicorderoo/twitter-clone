@@ -98,7 +98,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Publicar un tweet */
+        /**
+         * Publicar un tweet
+         * @description JSON con `content`, o `multipart/form-data` con `content` y/o `image`. El texto es obligatorio salvo que haya imagen.
+         */
         post: operations["TweetsController_create"];
         delete?: never;
         options?: never;
@@ -149,6 +152,23 @@ export interface paths {
         };
         /** Tweets de un usuario, del más nuevo al más viejo, de a 20 */
         get: operations["TimelineController_byUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Imagen adjunta a un post */
+        get: operations["MediaController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -349,12 +369,17 @@ export interface components {
             /** Format: password */
             password: string;
         };
-        CreateTweetDto: {
+        CreateTweetForm: {
             /**
-             * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1).
+             * @description Se recortan los espacios; el largo se cuenta en caracteres visibles (un emoji = 1). Obligatorio salvo que el post lleve imagen.
              * @example Shipping the timeline today.
              */
-            content: string;
+            content?: string;
+            /**
+             * Format: binary
+             * @description JPEG, PNG, GIF o WebP de hasta 5 MB (se valida el tipo real del archivo). Solo en multipart.
+             */
+            image?: string;
         };
         TweetAuthorResponse: {
             /** Format: uuid */
@@ -371,6 +396,11 @@ export interface components {
             content: string;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * @description URL de la imagen adjunta, o null si no tiene
+             * @example /api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp
+             */
+            imageUrl: string | null;
             author: components["schemas"]["TweetAuthorResponse"];
             likeCount: number;
             /** @description Si quien pide le dio like */
@@ -644,7 +674,8 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateTweetDto"];
+                "application/json": components["schemas"]["CreateTweetForm"];
+                "multipart/form-data": components["schemas"]["CreateTweetForm"];
             };
         };
         responses: {
@@ -656,7 +687,7 @@ export interface operations {
                     "application/json": components["schemas"]["TweetResponse"];
                 };
             };
-            /** @description Contenido vacío o de más de 280 caracteres */
+            /** @description `VALIDATION_ERROR` (sin texto ni imagen, o más de 280 caracteres), `INVALID_IMAGE` (no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -804,6 +835,40 @@ export interface operations {
                 };
             };
             /** @description `USER_NOT_FOUND` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    MediaController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La imagen (JPEG, PNG, GIF o WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "image/gif": string;
+                    "image/webp": string;
+                };
+            };
+            /** @description `MEDIA_NOT_FOUND` */
             404: {
                 headers: {
                     [name: string]: unknown;

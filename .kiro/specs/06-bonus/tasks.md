@@ -1,6 +1,6 @@
 # Tareas — 06 Bonus
 
-- [ ] 1. Imágenes: API
+- [x] 1. Imágenes: API
   - Migración `tweet_image`, `StorageService`, multipart con validación por magic bytes, borrado de archivo, `GET /api/media/:file`; tests de integración (válida, grande, tipo falso, traversal, borrado).
   - _Requisitos: 2.1–2.5_
 

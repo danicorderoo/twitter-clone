@@ -23,6 +23,14 @@ export class TweetResponse {
   @ApiProperty({ format: 'date-time' })
   createdAt!: string;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.webp',
+    description: 'URL de la imagen adjunta, o null si no tiene',
+  })
+  imageUrl!: string | null;
+
   @ApiProperty({ type: TweetAuthorResponse })
   author!: TweetAuthorResponse;
 
@@ -57,6 +65,7 @@ export function toTweetResponse(
   return {
     id: tweet.id,
     content: tweet.content,
+    imageUrl: tweet.imagePath ? `/api/media/${tweet.imagePath}` : null,
     createdAt: tweet.createdAt.toISOString(),
     author: {
       id: tweet.author.id,

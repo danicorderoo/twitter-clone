@@ -12,6 +12,7 @@ const post = (n: number): Tweet => ({
   id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
   content: `Post number ${n}`,
   createdAt: new Date(Date.now() - n * 60_000).toISOString(),
+  imageUrl: null,
   author: { id: 'b0b0b0b0-0000-4000-8000-000000000002', username: 'beto', displayName: 'Beto' },
   likeCount: 0,
   likedByMe: false,
