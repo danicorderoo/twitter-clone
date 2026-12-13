@@ -59,7 +59,12 @@ export function useCreateTweet() {
           content,
           createdAt: new Date().toISOString(),
           imageUrl: previewUrl ?? null,
-          author: { id: me.id, username: me.username, displayName: me.displayName },
+          author: {
+            id: me.id,
+            username: me.username,
+            displayName: me.displayName,
+            avatarUrl: me.avatarUrl,
+          },
           likeCount: 0,
           likedByMe: false,
           isMine: true,

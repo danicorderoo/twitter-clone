@@ -1,9 +1,5 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { invalidImage } from '../media/image-upload.interceptor.js';
 import { detectImageType } from '../media/image-type.js';
 import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -13,12 +9,6 @@ import {
   tweetInclude,
   type TweetResponse,
 } from './dto/tweet.response.js';
-
-const invalidImage = () =>
-  new BadRequestException({
-    code: 'INVALID_IMAGE',
-    message: 'La imagen tiene que ser JPEG, PNG, GIF o WebP',
-  });
 
 @Injectable()
 export class TweetsService {

@@ -43,6 +43,7 @@ type UserProfile = components['schemas']['UserProfileResponse'];
 
 /** Perfil por defecto del usuario de sesión. */
 const baseProfile: UserProfile = {
+  avatarUrl: null,
   id: '6f1c0e4a-1111-4222-8333-944445555666',
   username: 'ana',
   displayName: 'Ana Bello',

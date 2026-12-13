@@ -16,7 +16,12 @@ function tweet(overrides: Partial<Tweet> = {}): Tweet {
     content: 'A post worth liking',
     createdAt: new Date(Date.now() - 3 * 60_000).toISOString(),
     imageUrl: null,
-    author: { id: 'b0b0b0b0-0000-4000-8000-000000000002', username: 'beto', displayName: 'Beto' },
+    author: {
+      avatarUrl: null,
+      id: 'b0b0b0b0-0000-4000-8000-000000000002',
+      username: 'beto',
+      displayName: 'Beto',
+    },
     likeCount: 2,
     likedByMe: false,
     isMine: false,

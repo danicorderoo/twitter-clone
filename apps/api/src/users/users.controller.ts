@@ -9,10 +9,10 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
+  ApiBody,
   ApiConsumes,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -22,9 +22,12 @@ import {
 } from '@nestjs/swagger';
 import { type AuthUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ErrorResponse } from '../common/dto/error.response.js';
-import { detectImageType } from '../media/image-type.js';
-import { StorageService } from '../media/storage.service.js';
+import {
+  createImageUploadInterceptor,
+  type UploadedImage,
+} from '../media/image-upload.interceptor.js';
 import { SearchUsersQuery } from './dto/search-users.query.js';
+import { UpdateAvatarForm } from './dto/update-avatar.form.js';
 import { UpdateMeDto } from './dto/update-me.dto.js';
 import { UserProfileResponse } from './dto/user-profile.response.js';
 import { UserSearchResponse } from './dto/user-summary.response.js';
@@ -35,10 +38,7 @@ import { UsersService } from './users.service.js';
 @ApiUnauthorizedResponse({ type: ErrorResponse, description: 'Sin sesión' })
 @Controller('users')
 export class UsersController {
-  constructor(
-    private readonly users: UsersService,
-    private readonly storage: StorageService,
-  ) {}
+  constructor(private readonly users: UsersService) {}
 
   // IMPORTANTE: GET /search declarado ANTES de /:username para que Nest no
   // interprete el literal "search" como un username.
@@ -92,33 +92,30 @@ export class UsersController {
   }
 
   @Patch('me/avatar')
-  @UseInterceptors(FileInterceptor('avatar'))
+  @UseInterceptors(createImageUploadInterceptor('avatar'))
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Subir o reemplazar el avatar del perfil propio' })
+  @ApiBody({ type: UpdateAvatarForm })
+  @ApiOperation({
+    summary: 'Subir o reemplazar el avatar del perfil propio',
+    description:
+      'Reemplaza el avatar anterior (su archivo se borra). La respuesta es el perfil actualizado.',
+  })
   @ApiOkResponse({ type: UserProfileResponse })
   @ApiBadRequestResponse({
     type: ErrorResponse,
-    description: 'INVALID_IMAGE: archivo ausente o tipo no admitido',
+    description:
+      '`INVALID_IMAGE` (sin archivo, o no es JPEG, PNG, GIF ni WebP) o `IMAGE_TOO_LARGE` (más de 5 MB)',
   })
-  async updateAvatar(
+  updateAvatar(
     @CurrentUser() user: AuthUser,
-    @UploadedFile()
-    file: { buffer: Buffer; size: number; mimetype: string } | undefined,
+    @UploadedFile() file: UploadedImage | undefined,
   ): Promise<UserProfileResponse> {
-    if (!file?.buffer) {
+    if (!file) {
       throw new BadRequestException({
         code: 'INVALID_IMAGE',
-        message: 'Se requiere un archivo de imagen',
+        message: 'Falta el archivo del avatar (campo `avatar`)',
       });
     }
-    const ext = detectImageType(file.buffer);
-    if (!ext) {
-      throw new BadRequestException({
-        code: 'INVALID_IMAGE',
-        message: 'Tipo de imagen no admitido (JPEG, PNG, GIF o WebP)',
-      });
-    }
-    const name = await this.storage.save(file.buffer, ext);
-    return this.users.updateAvatar(user.id, name);
+    return this.users.updateAvatar(user.id, file.buffer);
   }
 }

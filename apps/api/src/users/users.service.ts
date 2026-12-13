@@ -1,6 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { userNotFound } from '../common/user-lookup.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { invalidImage } from '../media/image-upload.interceptor.js';
+import { detectImageType } from '../media/image-type.js';
+import { mediaUrl } from '../media/media-url.js';
+import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateMeDto } from './dto/update-me.dto.js';
 import {
@@ -14,7 +18,12 @@ const SEARCH_PAGE_SIZE = 20;
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(UsersService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   /**
    * Devuelve el perfil público de un usuario por username (case-insensitive).
@@ -51,20 +60,54 @@ export class UsersService {
         ...(dto.bio !== undefined && { bio: dto.bio }),
       },
     });
+    // El perfil editado es siempre el propio: `followedByMe` es `false` por definición.
     return toUserProfileResponse(user, userId, false);
   }
 
-  /** Reemplaza el avatar del usuario; borra el archivo anterior si existía. */
+  /**
+   * Reemplaza el avatar de quien tiene la sesión. Valida el tipo real de la imagen y la guarda;
+   * después, en una transacción, bloquea la fila del usuario (`FOR UPDATE`) para leer el avatar
+   * anterior y escribir el nuevo sin que dos subidas simultáneas lean el mismo "anterior". Si la
+   * transacción falla se borra el archivo nuevo; si sale bien, el anterior. Así no quedan
+   * archivos huérfanos en el almacenamiento.
+   */
   async updateAvatar(
     userId: string,
-    avatarPath: string,
+    image: Buffer,
   ): Promise<UserProfileResponse> {
-    const user = await this.prisma.user.update({
-      where: { id: userId },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      data: { avatarPath } as any,
-    });
+    const ext = detectImageType(image);
+    if (!ext) throw invalidImage();
+    const avatarPath = await this.storage.save(image, ext);
+
+    let previous: string | null;
+    let user: Awaited<ReturnType<typeof this.prisma.user.update>>;
+    try {
+      ({ previous, user } = await this.prisma.$transaction(async (tx) => {
+        const [locked] = await tx.$queryRaw<{ avatar_path: string | null }[]>`
+          SELECT avatar_path FROM users WHERE id = ${userId}::uuid FOR UPDATE
+        `;
+        const updated = await tx.user.update({
+          where: { id: userId },
+          data: { avatarPath },
+        });
+        return { previous: locked?.avatar_path ?? null, user: updated };
+      }));
+    } catch (error) {
+      await this.removeFile(avatarPath);
+      throw error;
+    }
+
+    if (previous) await this.removeFile(previous);
     return toUserProfileResponse(user, userId, false);
+  }
+
+  /** Borra un archivo del almacenamiento; si falla, solo lo registra (el dato ya es correcto). */
+  private async removeFile(name: string): Promise<void> {
+    try {
+      await this.storage.remove(name);
+    } catch (error) {
+      this.logger.warn(`No se pudo borrar el avatar ${name}: ${String(error)}`);
+    }
   }
 
   /**
@@ -95,13 +138,13 @@ export class UsersService {
 
     const rows = await this.prisma.$queryRaw<SearchRow[]>`
       WITH matches AS (
-        SELECT id, username, display_name, bio,
+        SELECT id, username, display_name, bio, avatar_path,
           unaccent(lower(username)) ILIKE unaccent(${prefix}) ESCAPE '\\' AS is_prefix
         FROM users
         WHERE unaccent(lower(username)) ILIKE unaccent(${contains}) ESCAPE '\\'
            OR unaccent(lower(display_name)) ILIKE unaccent(${contains}) ESCAPE '\\'
       )
-      SELECT id, username, display_name, bio, is_prefix
+      SELECT id, username, display_name, bio, avatar_path, is_prefix
       FROM matches
       ${afterCondition}
       ORDER BY is_prefix DESC, username ASC
@@ -127,6 +170,7 @@ export class UsersService {
         username: row.username,
         displayName: row.display_name,
         bio: row.bio,
+        avatarUrl: mediaUrl(row.avatar_path),
         followedByMe: followed.has(row.id),
         isMe: row.id === viewerId,
       })),
@@ -146,6 +190,7 @@ interface SearchRow {
   username: string;
   display_name: string;
   bio: string;
+  avatar_path: string | null;
   is_prefix: boolean;
 }
 

@@ -21,6 +21,7 @@ interface ProfileJson {
   tweetCount: number;
   isMe: boolean;
   followedByMe: boolean;
+  avatarUrl: string | null;
 }
 
 describe('Perfil público', () => {
@@ -69,10 +70,12 @@ describe('Perfil público', () => {
       tweetCount: 2,
       isMe: false,
       followedByMe: false,
+      avatarUrl: null,
     } satisfies ProfileJson);
     // Nada de email ni hash de contraseña en la respuesta.
     expect(Object.keys(res.body).sort()).toEqual(
       [
+        'avatarUrl',
         'bio',
         'createdAt',
         'displayName',

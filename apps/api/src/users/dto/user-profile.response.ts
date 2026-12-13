@@ -1,5 +1,6 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import type { User } from '../../generated/prisma/client.js';
+import { mediaUrl } from '../../media/media-url.js';
 
 /** Campos del perfil que la API lee de la base (nunca email ni hash). */
 export type ProfileRecord = Pick<
@@ -12,7 +13,8 @@ export type ProfileRecord = Pick<
   | 'followerCount'
   | 'followingCount'
   | 'tweetCount'
-> & { avatarPath?: string | null };
+  | 'avatarPath'
+>;
 
 /** Cabecera de perfil de una cuenta, desde el punto de vista de quien pide. */
 export class UserProfileResponse {
@@ -46,10 +48,11 @@ export class UserProfileResponse {
   @ApiProperty({ description: 'Si quien pide sigue a esta cuenta' })
   followedByMe!: boolean;
 
-  @ApiPropertyOptional({
-    type: 'string',
-    description: 'URL del avatar subido por el usuario',
+  @ApiProperty({
+    type: String,
     nullable: true,
+    example: '/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png',
+    description: 'URL del avatar subido, o null si usa el de iniciales',
   })
   avatarUrl!: string | null;
 }
@@ -70,6 +73,6 @@ export function toUserProfileResponse(
     tweetCount: user.tweetCount,
     isMe: user.id === viewerId,
     followedByMe,
-    avatarUrl: user.avatarPath ? `/api/media/${user.avatarPath}` : null,
+    avatarUrl: mediaUrl(user.avatarPath),
   };
 }

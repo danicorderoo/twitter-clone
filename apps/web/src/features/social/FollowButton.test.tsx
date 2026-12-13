@@ -20,6 +20,7 @@ type UserSummary = {
 };
 
 const me: CurrentUser = {
+  avatarUrl: null,
   id: '6f1c0e4a-1111-4222-8333-944445555666',
   email: 'ana@pulse.test',
   username: 'ana',

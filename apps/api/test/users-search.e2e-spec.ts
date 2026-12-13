@@ -226,7 +226,15 @@ describe('GET /api/users/search', () => {
     const anaResult = body.users.find((u) => u.id === ana.id);
     expect(anaResult).toBeDefined();
     expect(Object.keys(anaResult!).sort()).toEqual(
-      ['bio', 'displayName', 'followedByMe', 'id', 'isMe', 'username'].sort(),
+      [
+        'avatarUrl',
+        'bio',
+        'displayName',
+        'followedByMe',
+        'id',
+        'isMe',
+        'username',
+      ].sort(),
     );
   });
 

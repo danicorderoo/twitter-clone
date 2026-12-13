@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type { Tweet, User } from '../../generated/prisma/client.js';
+import { mediaUrl } from '../../media/media-url.js';
 
 /** Resumen público del autor de un tweet. */
 export class TweetAuthorResponse {
@@ -11,6 +12,14 @@ export class TweetAuthorResponse {
 
   @ApiProperty({ example: 'Ana Bello' })
   displayName!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '/api/media/0b8f2a52-6f1e-4c3a-9b1d-2f6e8a1c4d5e.png',
+    description: 'URL del avatar subido, o null si usa el de iniciales',
+  })
+  avatarUrl!: string | null;
 }
 
 export class TweetResponse {
@@ -46,14 +55,16 @@ export class TweetResponse {
 
 /** Tweet con su autor y, como mucho, el like de quien pide (`likes` filtrado por su id). */
 export type TweetWithRelations = Tweet & {
-  author: Pick<User, 'id' | 'username' | 'displayName'>;
+  author: Pick<User, 'id' | 'username' | 'displayName' | 'avatarPath'>;
   likes: { userId: string }[];
 };
 
 /** `include` de Prisma que arma un `TweetWithRelations` para el usuario `viewerId`. */
 export function tweetInclude(viewerId: string) {
   return {
-    author: { select: { id: true, username: true, displayName: true } },
+    author: {
+      select: { id: true, username: true, displayName: true, avatarPath: true },
+    },
     likes: { where: { userId: viewerId }, select: { userId: true } },
   } as const;
 }
@@ -65,12 +76,13 @@ export function toTweetResponse(
   return {
     id: tweet.id,
     content: tweet.content,
-    imageUrl: tweet.imagePath ? `/api/media/${tweet.imagePath}` : null,
+    imageUrl: mediaUrl(tweet.imagePath),
     createdAt: tweet.createdAt.toISOString(),
     author: {
       id: tweet.author.id,
       username: tweet.author.username,
       displayName: tweet.author.displayName,
+      avatarUrl: mediaUrl(tweet.author.avatarPath),
     },
     likeCount: tweet.likeCount,
     likedByMe: tweet.likes.length > 0,
