@@ -18,6 +18,12 @@ export const envSchema = z.object({
   SESSION_TTL_DAYS: z.coerce.number().int().positive().default(7),
   COOKIE_SECURE: booleanText.default(false),
   UPLOADS_DIR: z.string().min(1).default('./uploads'),
+  /**
+   * Desde dónde se confía en `X-Forwarded-For` para saber la IP real del cliente (rate limit por
+   * IP): valor de `trust proxy` de Express. `loopback` = Next en la misma máquina (desarrollo);
+   * en Docker, Next llega desde la red interna del compose.
+   */
+  TRUST_PROXY: z.string().min(1).default('loopback'),
 });
 
 export type Env = z.infer<typeof envSchema>;

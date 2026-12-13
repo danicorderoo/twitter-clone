@@ -1,5 +1,6 @@
-# Desarrollo: `pnpm db:up` levanta solo Postgres.
-# Los servicios `api` y `web` (stack completo con un comando) se agregan en la spec 06-bonus.
+# Desarrollo: `pnpm db:up` levanta solo Postgres (la API y la web corren con `pnpm dev`).
+# Stack completo en contenedores: `docker compose up --build` → http://localhost:3000
+# Datos de ejemplo: `docker compose run --rm api pnpm db:seed`
 services:
   db:
     image: postgres:17-alpine
@@ -20,5 +21,53 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    # Aplica las migraciones pendientes y arranca (ver CMD del Dockerfile).
+    environment:
+      DATABASE_URL: postgresql://twitter:twitter@db:5432/twitter
+      API_PORT: 3001
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      UPLOADS_DIR: /app/uploads
+      # Next llega desde la red interna del compose: se confía en su X-Forwarded-For.
+      TRUST_PROXY: uniquelocal
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    # Sin puerto publicado: el navegador entra por la web, que reenvía /api/* (Swagger: /api/docs).
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3001/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args:
+        API_URL: http://api:3001
+    environment:
+      API_URL: http://api:3001
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   db_data:
+  # Imágenes de los posts (bonus de imágenes): sobreviven a recrear el contenedor de la API.
+  uploads:

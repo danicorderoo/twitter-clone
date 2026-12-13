@@ -1,6 +1,6 @@
 # Pulse
 
-**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts, timeline con scroll infinito, follows, likes, perfiles editables, búsqueda de usuarios y diseño mobile-first.
+**Pulse** es un clon funcional de Twitter/X: registro y login propios, posts con imagen opcional, timeline con scroll infinito, follows, likes, perfiles editables, búsqueda de usuarios y diseño mobile-first.
 Monorepo con **Next.js** (web), **NestJS** (API) y **PostgreSQL**.
 
 ## Runbook
@@ -13,7 +13,7 @@ Los pasos están pensados para copiarse en orden en una máquina limpia. Al term
 | ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Node.js     | **22.x** o **24.x** (probado con 22 en CI y 24.22.3 en local)              | `engines: >=22`                                                                   |
 | pnpm        | **12.29.0** (fijado en `packageManager`)                                   | Con Corepack no hace falta instalarlo: `corepack enable` usa la versión del repo. |
-| Docker      | Docker Desktop 4.x o Docker Engine 27+ con Compose v2 (probado con 29.5.2) | Solo para Postgres.                                                               |
+| Docker      | Docker Desktop 4.x o Docker Engine 27+ con Compose v2 (probado con 29.5.2) | Postgres en desarrollo; opcionalmente, el stack completo.                         |
 | Git         | 2.40+                                                                      |                                                                                   |
 
 Los puertos **3000** (web), **3001** (API) y **5433** (Postgres) tienen que estar libres. Si el 5433 está ocupado, cambiá `DB_PORT` y las dos URLs de la base en `.env`.
@@ -65,16 +65,17 @@ pnpm test:e2e                # E2E con Playwright, en viewport mobile (Pixel 7) 
 
 Todas están en [`.env.example`](.env.example), con descripción y valores que funcionan tal cual con Docker Compose. Hay un único `.env` en la raíz.
 
-| Variable            | Descripción                                                    | Ejemplo                                                    |
-| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
-| `DB_PORT`           | Puerto del host donde Docker publica Postgres                  | `5433`                                                     |
-| `DATABASE_URL`      | Base de desarrollo (API y seed)                                | `postgresql://twitter:twitter@localhost:5433/twitter`      |
-| `DATABASE_URL_TEST` | Base de tests de integración (se vacía entre tests)            | `postgresql://twitter:twitter@localhost:5433/twitter_test` |
-| `API_PORT`          | Puerto de la API                                               | `3001`                                                     |
-| `SESSION_TTL_DAYS`  | Duración de la sesión en días                                  | `7`                                                        |
-| `COOKIE_SECURE`     | Marca la cookie de sesión como `Secure` (solo detrás de HTTPS) | `false`                                                    |
-| `UPLOADS_DIR`       | Carpeta de imágenes subidas (reservada para el bonus)          | `./uploads`                                                |
-| `API_URL`           | URL de la API a la que Next reenvía `/api/*`                   | `http://localhost:3001`                                    |
+| Variable            | Descripción                                                                 | Ejemplo                                                    |
+| ------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `DB_PORT`           | Puerto del host donde Docker publica Postgres                               | `5433`                                                     |
+| `DATABASE_URL`      | Base de desarrollo (API y seed)                                             | `postgresql://twitter:twitter@localhost:5433/twitter`      |
+| `DATABASE_URL_TEST` | Base de tests de integración (se vacía entre tests)                         | `postgresql://twitter:twitter@localhost:5433/twitter_test` |
+| `API_PORT`          | Puerto de la API                                                            | `3001`                                                     |
+| `SESSION_TTL_DAYS`  | Duración de la sesión en días                                               | `7`                                                        |
+| `COOKIE_SECURE`     | Marca la cookie de sesión como `Secure` (solo detrás de HTTPS)              | `false`                                                    |
+| `UPLOADS_DIR`       | Carpeta de las imágenes de los posts (relativa a `apps/api`)                | `./uploads`                                                |
+| `TRUST_PROXY`       | De dónde se acepta `X-Forwarded-For` para la IP real (rate limit del login) | `loopback`                                                 |
+| `API_URL`           | URL de la API a la que Next reenvía `/api/*`                                | `http://localhost:3001`                                    |
 
 ### Credenciales de ejemplo
 
@@ -88,7 +89,26 @@ Son datos de ejemplo, solo para desarrollo local.
 
 ### Docker
 
-`docker compose up -d db --wait` (lo que hace `pnpm db:up`) levanta solo Postgres 17. `pnpm db:down` lo detiene; los datos quedan en el volumen `db_data`. La API y la web corren con Node (`pnpm dev`); el stack completo en contenedores es parte del bonus (spec 06) y todavía no está.
+En desarrollo, `docker compose up -d db --wait` (lo que hace `pnpm db:up`) levanta solo Postgres 17. `pnpm db:down` lo detiene; los datos quedan en el volumen `db_data`. La API y la web corren con Node (`pnpm dev`): es el camino principal, con recarga en caliente.
+
+**Alternativa: todo en contenedores.** Con Docker como único requisito (sin Node ni pnpm en la máquina):
+
+```bash
+git clone https://github.com/danicorderoo/twitter-clone.git && cd twitter-clone
+cp .env.example .env                              # Windows: copy .env.example .env
+docker compose up --build -d --wait               # db + api + web; la primera vez tarda unos minutos
+docker compose run --rm api pnpm db:seed          # datos de ejemplo (opcional, mismas credenciales)
+```
+
+La app queda en **http://localhost:3000** (Swagger en `/api/docs`). Cómo está armado:
+
+- `docker/api.Dockerfile` y `docker/web.Dockerfile`: builds multi-stage con el repo como contexto. `pnpm fetch` descarga los paquetes solo con el lockfile (esa capa se reutiliza mientras no cambien las dependencias), `pnpm install --offline` instala sin red y `pnpm deploy --prod` deja en la imagen final solo las dependencias de producción. Corren con el usuario `node`, no root.
+- La API aplica las migraciones pendientes al arrancar (`prisma migrate deploy`) y no publica puerto: el navegador entra por la web, que reenvía `/api/*` al servicio `api` por la red interna. Por eso el compose pone `TRUST_PROXY=uniquelocal`: el rate limit del login sigue contando por la IP real del cliente.
+- La web espera a que la API responda `/api/health`; la API espera a que Postgres esté listo.
+- Las imágenes de los posts viven en el volumen `uploads` y sobreviven a recrear los contenedores.
+- `docker compose down` detiene todo; `docker compose down -v` borra también la base y las imágenes.
+
+Usa el mismo Postgres (y el puerto 5433) que el modo desarrollo: no corras los dos modos a la vez. `WEB_PORT` cambia el puerto de la web (`WEB_PORT=3100 docker compose up --build`).
 
 ## Decisiones técnicas
 
@@ -127,6 +147,14 @@ Propia, sin proveedores externos:
 - Un guard global protege todo salvo lo marcado como público. El login tiene rate limit (5 intentos por minuto por IP) y responde el mismo error para email o contraseña incorrectos.
 - La web redirige a `/login` sin cookie; la validez real la decide la API (401 → login).
 
+### Imágenes en posts
+
+- Un post puede llevar una imagen (JPEG, PNG, GIF o WebP, hasta 5 MB) y en ese caso el texto es opcional. Viaja como `multipart/form-data` al mismo `POST /api/tweets`; sin imagen sigue siendo JSON.
+- El tipo se decide por los **primeros bytes del archivo**, no por la extensión ni por el `Content-Type` del cliente: un `.png` que no es PNG se rechaza. El archivo se guarda con un nombre nuevo (`uuid.ext`) y se sirve desde `GET /api/media/:archivo` con caché inmutable y `nosniff`; el nombre se valida contra un patrón estricto, sin rutas relativas.
+- Si la transacción del post falla, se borra la imagen recién guardada; al borrar un post se borra su archivo.
+- El almacenamiento está detrás de una interfaz (`StorageService`): hoy es el disco (`UPLOADS_DIR`, un volumen en Docker). Pasar a S3 o similar es otra implementación de esa clase, sin tocar el resto.
+- En la web: vista previa local antes de publicar, validación de tipo y tamaño con los mismos límites de `@tc/shared` y el post optimista muestra la imagen local hasta que llega la real.
+
 ### Búsqueda
 
 `ILIKE` sobre `username` y `display_name` sin distinguir mayúsculas ni acentos (`unaccent`), con los que empiezan por el término primero y paginación por cursor sobre los dos grupos. `%` y `_` del término se buscan como texto literal.
@@ -138,7 +166,8 @@ Propia, sin proveedores externos:
 - **Contadores desnormalizados**: lecturas O(1) a cambio de escribir dos filas por relación. Si alguna vez se desincronizan, el seed muestra cómo recalcularlos con SQL.
 - **Sesiones en la base**: una consulta por request (indexada por hash). A cambio, logout e invalidación son inmediatos, sin listas negras de JWT.
 - **Navegación**: la sección activa se marca al hidratar, no en el HTML del servidor. Así la navegación se prerenderiza completa y no se reemplaza en cada carga.
-- **Sin imágenes** en posts ni avatares: el avatar es un placeholder con iniciales y un color derivado del id. Imágenes, Docker completo y deploy son bonus (spec 06) y no están.
+- **Imágenes en disco local**: simple y sin servicios externos, pero no escala a varias instancias de la API (cada una tendría su carpeta). En producción irían a un almacenamiento de objetos (S3, R2) detrás de la misma `StorageService`, idealmente con URLs firmadas y un CDN. No se redimensionan ni se les quitan los metadatos EXIF.
+- **Avatares**: placeholder con iniciales y un color derivado del id; no se suben fotos de perfil. Tampoco hay deploy público.
 - **Sin tiempo real**: el timeline se actualiza al publicar, al volver a la pestaña o al refrescar, no por push.
 - En `pnpm dev`, Next avisa de un `Date.now()` durante el prerender de las páginas de perfil y de seguidores. No afecta al build de producción, que la CI compila en cada PR.
 

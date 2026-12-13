@@ -8,7 +8,7 @@
   - Adjuntar, vista previa, quitar y mostrar en `TweetCard`; test de integración del front.
   - _Requisitos: 2.6_
 
-- [ ] 3. Docker del stack completo
+- [x] 3. Docker del stack completo
   - Dockerfiles multi-stage y servicios `api` y `web` en `docker-compose.yml`; probar `docker compose up --build` desde un clon limpio; documentar en el README.
   - _Requisitos: 1.1, 1.2_
 
