@@ -21,7 +21,7 @@ const prisma = new PrismaClient({
 try {
   const summary = await seedDatabase(prisma);
   console.log(
-    `Seed listo: ${summary.users} usuarios, ${summary.tweets} posts, ${summary.replies} respuestas, ${summary.follows} follows, ${summary.likes} likes.`,
+    `Seed listo: ${summary.users} usuarios, ${summary.tweets} posts, ${summary.replies} respuestas, ${summary.follows} follows, ${summary.likes} likes, ${summary.notifications} notificaciones.`,
   );
 } finally {
   await prisma.$disconnect();

@@ -2,7 +2,7 @@
 
 Rama `spec/12-notificaciones`, un commit por tarea (código + tests + esta lista marcada).
 
-- [ ] 1. Esquema, migración y seed
+- [x] 1. Esquema, migración y seed
   - Modelo `Notification`, enum, `users.notifications_read_at`; migración `notifications` con el índice único `NULLS NOT DISTINCT` y el `INSERT … SELECT` de lo existente (todo leído). Seed con las notificaciones generadas y 5 no leídas para la demo; `seed.e2e-spec.ts` al día.
   - _Requisitos: 1.5, 6.1, 6.2_
 
